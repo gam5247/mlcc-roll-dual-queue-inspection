@@ -1,5 +1,5 @@
 {
- "_readme": "Aggregate counts plotted in Figs. 4-7 of the manuscript and the public-dataset operating points of Table VIII. Counts are raw human-confirmed hits unless stated. Method keys: D pixel residual, LF local feature reference, INP INP-Former, Di Dinomaly, E EfficientAD-S, P PatchCore with threefold input; '||' split review queues, '+' tail-score sum. Evaluation sets (Table III): Touch-28 (28 clear touching defects on the 284 read blocks), Wall-85 (85 confirmed wall defects), Fresh-31 (31 clear touching defects on 124 read blocks of 1,000 fresh random blocks), Fresh-28 (fresh-block stratified wall sample), Wall-113 (Wall-85 + Fresh-28) and Ladder-170 (170 transplant placements). Radii: Figs. 5 and 7 use pooled 8-px suppression (r = 8, deployment) in the dual queues; Fig. 6(a) Q1 uses matched r = 8 for every method; Fig. 6(b) Q2 uses exact-coordinate merging (r = 0). In public_tail_summation, D_pub is the in-image repeat-residual analogue of D, P_4x PatchCore with fourfold input, DoG a difference-of-Gaussians filter. Full tables: SUPPLEMENTARY_RESULTS.md and supplementary_data.json.",
+ "_readme": "Aggregate counts plotted in Figs. 4-7 of the manuscript and the public-dataset operating points of Table VIII. Counts are raw human-confirmed hits unless stated. Method keys: D pixel residual, LF local feature reference, INP INP-Former, Di Dinomaly, E EfficientAD-S, P PatchCore with threefold input; '||' split review queues, '+' tail-score sum. Evaluation sets (Table III): Touch-28 (28 clear touching defects on the 284 read blocks), Wall-85 (85 confirmed wall defects), Fresh-31 (31 clear touching defects on 124 read blocks of 1,000 fresh random blocks), Fresh-28 (fresh-block stratified wall sample), Wall-113 (Wall-85 + Fresh-28) and Ladder-170 (170 transplant placements). Radii: Figs. 5 and 7 use pooled 8-px suppression (r = 8, unified deployment merge) for every method; Fig. 6(a) Q1 uses the same r = 8 merge; Fig. 6(b) Q2 uses exact-coordinate merging (r = 0). In public_tail_summation, D_pub is the in-image repeat-residual analogue of D, P_4x PatchCore with fourfold input, DoG a difference-of-Gaussians filter. Full tables: SUPPLEMENTARY_RESULTS.md and supplementary_data.json.",
  "fig4_bank_ablation": {
   "wall_den": 85,
   "jitter_sigma": [
@@ -71,7 +71,7 @@
     69
    ],
    "LF": [
-    22,
+    21,
     49
    ],
    "INP": [
@@ -79,7 +79,7 @@
     68
    ],
    "P": [
-    19,
+    18,
     34
    ],
    "E": [
@@ -95,16 +95,16 @@
     78
    ],
    "P+Di": [
-    22,
-    69
+    21,
+    68
    ],
    "E+Di": [
-    21,
+    20,
     78
    ],
    "D+INP": [
     17,
-    82
+    81
    ],
    "D+Di": [
     20,
@@ -132,18 +132,18 @@
    ]
   },
   "b32_marks": {
-   "D": 392,
-   "LF": 340,
-   "INP": 318,
-   "P": 350,
-   "E": 304,
-   "Di": 360,
-   "INP+E": 349,
-   "P+Di": 364,
-   "E+Di": 372,
-   "D+INP": 369,
-   "D+Di": 366,
-   "D+INP+LF": 423,
+   "D": 366,
+   "LF": 332,
+   "INP": 308,
+   "P": 320,
+   "E": 301,
+   "Di": 346,
+   "INP+E": 340,
+   "P+Di": 345,
+   "E+Di": 364,
+   "D+INP": 353,
+   "D+Di": 353,
+   "D+INP+LF": 402,
    "INP+E||P+Di": 365,
    "D||LF": 399,
    "D+INP||LF": 400,
@@ -151,14 +151,14 @@
   },
   "b32_touch_clear_or_faint": {
    "D": 15,
-   "LF": 38,
+   "LF": 37,
    "INP": 23,
-   "P": 32,
+   "P": 31,
    "E": 23,
    "Di": 35,
    "INP+E": 30,
-   "P+Di": 34,
-   "E+Di": 38,
+   "P+Di": 33,
+   "E+Di": 37,
    "D+INP": 26,
    "D+Di": 31,
    "D+INP+LF": 32,
@@ -182,7 +182,7 @@
   "_splits_note": "First-queue budget 0..32 marks/MP, LF gets the remainder. Index 0 is LF alone, index 8 is the first queue alone (single-queue protocol).",
   "splits_D_LF": [
    [
-    22,
+    21,
     49
    ],
    [
@@ -219,7 +219,7 @@
    ]
   ],
   "splits_D_LF_marks": [
-   340,
+   332,
    351,
    357,
    385,
@@ -227,11 +227,11 @@
    404,
    414,
    421,
-   392
+   366
   ],
   "splits_DINP_LF": [
    [
-    22,
+    21,
     49
    ],
    [
@@ -264,11 +264,11 @@
    ],
    [
     17,
-    82
+    81
    ]
   ],
   "splits_DINP_LF_marks": [
-   340,
+   332,
    362,
    369,
    378,
@@ -276,7 +276,7 @@
    415,
    402,
    407,
-   369
+   353
   ],
   "fresh_budgets": [
    8,
@@ -294,49 +294,49 @@
      8
     ],
     [
-     295,
+     284,
      12
     ]
    ],
    "LF": [
     [
-     95,
+     93,
      11
     ],
     [
-     191,
+     187,
      15
     ],
     [
-     427,
+     420,
      21
     ]
    ],
    "INP": [
     [
-     107,
+     106,
      7
     ],
     [
-     249,
+     246,
      11
     ],
     [
-     459,
+     444,
      12
     ]
    ],
    "P": [
     [
-     79,
+     76,
      10
     ],
     [
-     181,
+     166,
      11
     ],
     [
-     367,
+     334,
      13
     ]
    ],
@@ -346,25 +346,25 @@
      10
     ],
     [
-     243,
+     241,
      11
     ],
     [
-     451,
+     448,
      13
     ]
    ],
    "Di": [
     [
-     97,
+     95,
      12
     ],
     [
-     219,
+     216,
      20
     ],
     [
-     424,
+     403,
      25
     ]
    ],
@@ -374,25 +374,25 @@
      11
     ],
     [
-     224,
+     218,
      13
     ],
     [
-     427,
+     412,
      15
     ]
    ],
    "P+Di": [
     [
-     90,
+     88,
      15
     ],
     [
-     184,
+     182,
      16
     ],
     [
-     413,
+     395,
      20
     ]
    ],
@@ -406,7 +406,7 @@
      19
     ],
     [
-     440,
+     436,
      22
     ]
    ],
@@ -420,8 +420,8 @@
      15
     ],
     [
-     378,
-     17
+     369,
+     16
     ]
    ],
    "D+Di": [
@@ -430,11 +430,11 @@
      14
     ],
     [
-     188,
+     185,
      18
     ],
     [
-     345,
+     336,
      20
     ]
    ],
@@ -444,12 +444,12 @@
      17
     ],
     [
-     189,
+     186,
      20
     ],
     [
-     370,
-     25
+     358,
+     24
     ]
    ],
    "INP+E||P+Di": [
@@ -520,49 +520,49 @@
      22
     ],
     [
-     295,
+     284,
      28
     ]
    ],
    "LF": [
     [
-     95,
+     93,
      25
     ],
     [
-     191,
+     187,
      34
     ],
     [
-     427,
+     420,
      51
     ]
    ],
    "INP": [
     [
-     107,
+     106,
      14
     ],
     [
-     249,
+     246,
      26
     ],
     [
-     459,
+     444,
      33
     ]
    ],
    "P": [
     [
-     79,
+     76,
      16
     ],
     [
-     181,
+     166,
      25
     ],
     [
-     367,
+     334,
      33
     ]
    ],
@@ -572,25 +572,25 @@
      25
     ],
     [
-     243,
+     241,
      29
     ],
     [
-     451,
+     448,
      36
     ]
    ],
    "Di": [
     [
-     97,
+     95,
      31
     ],
     [
-     219,
+     216,
      50
     ],
     [
-     424,
+     403,
      62
     ]
    ],
@@ -600,25 +600,25 @@
      28
     ],
     [
-     224,
+     218,
      31
     ],
     [
-     427,
+     412,
      42
     ]
    ],
    "P+Di": [
     [
-     90,
+     88,
      27
     ],
     [
-     184,
+     182,
      45
     ],
     [
-     413,
+     395,
      62
     ]
    ],
@@ -632,7 +632,7 @@
      47
     ],
     [
-     440,
+     436,
      61
     ]
    ],
@@ -646,8 +646,8 @@
      33
     ],
     [
-     378,
-     40
+     369,
+     39
     ]
    ],
    "D+Di": [
@@ -656,11 +656,11 @@
      30
     ],
     [
-     188,
+     185,
      40
     ],
     [
-     345,
+     336,
      49
     ]
    ],
@@ -670,12 +670,12 @@
      36
     ],
     [
-     189,
+     186,
      46
     ],
     [
-     370,
-     53
+     358,
+     52
     ]
    ],
    "INP+E||P+Di": [
@@ -741,7 +741,8 @@
    243,
    486
   ],
-  "_fresh_nominal_note": "Nominal marks for 8/16/32 marks/MP over the 1,000 scored blocks (scan area only; independent of labels)."
+  "_fresh_nominal_note": "Nominal marks for 8/16/32 marks/MP over the 1,000 scored blocks (scan area only; independent of labels).",
+  "_protocol": "Unified deployment merge (Table S1a): every method, including single detectors and tail sums, keeps its frozen peak threshold and is merged with pooled 8-px suppression (closed Euclidean ball); fixed cuts are not refilled. The inner budget splits (indices 1-7) use the same pooled merge; the end points are the single queues."
  },
  "fig6_qualification": {
   "q1_radius_px": 8,
@@ -752,6 +753,7 @@
    "D||LF",
    "D+INP",
    "D+INP||LF",
+   "D+Di||LF",
    "INP",
    "P",
    "E",
@@ -1061,6 +1063,7 @@
   "q2_radius_px": 0,
   "q2_methods": [
    "LF",
+   "D+Di||LF",
    "D+INP||LF",
    "P",
    "E",
@@ -1139,6 +1142,11 @@
     1.85,
     1.52,
     2.27
+   ],
+   "D+Di||LF": [
+    1.39,
+    1.02,
+    1.96
    ]
   },
   "q2_random_blocks": {
@@ -1206,9 +1214,141 @@
     1.76,
     1.2,
     2.66
+   ],
+   "D+Di||LF": [
+    1.02,
+    0.68,
+    1.56
    ]
   },
-  "_q2_fields": "[rho_sharp, 95% low, 95% high]; pooled: 3,257 unique (strip, block ordinal) keys; random: 1,000 random blocks; exact-coordinate merging (r = 0)"
+  "_q2_fields": "[rho_sharp, 95% low, 95% high]; pooled: 3,257 unique (strip, block ordinal) keys; random: 1,000 random blocks; exact-coordinate merging (r = 0)",
+  "q2_D+Di||LF_r8_deployment": {
+   "pooled": [
+    1.43,
+    1.05,
+    2.03
+   ],
+   "random_blocks": [
+    1.02,
+    0.7,
+    1.5
+   ]
+  },
+  "q1_repeat_differenced": {
+   "INP": {
+    "wrong_pct_[undiff,diff]": [
+     19.6,
+     2.0
+    ],
+    "corrected_pp_[undiff,diff]": [
+     33.7,
+     48.5
+    ],
+    "diff_corrected_ci95_pp": [
+     42.7,
+     54.4
+    ]
+   },
+   "P": {
+    "wrong_pct_[undiff,diff]": [
+     27.1,
+     0.3
+    ],
+    "corrected_pp_[undiff,diff]": [
+     49.8,
+     77.5
+    ],
+    "diff_corrected_ci95_pp": [
+     72.4,
+     82.5
+    ]
+   },
+   "E": {
+    "wrong_pct_[undiff,diff]": [
+     20.6,
+     0.2
+    ],
+    "corrected_pp_[undiff,diff]": [
+     36.4,
+     74.3
+    ],
+    "diff_corrected_ci95_pp": [
+     65.9,
+     80.4
+    ]
+   },
+   "Di": {
+    "wrong_pct_[undiff,diff]": [
+     18.6,
+     0.0
+    ],
+    "corrected_pp_[undiff,diff]": [
+     52.5,
+     74.3
+    ],
+    "diff_corrected_ci95_pp": [
+     68.9,
+     79.5
+    ]
+   },
+   "INP+E": {
+    "wrong_pct_[undiff,diff]": [
+     19.8,
+     0.6
+    ],
+    "corrected_pp_[undiff,diff]": [
+     43.4,
+     74.3
+    ],
+    "diff_corrected_ci95_pp": [
+     69.6,
+     79.1
+    ]
+   },
+   "P+Di": {
+    "wrong_pct_[undiff,diff]": [
+     24.5,
+     0.3
+    ],
+    "corrected_pp_[undiff,diff]": [
+     54.4,
+     82.7
+    ],
+    "diff_corrected_ci95_pp": [
+     78.4,
+     87.0
+    ]
+   },
+   "E+Di": {
+    "wrong_pct_[undiff,diff]": [
+     13.6,
+     0.0
+    ],
+    "corrected_pp_[undiff,diff]": [
+     61.5,
+     82.0
+    ],
+    "diff_corrected_ci95_pp": [
+     77.1,
+     86.8
+    ]
+   },
+   "INP+E||P+Di": {
+    "wrong_pct_[undiff,diff]": [
+     13.0,
+     0.0
+    ],
+    "corrected_pp_[undiff,diff]": [
+     63.8,
+     76.1
+    ],
+    "diff_corrected_ci95_pp": [
+     70.3,
+     81.3
+    ]
+   }
+  },
+  "_q1_repeat_differenced_note": "Learned detectors with the same-column six-repeat median raw score subtracted, versus matched undifferenced controls with the same raw run, 760-block guarded calibration and r = 8 merge (Table S8a); not plotted."
  },
  "fig7_ladder": {
   "den": 170,

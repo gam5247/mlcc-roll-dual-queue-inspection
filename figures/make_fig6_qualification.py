@@ -3,11 +3,13 @@
 (a) Q1 (matched r = 8): maximum-cardinality one-to-one re-fire within 6 px on the same block and on a different
 block of the same strip and column after one revolution, physically disjoint repeat donors, 707 matched pairs,
 32 marks/MP. Each pass runs a global fixed-cut quota merge with pooled 8-px suppression for every method. The
-same-scan queues re-fire 0-2.1% of their marks on the wrong block, the learned detectors 13.1-27.2%. Corrected
-rates with paired-block 95% intervals are listed in Table S4b of SUPPLEMENTARY_RESULTS.md.
+same-scan queues (including D+Di || LF: 70.8% same, 1.8% wrong, corrected 69.0 pp) re-fire 0-2.1% of their marks on
+the wrong block, the learned detectors 13.1-27.2%. Corrected rates with paired-block 95% intervals are listed in
+Table S4b of SUPPLEMENTARY_RESULTS.md; repeat-differenced learned controls (Table S8a) are stored in figure_data.json
+under q1_repeat_differenced and are not plotted.
 (b) Q2 (r = 0): sharp/soft column-quintile mark-density ratio at the 32 marks/MP cut (3,257 unique
 (strip, block ordinal) keys, filled, nudged up; 1,000 random blocks, open, nudged down). Marker colour follows
-the method identity used in Figs. 4-5.
+the method identity used in Figs. 4-5. The D+Di || LF point comes from the later recomputation of the same Q2 protocol.
 """
 import numpy as np
 from matplotlib.lines import Line2D
@@ -22,7 +24,8 @@ fs.setup()
 plt = fs.plt
 d = fs.data()["fig6_qualification"]
 N = fs.name
-ORDER = ["D", "LF", "D||LF", "D+INP", "D+INP||LF", "INP", "P", "E", "Di", "INP+E", "P+Di", "E+Di", "INP+E||P+Di"]
+ORDER = ["D", "LF", "D||LF", "D+INP", "D+INP||LF", "D+Di||LF", "INP", "P", "E", "Di", "INP+E", "P+Di", "E+Di", "INP+E||P+Di"]
+NREF = 6  # same-scan queues come first
 
 fig, axes = plt.subplots(1, 2, figsize=(7.16, 2.45), gridspec_kw=dict(wspace=0.30, width_ratios=[1.45, 1.0], left=0.065,
                                                                       right=0.99, top=0.80, bottom=0.25))
@@ -30,7 +33,7 @@ fig, axes = plt.subplots(1, 2, figsize=(7.16, 2.45), gridspec_kw=dict(wspace=0.3
 ax = axes[0]
 m = ORDER
 q = d["q1_r8"]
-xx = np.arange(len(m)) + np.array([0] * 5 + [0.6] * 8)
+xx = np.arange(len(m)) + np.array([0] * NREF + [0.6] * (len(m) - NREF))
 same = np.array([q[k]["same_pct"] for k in m])
 wr = np.array([q[k]["wrong_pct"] for k in m])
 ax.bar(xx - 0.2, same, 0.4, color="#1f5fa8", label="same block")
@@ -40,13 +43,14 @@ ax.set_xticklabels([N(k) for k in m], rotation=40, ha="right", fontsize=6.0, rot
 ax.set_ylabel("Marks re-fired after\none revolution (%)", linespacing=1.1)
 ax.set_ylim(0, 102)
 ax.set_xlim(xx[0] - 0.55, xx[-1] + 0.55)
-lo_ref, hi_ref = wr[:5].min(), wr[:5].max()
-lo_l, hi_l = wr[5:].min(), wr[5:].max()
-ax.text(2.0, 95, "same-scan queues", ha="center", fontsize=6.2, color="#1f5fa8")
-ax.text(2.0, 88.5, f"different block {lo_ref:.0f}\u2013{hi_ref:.1f}%", ha="center", fontsize=6.0, color="#8c1c25")
-ax.text(9.1, 95, "learned detectors", ha="center", fontsize=6.2, color="#555555")
-ax.text(9.1, 88.5, f"different block {lo_l:.1f}\u2013{hi_l:.1f}%", ha="center", fontsize=6.0, color="#8c1c25")
-ax.axvline(4.8, color="#bbbbbb", lw=0.6)
+lo_ref, hi_ref = wr[:NREF].min(), wr[:NREF].max()
+lo_l, hi_l = wr[NREF:].min(), wr[NREF:].max()
+cx_ref, cx_l = xx[:NREF].mean(), xx[NREF:].mean()
+ax.text(cx_ref, 95, "same-scan queues", ha="center", fontsize=6.2, color="#1f5fa8")
+ax.text(cx_ref, 88.5, f"different block {lo_ref:.0f}\u2013{hi_ref:.1f}%", ha="center", fontsize=6.0, color="#8c1c25")
+ax.text(cx_l, 95, "learned detectors", ha="center", fontsize=6.2, color="#555555")
+ax.text(cx_l, 88.5, f"different block {lo_l:.1f}\u2013{hi_l:.1f}%", ha="center", fontsize=6.0, color="#8c1c25")
+ax.axvline((xx[NREF - 1] + xx[NREF]) / 2, color="#bbbbbb", lw=0.6)
 ax.legend(frameon=False, fontsize=6.0, loc="lower right", bbox_to_anchor=(1.0, 1.0), ncol=2, borderaxespad=0.25,
           handlelength=1.2, columnspacing=1.0)
 ax.set_title("(a) Q1 re-fire with disjoint repeat donors (r = 8)", loc="left", pad=17)
@@ -60,7 +64,7 @@ r2 = np.array([d["q2_random_blocks"][k][0] for k in order])
 
 
 def colour(k):
-    if k in ("D", "D+INP", "LF", "D||LF", "D+INP||LF", "INP"):
+    if k in ("D", "D+INP", "LF", "D||LF", "D+INP||LF", "D+Di||LF", "INP"):
         return fs.STYLE[k][0]
     return "#7a7a7a"
 
@@ -72,7 +76,7 @@ ax.errorbar(r, yy + DY, xerr=np.vstack([r - lo, hi - r]), fmt="none", ecolor="#a
 ax.scatter(r, yy + DY, c=cols, s=15, zorder=3, edgecolors="white", linewidths=0.3)
 ax.scatter(r2, yy - DY, facecolors="white", edgecolors=cols, s=15, lw=0.8, zorder=3)
 ax.axvline(1.0, color="#333333", lw=0.7, ls="--")
-ax.axhline(len(order) - 5.5, color="#dddddd", lw=0.6)
+ax.axhline(len(order) - NREF - 0.5, color="#dddddd", lw=0.6)
 ax.set_yticks(yy)
 ax.set_yticklabels([N(k) for k in order], fontsize=6.0)
 for t, c in zip(ax.get_yticklabels(), cols):

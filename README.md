@@ -31,6 +31,19 @@ D and LF need no roll-specific network training: D is built from the scan's own 
 per-site MAD scaling and empirical tail calibration, and LF compares frozen ImageNet features with the same
 repeats. Only the optional pixel complements (INP-Former, Dinomaly) are trained on normal blocks.
 
+## Deployment tiers
+
+All three tiers keep the same LF queue and the same unified r = 8 merge; they differ in the pixel queue. Times are the
+median of three synchronized runs on the same 20 blocks (RTX 5060, batch 1, warm models; Table S6a), and hours scale
+that median to one roll revolution of 179,927 blocks. Detection counts are human-confirmed hits at 32 marks/MP
+(Tables S1a, S1c, S2a and S4b).
+
+| Tier | Pixel queue | ms/block | Hours per roll | Fresh-31 clear | Wall-113 | Holdout site-weighted clear | Q1 corrected |
+|---|---|---:|---:|---:|---:|---:|---:|
+| D ‖ LF | D only, nothing trained | 81.7 | 4.1 | 21 / 31 | 80 / 113 | 76.0% | 62.0 pp |
+| D+INP ‖ LF | D plus INP-Former trained on normal blocks | 159.1 | 8.0 | 27 / 31 | 94 / 113 | 76.0% | 65.0 pp |
+| D+Di ‖ LF | D plus Dinomaly trained on normal blocks | 256.4 | 12.8 | 26 / 31 | 96 / 113 | 84.8% | 69.0 pp |
+
 ## Evaluation sets and operators (quick reference)
 
 The set names follow Table III of the manuscript.
@@ -53,7 +66,7 @@ The set names follow Table III of the manuscript.
 |---|---|
 | `A+B` | tail-score sum: the two calibrated scores are added per pixel and form one queue (Eq. 8) |
 | `A \|\| B` (‖) | dual queue: one review budget split between two separate queues and merged in global quota order (Eq. 9) |
-| r = 8 | pooled 8-px spatial suppression across the merged list; the deployment setting used in the main tables and Figs. 5-7 |
+| r = 8 | unified deployment merge: every method keeps its frozen peak threshold, then pooled 8-px suppression (closed Euclidean ball) across the merged list, with no refill at a fixed cut; used in Figs. 5-7 and Tables S1-S8 |
 | r = 0 | exact-coordinate merging; reported in the supplement for comparison |
 | Q1 | wrap-around re-fire on re-scan pairs with disjoint repeat donors and a wrong-object control |
 | Q2 | sharp/soft sensor-column mark balance |
@@ -63,7 +76,7 @@ The set names follow Table III of the manuscript.
 ## Repository layout
 
 ```
-SUPPLEMENTARY_RESULTS.md   Tables S1-S7 of the manuscript supplement
+SUPPLEMENTARY_RESULTS.md   Tables S1-S8 of the manuscript supplement
 src/dual_queue/
   registration.py      Eq. (1)        subpixel registration, level scaling, same-column six-repeat bank
   pixel_residual.py    Eqs. (2)-(6)   residual branches, per-site MAD, tail calibration T* and T_1, score D
@@ -77,7 +90,7 @@ examples/
   public_tail_summation.py   Section VI-F check on an MVTec-AD-style folder
 figures/
   figure_data.json and make_fig4-7 scripts: aggregate result plots of the manuscript
-  supplementary_data.json    machine-readable Tables S1-S7
+  supplementary_data.json    machine-readable Tables S1-S8
 tests/
   test_dual_queue.py
 ```
@@ -159,7 +172,7 @@ python figures/make_fig7_ladder.py
 The scripts redraw the aggregate result plots (Figs. 4-7) from `figures/figure_data.json` into
 `figures/out/`. The image figures of the manuscript (Figs. 1-3 and 8) show production scans and are not
 part of this repository.
-Figs. 5 and 7 and Fig. 6(a) use pooled 8-px suppression (r = 8); Fig. 6(b) uses exact-coordinate merging (r = 0).
+Figs. 5 and 7 and Fig. 6(a) use the unified r = 8 merge for every method; Fig. 6(b) uses exact-coordinate merging (r = 0).
 
 ## Supplementary results
 
@@ -168,13 +181,14 @@ Figs. 5 and 7 and Fig. 6(a) use pooled 8-px suppression (r = 8); Fig. 6(b) uses 
 
 | Table | Content |
 |---|---|
-| [S1](SUPPLEMENTARY_RESULTS.md#s1-table-v-r0-and-ksweep) | Exact-coordinate (r = 0) dual-queue rows of Table V, Holdout Exact 138, Fresh-31 at K = 243-486 marks, clear-or-faint counts, site-weighted recall |
-| [S2](SUPPLEMENTARY_RESULTS.md#s2-fresh28-vs-wall85) | Wall-85 (full roll and holdout), Fresh-28 and Wall-113 at 32 and 8 marks/MP |
-| [S3](SUPPLEMENTARY_RESULTS.md#s3-matched-r8-and-k243-pairs) | Matched r = 8 for all 16 methods and paired equal-workload comparisons |
-| [S4](SUPPLEMENTARY_RESULTS.md#s4-p1-q1-deployment-r8) | P1 contrast ladder and Q1 re-fire at r = 8, archived r = 0 Q1/Q2, per-position control |
+| [S1](SUPPLEMENTARY_RESULTS.md#s1-table-v-r0-and-ksweep) | Unified r = 8 detection metrics of all 16 methods (8, 16 and 32 marks/MP, Exact 138, K = 243-486, clear-or-faint, holdout site weighting) and archived r = 0 rows |
+| [S2](SUPPLEMENTARY_RESULTS.md#s2-fresh28-vs-wall85) | Wall-85 (full roll and holdout), Fresh-28 and Wall-113 at 8, 16 and 32 marks/MP |
+| [S3](SUPPLEMENTARY_RESULTS.md#s3-matched-r8-and-k243-pairs) | Matched r = 8 cells and paired equal-workload comparisons at r = 8 and r = 0 |
+| [S4](SUPPLEMENTARY_RESULTS.md#s4-p1-q1-deployment-r8) | P1 contrast ladder, Q1 re-fire and Q2 (including D+Di ‖ LF) at r = 8, archived r = 0 Q1/Q2, per-position control |
 | [S5](SUPPLEMENTARY_RESULTS.md#s5-reader2-sensitivity) | Inter-rater confusion matrices, cross-read and substitution sensitivity |
-| [S6](SUPPLEMENTARY_RESULTS.md#s6-matched-boundary-timing) | Timing boundaries and matched same-20-block timing |
+| [S6](SUPPLEMENTARY_RESULTS.md#s6-matched-boundary-timing) | Synchronized three-run timing of 13 configurations on the same 20 blocks, hours per roll, archived timing boundaries |
 | [S7](SUPPLEMENTARY_RESULTS.md#s7-public-tail-summation) | Public-dataset tail summation (Table VIII mirror) |
+| [S8](SUPPLEMENTARY_RESULTS.md#s8-repeat-differenced-and-bank-ablations) | Same-column repeat-differenced learned detectors on Q1 and P1; LF and D bank ablations with per-bank sham and the D+INP distant-column control |
 
 ## Data availability
 

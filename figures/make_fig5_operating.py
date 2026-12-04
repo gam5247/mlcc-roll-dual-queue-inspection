@@ -1,6 +1,8 @@
 """Fig. 5: fixed-budget operating points on the roll and recall on the fresh random sample (Section VI-C).
 
-All positives are human-confirmed. Split queues use pooled 8-px suppression across their two queues (r = 8).
+All positives are human-confirmed. Every method, including single detectors and tail sums, uses the unified
+deployment merge: frozen peak thresholds, then pooled 8-px suppression (r = 8) with no refill at a fixed cut
+(Table S1a of SUPPLEMENTARY_RESULTS.md).
 (a) Calibrated cuts at 32 marks/MP on the 284 read blocks: the nine budget splits of D || LF (dashed, open
 star at 16+16) and D+INP || LF (solid, filled star) against single detectors, learned ensembles, the
 three-way tail sum D+INP+LF and D+Di || LF. Split end points 0+32 and 32+0 are the single queues (LF, and D or
