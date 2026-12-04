@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+figures/out/
+*.npy
+*.npz
+*.pt
+*.pth
+*.bin
+*.tif
+*.tiff
+*.pdf
+.venv/

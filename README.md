@@ -1,0 +1,135 @@
+# Dual-Queue Same-Scan Inspection for Line-Scanned Periodic Rolls
+
+Reference implementation for the IEEE Access manuscript
+**"Dual-Queue Same-Scan Inspection With Self-Overlap Qualification for Line-Scanned MLCC Gravure Rolls."**
+
+Line-scanned gravure rolls carry two kinds of defects that compete for one review budget: small spots on the
+cell walls and larger marks that touch the printed block. The method builds its reference from the scan
+itself and qualifies the resulting review list on the scan's own overlaps, without labels.
+
+- **Same-column subpixel repeat bank (Eq. 1).** Blocks are grouped by strip and sensor column, registered to
+  the group's median template by a subpixel translation (Lanczos-4 recrop) and scaled to the group's metal
+  level. Six circumferential repeats imaged by the same sensor columns form the reference, so column-specific
+  gain, offset and blur largely cancel.
+- **Pixel residual queue D (Eqs. 2-6).** Point and optical-equivalent area branches of the signed residual,
+  per-site MAD scaling and empirical tail calibration (T* and T_1). Nothing is learned.
+- **Local feature reference queue LF (Eq. 7).** Frozen Wide-ResNet-50-2 features (layers 2-3, threefold
+  input, 256-D random projection) compared only with the same six repeats, with a +-1-token search.
+- **Dual-queue allocation (Eqs. 8-9).** Pixel-scale scores are summed in tail units; D (or D+INP) and LF get
+  separate queues of one review budget, merged in global quota order with exact-coordinate (r = 0) or pooled
+  8-px spatial suppression (r = 8), in fixed-cut (deployment) and exact-budget (equal workload) modes.
+- **Self-overlap qualification (Eqs. 10-13).** Q1 re-fire on wrap-around re-scan pairs with a maximum
+  one-to-one 6-px matching, disjoint repeat donors and a wrong-object control; Q2 sharp/soft sensor-column
+  mark balance; P1 transplanted contrast ladder with an isotonic kappa_50.
+- **Public tail-summation check (Section VI-F).** In-image lattice analogue D_pub, DoG baseline, calibrated
+  cuts and common realized-rate caps with a within-stratum image bootstrap.
+
+## Repository layout
+
+```
+src/dual_queue/
+  registration.py      Eq. (1)        subpixel registration, level scaling, same-column six-repeat bank
+  pixel_residual.py    Eqs. (2)-(6)   residual branches, per-site MAD, tail calibration T* and T_1, score D
+  local_feature.py     Eq. (7)        LF with Wide-ResNet-50-2 (and a fast seeded stand-in for tests)
+  allocation.py        Eqs. (8)-(9)   tail sum, 9x9 peaks, quota-ordered merge, fixed-cut/exact-budget, matching
+  qualification.py     Eqs. (10)-(13) Q1 matching and wrong-object control, Q2 ratio, P1 ladder and kappa_50
+  public_eval.py       Section VI-F   D_pub, DoG, component hits, calibrated cuts and realized-rate caps
+  synthetic.py         synthetic periodic line-scan roll (no production data)
+examples/
+  demo_synthetic_roll.py     end-to-end run of Algorithm 1 and Q1/Q2/P1 on a synthetic roll
+  public_tail_summation.py   Section VI-F check on an MVTec-AD-style folder
+figures/
+  figure_data.json and make_fig4-7 scripts: aggregate result plots of the manuscript
+tests/
+  test_dual_queue.py
+```
+
+## Installation
+
+Python 3.10 or newer.
+
+```bash
+pip install -r requirements.txt
+pip install -e .        # optional; the examples and tests also run from the source tree
+```
+
+## Quickstart
+
+```bash
+python examples/demo_synthetic_roll.py            # synthetic roll, lightweight LF encoder, CPU, a few seconds
+python examples/demo_synthetic_roll.py --use-wrn  # LF with the frozen ImageNet Wide-ResNet-50-2 of the paper
+pytest -q
+```
+
+The demo renders one strip with eight sensor-column groups that differ in blur and gain, a wrap-around zone
+of eight re-scanned surfaces per group, wall spots and block-touching marks. It prints the review lists of
+D, LF, the tail sum D+LF and D || LF (r = 0 and r = 8) at a fixed budget, Q1 on the re-scan pairs with
+disjoint donors, the Q2 ratio, a P1 ladder and the same pixel queue with a bank taken from other sensor
+columns. Example output (lightweight encoder, seed 0; values can differ slightly across platforms and
+library versions):
+
+```
+review list         marks    /MP  wall  touch | exact budget: marks  wall  touch
+D                      76   93.0    18      7 |                  52    18      7
+LF                    164  200.7     9      8 |                  52     5      8
+D+LF (tail sum)        93  113.8    13      7 |                  52    12      7
+D || LF, r=0          146  178.7    18      8 |                  52     9      8
+D || LF, r=8          100  122.4    18      8 |                  52    18      8
+...
+Bank same_column : D wall hits 18 with 76 marks, P1 half-contrast hits 24, Q1 R_same 0.481 R_wrong 0.0
+Bank other_column: D wall hits 0 with 43 marks, P1 half-contrast hits 0, Q1 R_same 0.583 R_wrong 0.167
+```
+
+These numbers describe the synthetic generator only. Realized marks/MP differ from the nominal budget
+because each cut is fixed on 85 calibration blocks and a few burst blocks collect many marks (in this run,
+five blocks hold 46% of the LF marks); the paper reports realized workloads for the same reason. The demo
+calibrates on one shared set of blocks; the strict Q1 mode of the paper additionally uses pass-specific MAD
+anchors and a guarded calibration set.
+
+## Public-dataset check (Section VI-F)
+
+Download the data from the original distributors and keep their licenses:
+[MVTec AD](https://www.mvtec.com/company/research/datasets/mvtec-ad) (category `grid`),
+[AITEX fabric](https://www.aitex.es/afid/) and LangFabric (see the citation in the manuscript).
+MVTec AD already has the expected layout; convert AITEX and LangFabric tiles to the same layout
+(`train/good`, `test/<defect>`, `ground_truth/<defect>/<name>_mask.png`).
+
+```bash
+python examples/public_tail_summation.py --root /data/mvtec_ad --category grid --n-cal 5
+# add a learned pixel score (e.g. INP-Former maps saved as <defect>_<name>.npy) to test Eq. (8):
+python examples/public_tail_summation.py --root /data/mvtec_ad --category grid --external-maps /maps/inp_grid
+```
+
+The script reports component hits and realized marks/MP on the normal test images at the calibrated cut
+(32 marks/MP) and under common caps of at most 32 and 16 marks/MP, plus paired differences with a
+within-stratum bootstrap interval. INP-Former and PatchCore are not reimplemented here; use their official
+code to export score maps.
+
+## Figures
+
+```bash
+python figures/make_fig4_bank_ablation.py
+python figures/make_fig5_operating.py
+python figures/make_fig6_qualification.py
+python figures/make_fig7_ladder.py
+```
+
+The scripts redraw the aggregate result plots (Figs. 4-7) from `figures/figure_data.json` into
+`figures/out/`. The image figures of the manuscript (Figs. 1-3 and 8) show production scans and are not
+part of this repository.
+
+## Data availability
+
+The production roll scans, the design drawing, crops derived from them and models fitted to them are
+proprietary and are not included. The synthetic periodic line-scan generator in `src/dual_queue/synthetic.py`
+exercises every algorithmic step end to end (registration, repeat bank, D, LF, allocation, Q1, Q2 and P1).
+AITEX, LangFabric and MVTec AD are available from their original distributors.
+
+## Citation
+
+If you use this code, please cite the manuscript (bibliographic details will be added on publication).
+
+## License
+
+MIT, see [LICENSE](LICENSE).
+

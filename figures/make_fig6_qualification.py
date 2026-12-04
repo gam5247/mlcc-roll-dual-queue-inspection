@@ -1,0 +1,90 @@
+"""Fig. 6: label-free qualification on the scan's own overlaps (Section VI-D, two panels).
+
+(a) Q1: maximum-cardinality one-to-one re-fire within 6 px on the same block and on a different block of the
+same strip and column after one revolution, physically disjoint repeat donors, 707 matched pairs, 32 marks/MP
+(95% block-bootstrap intervals over the observed blocks).
+(b) Q2: sharp/soft column-quintile mark-density ratio at the 32 marks/MP cut (3,257 pooled
+(strip,row) keys, filled, nudged up; 1,000 random blocks, open, nudged down). Marker colour follows the
+method identity used in Figs. 3-5.
+"""
+import numpy as np
+from matplotlib.lines import Line2D
+
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import figstyle as fs  # noqa: E402
+
+fs.setup()
+plt = fs.plt
+d = fs.data()["fig6_qualification"]
+N = fs.name
+ORDER = ["D", "LF", "D||LF", "D+INP", "D+INP||LF", "INP", "P", "E", "Di", "INP+E", "P+Di", "E+Di", "INP+E||P+Di"]
+
+fig, axes = plt.subplots(1, 2, figsize=(7.16, 2.45), gridspec_kw=dict(wspace=0.30, width_ratios=[1.45, 1.0], left=0.065,
+                                                                      right=0.99, top=0.80, bottom=0.25))
+# ---------------------------------------------------------------- (a)
+ax = axes[0]
+m = ORDER
+xx = np.arange(len(m)) + np.array([0] * 5 + [0.6] * 8)
+same = np.array([d["q1_same"][k][2] for k in m]); slo = np.array([d["q1_same"][k][3] for k in m]); shi = np.array([d["q1_same"][k][4] for k in m])
+wr = np.array([d["q1_wrong"][k][2] for k in m]); wlo = np.array([d["q1_wrong"][k][3] for k in m]); whi = np.array([d["q1_wrong"][k][4] for k in m])
+ax.bar(xx - 0.2, same, 0.4, color="#1f5fa8", label="same block")
+ax.bar(xx + 0.2, wr, 0.4, color="#c44e52", label="different block, same columns")
+ek = dict(fmt="none", ecolor="#333333", elinewidth=0.5, capsize=1.2, capthick=0.5)
+ax.errorbar(xx - 0.2, same, yerr=np.vstack([same - slo, shi - same]), **ek)
+nz = whi > 0                                   # D has 0/362 wrong-object marks: no interval to draw
+ax.errorbar((xx + 0.2)[nz], wr[nz], yerr=np.vstack([(wr - wlo)[nz], (whi - wr)[nz]]), **ek)
+ax.set_xticks(xx)
+ax.set_xticklabels([N(k) for k in m], rotation=40, ha="right", fontsize=6.0, rotation_mode="anchor")
+ax.set_ylabel("Marks re-fired after\none revolution (%)", linespacing=1.1)
+ax.set_ylim(0, 102)
+ax.set_xlim(xx[0] - 0.55, xx[-1] + 0.55)
+lo_ref, hi_ref = wr[:5].min(), wr[:5].max()
+lo_l, hi_l = wr[5:].min(), wr[5:].max()
+ax.text(2.0, 95, "same-scan queues", ha="center", fontsize=6.2, color="#1f5fa8")
+ax.text(2.0, 88.5, f"different block {lo_ref:.0f}\u2013{hi_ref:.1f}%", ha="center", fontsize=6.0, color="#8c1c25")
+ax.text(9.1, 95, "learned detectors", ha="center", fontsize=6.2, color="#555555")
+ax.text(9.1, 88.5, f"different block {lo_l:.1f}\u2013{hi_l:.1f}%", ha="center", fontsize=6.0, color="#8c1c25")
+ax.axvline(4.8, color="#bbbbbb", lw=0.6)
+ax.legend(frameon=False, fontsize=6.0, loc="lower right", bbox_to_anchor=(1.0, 1.0), ncol=2, borderaxespad=0.25,
+          handlelength=1.2, columnspacing=1.0)
+ax.set_title("(a) Q1 re-fire with disjoint repeat donors", loc="left", pad=17)
+
+# ---------------------------------------------------------------- (b)
+ax = axes[1]
+order = ORDER
+yy = np.arange(len(order))[::-1].astype(float)
+r = np.array([d["q2_pooled"][k][0] for k in order]); lo = np.array([d["q2_pooled"][k][1] for k in order]); hi = np.array([d["q2_pooled"][k][2] for k in order])
+r2 = np.array([d["q2_random_blocks"][k][0] for k in order])
+
+
+def colour(k):
+    if k in ("D", "D+INP", "LF", "D||LF", "D+INP||LF", "INP"):
+        return fs.STYLE[k][0]
+    return "#7a7a7a"
+
+
+cols = [colour(k) for k in order]
+DY = 0.14
+ax.errorbar(r, yy + DY, xerr=np.vstack([r - lo, hi - r]), fmt="none", ecolor="#a8a8a8", elinewidth=0.6, capsize=1.2,
+            capthick=0.6, zorder=2)
+ax.scatter(r, yy + DY, c=cols, s=15, zorder=3, edgecolors="white", linewidths=0.3)
+ax.scatter(r2, yy - DY, facecolors="white", edgecolors=cols, s=15, lw=0.8, zorder=3)
+ax.axvline(1.0, color="#333333", lw=0.7, ls="--")
+ax.axhline(len(order) - 5.5, color="#dddddd", lw=0.6)
+ax.set_yticks(yy)
+ax.set_yticklabels([N(k) for k in order], fontsize=6.0)
+for t, c in zip(ax.get_yticklabels(), cols):
+    t.set_color(c if c != "#7a7a7a" else "#333333")
+ax.set_ylim(-0.6, len(order) - 0.4)
+ax.set_xlim(0.4, 4.4)
+ax.set_xlabel("Mark density, sharp / soft column quintile")
+key = [Line2D([], [], ls="none", marker="o", ms=4, color="#333333", mec="white", mew=0.3),
+       Line2D([], [], ls="none", marker="o", ms=4, mfc="white", mec="#333333", mew=0.8)]
+ax.legend(key, ["3,257 pooled keys", "1,000 random blocks"], frameon=False, fontsize=6.0, loc="lower right",
+          bbox_to_anchor=(1.0, 1.0), ncol=2, borderaxespad=0.25, handletextpad=0.2, columnspacing=0.8)
+ax.set_title("(b) Q2 column balance", loc="left", pad=17)
+fs.save(fig, "fig6_qualification")
+
