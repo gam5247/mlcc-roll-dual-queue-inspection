@@ -8,8 +8,16 @@ version = "1.0.0"
 description = "Dual-queue same-scan inspection with self-overlap qualification for line-scanned periodic rolls"
 readme = "README.md"
 license = { text = "MIT" }
+authors = [
+    { name = "Gunhyup Kim" },
+    { name = "Jihwan Park" },
+    { name = "Jongpil Jeong" },
+]
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.24", "scipy>=1.10", "opencv-python>=4.8", "torch>=2.1", "torchvision>=0.16"]
+
+[project.urls]
+Repository = "https://github.com/gam5247/mlcc-roll-dual-queue-inspection"
 
 [project.optional-dependencies]
 dev = ["pytest>=7.4", "matplotlib>=3.7"]

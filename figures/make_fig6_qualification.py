@@ -1,11 +1,13 @@
 """Fig. 6: label-free qualification on the scan's own overlaps (Section VI-D, two panels).
 
-(a) Q1: maximum-cardinality one-to-one re-fire within 6 px on the same block and on a different block of the
-same strip and column after one revolution, physically disjoint repeat donors, 707 matched pairs, 32 marks/MP
-(95% block-bootstrap intervals over the observed blocks).
-(b) Q2: sharp/soft column-quintile mark-density ratio at the 32 marks/MP cut (3,257 pooled
-(strip,row) keys, filled, nudged up; 1,000 random blocks, open, nudged down). Marker colour follows the
-method identity used in Figs. 3-5.
+(a) Q1 (matched r = 8): maximum-cardinality one-to-one re-fire within 6 px on the same block and on a different
+block of the same strip and column after one revolution, physically disjoint repeat donors, 707 matched pairs,
+32 marks/MP. Each pass runs a global fixed-cut quota merge with pooled 8-px suppression for every method. The
+same-scan queues re-fire 0-2.1% of their marks on the wrong block, the learned detectors 13.1-27.2%. Corrected
+rates with paired-block 95% intervals are listed in Table S4b of SUPPLEMENTARY_RESULTS.md.
+(b) Q2 (r = 0): sharp/soft column-quintile mark-density ratio at the 32 marks/MP cut (3,257 unique
+(strip, block ordinal) keys, filled, nudged up; 1,000 random blocks, open, nudged down). Marker colour follows
+the method identity used in Figs. 4-5.
 """
 import numpy as np
 from matplotlib.lines import Line2D
@@ -27,15 +29,12 @@ fig, axes = plt.subplots(1, 2, figsize=(7.16, 2.45), gridspec_kw=dict(wspace=0.3
 # ---------------------------------------------------------------- (a)
 ax = axes[0]
 m = ORDER
+q = d["q1_r8"]
 xx = np.arange(len(m)) + np.array([0] * 5 + [0.6] * 8)
-same = np.array([d["q1_same"][k][2] for k in m]); slo = np.array([d["q1_same"][k][3] for k in m]); shi = np.array([d["q1_same"][k][4] for k in m])
-wr = np.array([d["q1_wrong"][k][2] for k in m]); wlo = np.array([d["q1_wrong"][k][3] for k in m]); whi = np.array([d["q1_wrong"][k][4] for k in m])
+same = np.array([q[k]["same_pct"] for k in m])
+wr = np.array([q[k]["wrong_pct"] for k in m])
 ax.bar(xx - 0.2, same, 0.4, color="#1f5fa8", label="same block")
 ax.bar(xx + 0.2, wr, 0.4, color="#c44e52", label="different block, same columns")
-ek = dict(fmt="none", ecolor="#333333", elinewidth=0.5, capsize=1.2, capthick=0.5)
-ax.errorbar(xx - 0.2, same, yerr=np.vstack([same - slo, shi - same]), **ek)
-nz = whi > 0                                   # D has 0/362 wrong-object marks: no interval to draw
-ax.errorbar((xx + 0.2)[nz], wr[nz], yerr=np.vstack([(wr - wlo)[nz], (whi - wr)[nz]]), **ek)
 ax.set_xticks(xx)
 ax.set_xticklabels([N(k) for k in m], rotation=40, ha="right", fontsize=6.0, rotation_mode="anchor")
 ax.set_ylabel("Marks re-fired after\none revolution (%)", linespacing=1.1)
@@ -50,7 +49,7 @@ ax.text(9.1, 88.5, f"different block {lo_l:.1f}\u2013{hi_l:.1f}%", ha="center", 
 ax.axvline(4.8, color="#bbbbbb", lw=0.6)
 ax.legend(frameon=False, fontsize=6.0, loc="lower right", bbox_to_anchor=(1.0, 1.0), ncol=2, borderaxespad=0.25,
           handlelength=1.2, columnspacing=1.0)
-ax.set_title("(a) Q1 re-fire with disjoint repeat donors", loc="left", pad=17)
+ax.set_title("(a) Q1 re-fire with disjoint repeat donors (r = 8)", loc="left", pad=17)
 
 # ---------------------------------------------------------------- (b)
 ax = axes[1]
@@ -85,6 +84,6 @@ key = [Line2D([], [], ls="none", marker="o", ms=4, color="#333333", mec="white",
        Line2D([], [], ls="none", marker="o", ms=4, mfc="white", mec="#333333", mew=0.8)]
 ax.legend(key, ["3,257 pooled keys", "1,000 random blocks"], frameon=False, fontsize=6.0, loc="lower right",
           bbox_to_anchor=(1.0, 1.0), ncol=2, borderaxespad=0.25, handletextpad=0.2, columnspacing=0.8)
-ax.set_title("(b) Q2 column balance", loc="left", pad=17)
+ax.set_title("(b) Q2 column balance (r = 0)", loc="left", pad=17)
 fs.save(fig, "fig6_qualification")
 

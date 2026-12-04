@@ -3,6 +3,9 @@
 Reference implementation for the IEEE Access manuscript
 **"Dual-Queue Same-Scan Inspection With Self-Overlap Qualification for Line-Scanned MLCC Gravure Rolls."**
 
+Gunhyup Kim, Jihwan Park, and Jongpil Jeong, Department of Smart Factory Convergence, Sungkyunkwan University,
+Suwon, Republic of Korea.
+
 Line-scanned gravure rolls carry two kinds of defects that compete for one review budget: small spots on the
 cell walls and larger marks that touch the printed block. The method builds its reference from the scan
 itself and qualifies the resulting review list on the scan's own overlaps, without labels.
@@ -24,9 +27,43 @@ itself and qualifies the resulting review list on the scan's own overlaps, witho
 - **Public tail-summation check (Section VI-F).** In-image lattice analogue D_pub, DoG baseline, calibrated
   cuts and common realized-rate caps with a within-stratum image bootstrap.
 
+D and LF need no roll-specific network training: D is built from the scan's own same-column repeats with
+per-site MAD scaling and empirical tail calibration, and LF compares frozen ImageNet features with the same
+repeats. Only the optional pixel complements (INP-Former, Dinomaly) are trained on normal blocks.
+
+## Evaluation sets and operators (quick reference)
+
+The set names follow Table III of the manuscript.
+
+| Set | Content |
+|---|---|
+| Re-scan pairs | 23,097 same-column block pairs; Q1 uses 1,000 random pairs (3 overlap training and 4 calibration blocks) and 707 wrong-object pairs |
+| Seams | 20 seams; 17 for pixel comparison; 438 windows at 16 seams; 2,452 partial blocks at 11 seams; 297 four-reference windows in strips 6, 14 and 21 |
+| Calibration | 1,024 random blocks, 15.58 MP, unlabeled |
+| Touch-28 | 28 clear block-touching defects (55 clear or faint) among 175 candidate centers sampled from 1,166 on the 284 read blocks |
+| Wall-85 | 85 wall defects confirmed among 94 historical wall candidates, in 79 of the same blocks |
+| Holdout | 3 folds of 7 test strips; 716, 670 and 662 calibration blocks from the other 14 strips |
+| Fresh-31 | 31 clear block-touching defects (92 clear or faint) among all 345 candidate centers on 124 read blocks of 1,000 fresh random blocks (15.21 MP); candidates come from the 16-detector frame |
+| Fresh-28 | 28 wall defects confirmed in two blinded 30-item draws over 373 wall candidates on the same 124 fresh blocks: a fresh-block stratified wall sample, not a random census |
+| Wall-113 | Wall-85 and 28 wall defects confirmed in the fresh sample (Wall-85 scored in the strip holdout, Fresh-28 with full-roll models and cuts) |
+| Ladder-170 | Wall-85 signals transplanted into two other strips each at four contrasts, with a sham control |
+| Scratch-473 | 473 segments of 336 scratch trajectories anchored on the outer metal; 40 segments of 33 trajectories in the wrap-around zone |
+
+| Term | Meaning |
+|---|---|
+| `A+B` | tail-score sum: the two calibrated scores are added per pixel and form one queue (Eq. 8) |
+| `A \|\| B` (‖) | dual queue: one review budget split between two separate queues and merged in global quota order (Eq. 9) |
+| r = 8 | pooled 8-px spatial suppression across the merged list; the deployment setting used in the main tables and Figs. 5-7 |
+| r = 0 | exact-coordinate merging; reported in the supplement for comparison |
+| Q1 | wrap-around re-fire on re-scan pairs with disjoint repeat donors and a wrong-object control |
+| Q2 | sharp/soft sensor-column mark balance |
+| P1 | transplanted contrast ladder (Ladder-170) with an isotonic kappa_50 |
+| P2 | outer-metal-anchored natural scratches (Scratch-473) |
+
 ## Repository layout
 
 ```
+SUPPLEMENTARY_RESULTS.md   Tables S1-S7 of the manuscript supplement
 src/dual_queue/
   registration.py      Eq. (1)        subpixel registration, level scaling, same-column six-repeat bank
   pixel_residual.py    Eqs. (2)-(6)   residual branches, per-site MAD, tail calibration T* and T_1, score D
@@ -40,6 +77,7 @@ examples/
   public_tail_summation.py   Section VI-F check on an MVTec-AD-style folder
 figures/
   figure_data.json and make_fig4-7 scripts: aggregate result plots of the manuscript
+  supplementary_data.json    machine-readable Tables S1-S7
 tests/
   test_dual_queue.py
 ```
@@ -88,9 +126,13 @@ anchors and a guarded calibration set.
 
 ## Public-dataset check (Section VI-F)
 
+This check covers pixel-scale tail summation (Eq. 8, D_pub+INP) only. AITEX, LangFabric and MVTec AD grid have
+no sensor-column bank, LF or two-regime site lists, so they do not test the dual-queue split.
+
 Download the data from the original distributors and keep their licenses:
 [MVTec AD](https://www.mvtec.com/company/research/datasets/mvtec-ad) (category `grid`),
-[AITEX fabric](https://www.aitex.es/afid/) and LangFabric (see the citation in the manuscript).
+[AITEX fabric](https://www.aitex.es/afid/) and LangFabric (Y.-Q. Ni et al., *Sci. Data*, 2026,
+doi: [10.1038/s41597-026-08651-9](https://doi.org/10.1038/s41597-026-08651-9)).
 MVTec AD already has the expected layout; convert AITEX and LangFabric tiles to the same layout
 (`train/good`, `test/<defect>`, `ground_truth/<defect>/<name>_mask.png`).
 
@@ -117,6 +159,22 @@ python figures/make_fig7_ladder.py
 The scripts redraw the aggregate result plots (Figs. 4-7) from `figures/figure_data.json` into
 `figures/out/`. The image figures of the manuscript (Figs. 1-3 and 8) show production scans and are not
 part of this repository.
+Figs. 5 and 7 and Fig. 6(a) use pooled 8-px suppression (r = 8); Fig. 6(b) uses exact-coordinate merging (r = 0).
+
+## Supplementary results
+
+[SUPPLEMENTARY_RESULTS.md](SUPPLEMENTARY_RESULTS.md) holds the supplementary tables cited in the manuscript;
+[figures/supplementary_data.json](figures/supplementary_data.json) holds the same numbers.
+
+| Table | Content |
+|---|---|
+| [S1](SUPPLEMENTARY_RESULTS.md#s1-table-v-r0-and-ksweep) | Exact-coordinate (r = 0) dual-queue rows of Table V, Holdout Exact 138, Fresh-31 at K = 243-486 marks, clear-or-faint counts, site-weighted recall |
+| [S2](SUPPLEMENTARY_RESULTS.md#s2-fresh28-vs-wall85) | Wall-85 (full roll and holdout), Fresh-28 and Wall-113 at 32 and 8 marks/MP |
+| [S3](SUPPLEMENTARY_RESULTS.md#s3-matched-r8-and-k243-pairs) | Matched r = 8 for all 16 methods and paired equal-workload comparisons |
+| [S4](SUPPLEMENTARY_RESULTS.md#s4-p1-q1-deployment-r8) | P1 contrast ladder and Q1 re-fire at r = 8, archived r = 0 Q1/Q2, per-position control |
+| [S5](SUPPLEMENTARY_RESULTS.md#s5-reader2-sensitivity) | Inter-rater confusion matrices, cross-read and substitution sensitivity |
+| [S6](SUPPLEMENTARY_RESULTS.md#s6-matched-boundary-timing) | Timing boundaries and matched same-20-block timing |
+| [S7](SUPPLEMENTARY_RESULTS.md#s7-public-tail-summation) | Public-dataset tail summation (Table VIII mirror) |
 
 ## Data availability
 
@@ -127,7 +185,18 @@ AITEX, LangFabric and MVTec AD are available from their original distributors.
 
 ## Citation
 
-If you use this code, please cite the manuscript (bibliographic details will be added on publication).
+If you use this code, please cite the manuscript (volume and pages will be added on publication):
+
+```bibtex
+@article{kim2026dualqueue,
+  author  = {Kim, Gunhyup and Park, Jihwan and Jeong, Jongpil},
+  title   = {Dual-Queue Same-Scan Inspection With Self-Overlap Qualification for Line-Scanned {MLCC} Gravure Rolls},
+  journal = {IEEE Access},
+  year    = {2026},
+  note    = {Submitted},
+  url     = {https://github.com/gam5247/mlcc-roll-dual-queue-inspection}
+}
+```
 
 ## License
 

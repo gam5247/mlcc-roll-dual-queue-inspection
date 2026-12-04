@@ -21,8 +21,7 @@ import figstyle as fs  # noqa: E402
 fs.setup()
 plt = fs.plt
 d = fs.data()["fig5_operating"]
-ST = dict(fs.STYLE)
-ST["D+Di||LF"] = ("#2a9d8f", "*", "-", True)
+ST = fs.STYLE
 N = fs.name
 halo = [pe.withStroke(linewidth=2.0, foreground="white")]
 

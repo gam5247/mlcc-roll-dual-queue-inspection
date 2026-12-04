@@ -30,6 +30,7 @@ STYLE = {
     "D+INP||LF": ("#6a2c91", "*", "-", True),
     "D+INP+LF": ("#c0392b", "v", "-", True),
     "D+Di": ("#7fa6d6", "^", "--", True),
+    "D+Di||LF": ("#2a9d8f", "*", "-", True),
     "P": ("#8a8a8a", "o", "-", True),
     "E": ("#8a8a8a", "o", "-", True),
     "Di": ("#8a8a8a", "o", "-", True),

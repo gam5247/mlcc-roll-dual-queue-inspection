@@ -1,10 +1,11 @@
 """Fig. 7: controlled contrast ladder of transplanted wall-defect signals (P1, single column).
 
-170 placements (85 human-confirmed wall donors, two placements each) at 32 calibration marks/MP for seven
-pixel-scale methods and two split review queues, with the matched sham transplant (ctrl). Six methods end within
-4 placements of each other at kappa = 1 (D+INP 164, E+Di 164, INP+E 163, D+Di 161, INP+E || P+Di 161,
-D+INP || LF 160); their markers, and the near ties at kappa = 1/2 (E+Di 53 vs D+INP || LF 52, P+Di 19 vs INP 18),
-are nudged horizontally (display only). The ctrl markers are spread so every method stays visible.
+170 placements (Ladder-170: 85 human-confirmed Wall-85 donors, two placements each) at 32 calibration marks/MP for
+seven pixel-scale methods and two split review queues with pooled 8-px suppression (r = 8, deployment), with the
+matched sham transplant (ctrl). Six methods end within 5 placements of each other at kappa = 1 (D+INP 164, E+Di 164,
+INP+E 163, D+Di 161, INP+E || P+Di 161, D+INP || LF 159); their markers, and the near ties at kappa = 1/2 (E+Di 53
+vs D+INP || LF 52, P+Di 19 vs INP 18), are nudged horizontally (display only). The ctrl markers are spread so every
+method stays visible. Half-contrast hits are identical at r = 0; Table S4a lists both radii and kappa_50.
 """
 import numpy as np
 

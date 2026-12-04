@@ -1,5 +1,5 @@
 {
- "_readme": "Aggregate counts plotted in Figs. 4-7 of the manuscript and the public-dataset operating points of Section VI-F. Counts are raw hits unless stated. Method keys: D = pixel residual, LF = local feature reference, INP = INP-Former, Di = Dinomaly, E = EfficientAD-S, P = PatchCore with threefold input, || = split review queues, + = tail-score sum. In public_tail_summation: D = D_pub, P = PatchCore 4x, C = DoG, I = INP-Former. Figs. 4, 5 and 7 use human-confirmed positives only: 85 wall defects, 28 clear touching defects on the 284 read blocks, 31 on the fresh random sample, and 170 transplant placements for the contrast ladder. Split review queues in Fig. 5 use pooled 8-px suppression.",
+ "_readme": "Aggregate counts plotted in Figs. 4-7 of the manuscript and the public-dataset operating points of Table VIII. Counts are raw human-confirmed hits unless stated. Method keys: D pixel residual, LF local feature reference, INP INP-Former, Di Dinomaly, E EfficientAD-S, P PatchCore with threefold input; '||' split review queues, '+' tail-score sum. Evaluation sets (Table III): Touch-28 (28 clear touching defects on the 284 read blocks), Wall-85 (85 confirmed wall defects), Fresh-31 (31 clear touching defects on 124 read blocks of 1,000 fresh random blocks), Fresh-28 (fresh-block stratified wall sample), Wall-113 (Wall-85 + Fresh-28) and Ladder-170 (170 transplant placements). Radii: Figs. 5 and 7 use pooled 8-px suppression (r = 8, deployment) in the dual queues; Fig. 6(a) Q1 uses matched r = 8 for every method; Fig. 6(b) Q2 uses exact-coordinate merging (r = 0). In public_tail_summation, D_pub is the in-image repeat-residual analogue of D, P_4x PatchCore with fourfold input, DoG a difference-of-Gaussians filter. Full tables: SUPPLEMENTARY_RESULTS.md and supplementary_data.json.",
  "fig4_bank_ablation": {
   "wall_den": 85,
   "jitter_sigma": [
@@ -744,232 +744,321 @@
   "_fresh_nominal_note": "Nominal marks for 8/16/32 marks/MP over the 1,000 scored blocks (scan area only; independent of labels)."
  },
  "fig6_qualification": {
+  "q1_radius_px": 8,
+  "q1_pairs": 707,
   "q1_methods": [
    "D",
-   "D+INP",
    "LF",
    "D||LF",
+   "D+INP",
    "D+INP||LF",
    "INP",
+   "P",
    "E",
    "Di",
-   "P",
    "INP+E",
    "P+Di",
    "E+Di",
    "INP+E||P+Di"
   ],
-  "q1_same": {
-   "D": [
-    175,
-    362,
-    48.3,
-    14.7,
-    68.5
-   ],
-   "D+INP": [
-    214,
-    375,
-    57.1,
-    41.7,
-    67.8
-   ],
-   "LF": [
-    204,
-    305,
-    66.9,
-    61.2,
-    72.4
-   ],
-   "D||LF": [
-    251,
-    381,
-    65.9,
-    46.5,
-    76.4
-   ],
-   "D+INP||LF": [
-    232,
-    342,
-    67.8,
-    59.7,
-    74.5
-   ],
-   "INP": [
-    176,
-    345,
-    51,
-    45.7,
-    56.3
-   ],
-   "E": [
-    219,
-    388,
-    56.4,
-    50.3,
-    62.4
-   ],
-   "Di": [
-    213,
-    314,
-    67.8,
-    62.3,
-    73.4
-   ],
-   "P": [
-    213,
-    285,
-    74.7,
-    69.6,
-    80
-   ],
-   "P+Di": [
-    239,
-    308,
-    77.6,
-    73.2,
-    82.2
-   ],
-   "E+Di": [
-    243,
-    318,
-    76.4,
-    71.8,
-    81.2
-   ],
-   "INP+E||P+Di": [
-    223,
-    303,
-    73.6,
-    68.2,
-    78.6
-   ],
-   "INP+E": [
-    192,
-    321,
-    59.8,
-    54.5,
-    65.2
-   ]
+  "_q1_fields": "first-pass marks, same hits, wrong hits, same %, wrong %, corrected pp and its paired-block 95% interval; 707 pairs, matched r = 8",
+  "q1_r8": {
+   "D": {
+    "first_marks": 310,
+    "same_hits": 137,
+    "wrong_hits": 0,
+    "same_pct": 44.2,
+    "wrong_pct": 0.0,
+    "corrected_pp": 44.2,
+    "corrected_ci95_pp": [
+     15.2,
+     64.8
+    ]
+   },
+   "LF": {
+    "first_marks": 291,
+    "same_hits": 195,
+    "wrong_hits": 6,
+    "same_pct": 67.0,
+    "wrong_pct": 2.1,
+    "corrected_pp": 64.9,
+    "corrected_ci95_pp": [
+     59.5,
+     70.4
+    ]
+   },
+   "INP": {
+    "first_marks": 333,
+    "same_hits": 173,
+    "wrong_hits": 64,
+    "same_pct": 52.0,
+    "wrong_pct": 19.2,
+    "corrected_pp": 32.7,
+    "corrected_ci95_pp": [
+     26.4,
+     39.0
+    ]
+   },
+   "P": {
+    "first_marks": 250,
+    "same_hits": 193,
+    "wrong_hits": 68,
+    "same_pct": 77.2,
+    "wrong_pct": 27.2,
+    "corrected_pp": 50.0,
+    "corrected_ci95_pp": [
+     42.0,
+     58.7
+    ]
+   },
+   "E": {
+    "first_marks": 387,
+    "same_hits": 218,
+    "wrong_hits": 77,
+    "same_pct": 56.3,
+    "wrong_pct": 19.9,
+    "corrected_pp": 36.4,
+    "corrected_ci95_pp": [
+     28.7,
+     44.0
+    ]
+   },
+   "Di": {
+    "first_marks": 295,
+    "same_hits": 205,
+    "wrong_hits": 53,
+    "same_pct": 69.5,
+    "wrong_pct": 18.0,
+    "corrected_pp": 51.5,
+    "corrected_ci95_pp": [
+     44.6,
+     58.4
+    ]
+   },
+   "INP+E": {
+    "first_marks": 313,
+    "same_hits": 189,
+    "wrong_hits": 59,
+    "same_pct": 60.4,
+    "wrong_pct": 18.8,
+    "corrected_pp": 41.5,
+    "corrected_ci95_pp": [
+     34.3,
+     49.0
+    ]
+   },
+   "P+Di": {
+    "first_marks": 281,
+    "same_hits": 225,
+    "wrong_hits": 65,
+    "same_pct": 80.1,
+    "wrong_pct": 23.1,
+    "corrected_pp": 56.9,
+    "corrected_ci95_pp": [
+     49.6,
+     64.9
+    ]
+   },
+   "E+Di": {
+    "first_marks": 310,
+    "same_hits": 237,
+    "wrong_hits": 42,
+    "same_pct": 76.5,
+    "wrong_pct": 13.5,
+    "corrected_pp": 62.9,
+    "corrected_ci95_pp": [
+     56.0,
+     69.5
+    ]
+   },
+   "D+INP": {
+    "first_marks": 345,
+    "same_hits": 187,
+    "wrong_hits": 5,
+    "same_pct": 54.2,
+    "wrong_pct": 1.4,
+    "corrected_pp": 52.8,
+    "corrected_ci95_pp": [
+     40.1,
+     62.9
+    ]
+   },
+   "D+Di": {
+    "first_marks": 359,
+    "same_hits": 243,
+    "wrong_hits": 1,
+    "same_pct": 67.7,
+    "wrong_pct": 0.3,
+    "corrected_pp": 67.4,
+    "corrected_ci95_pp": [
+     59.3,
+     72.5
+    ]
+   },
+   "D+INP+LF": {
+    "first_marks": 308,
+    "same_hits": 210,
+    "wrong_hits": 1,
+    "same_pct": 68.2,
+    "wrong_pct": 0.3,
+    "corrected_pp": 67.9,
+    "corrected_ci95_pp": [
+     60.1,
+     74.0
+    ]
+   },
+   "INP+E||P+Di": {
+    "first_marks": 251,
+    "same_hits": 188,
+    "wrong_hits": 33,
+    "same_pct": 74.9,
+    "wrong_pct": 13.1,
+    "corrected_pp": 61.8,
+    "corrected_ci95_pp": [
+     54.5,
+     69.0
+    ]
+   },
+   "D||LF": {
+    "first_marks": 332,
+    "same_hits": 211,
+    "wrong_hits": 5,
+    "same_pct": 63.6,
+    "wrong_pct": 1.5,
+    "corrected_pp": 62.0,
+    "corrected_ci95_pp": [
+     45.3,
+     72.4
+    ]
+   },
+   "D+INP||LF": {
+    "first_marks": 314,
+    "same_hits": 209,
+    "wrong_hits": 5,
+    "same_pct": 66.6,
+    "wrong_pct": 1.6,
+    "corrected_pp": 65.0,
+    "corrected_ci95_pp": [
+     58.1,
+     70.4
+    ]
+   },
+   "D+Di||LF": {
+    "first_marks": 332,
+    "same_hits": 235,
+    "wrong_hits": 6,
+    "same_pct": 70.8,
+    "wrong_pct": 1.8,
+    "corrected_pp": 69.0,
+    "corrected_ci95_pp": [
+     62.9,
+     73.4
+    ]
+   }
   },
-  "q1_wrong": {
-   "D": [
-    0,
-    362,
-    0,
-    0,
-    0
-   ],
-   "D+INP": [
-    5,
-    375,
-    1.3,
-    0.3,
-    3.1
-   ],
-   "LF": [
-    6,
-    305,
-    2,
-    0.6,
-    3.6
-   ],
-   "D||LF": [
-    5,
-    381,
-    1.3,
-    0.3,
-    3.5
-   ],
-   "D+INP||LF": [
-    5,
-    342,
-    1.5,
-    0.3,
-    3.1
-   ],
-   "INP": [
-    68,
-    345,
-    19.7,
-    15.6,
-    24.1
-   ],
-   "E": [
-    77,
-    388,
-    19.8,
-    15.5,
-    24.3
-   ],
-   "Di": [
-    58,
-    314,
-    18.5,
-    13.4,
-    23.5
-   ],
-   "P": [
-    80,
-    285,
-    28.1,
-    20.3,
-    34.9
-   ],
-   "P+Di": [
-    73,
-    308,
-    23.7,
-    17.8,
-    29.5
-   ],
-   "E+Di": [
-    47,
-    318,
-    14.8,
-    9.9,
-    19.5
-   ],
-   "INP+E||P+Di": [
-    45,
-    303,
-    14.9,
-    9.3,
-    20.6
-   ],
-   "INP+E": [
-    61,
-    321,
-    19.0,
-    13.9,
-    23.9
-   ]
+  "q1_posnorm_all_learned": {
+   "INP": {
+    "wrong_pct": [
+     19.7,
+     44.4
+    ],
+    "delta_R_pp": [
+     31.3,
+     25.8
+    ]
+   },
+   "P": {
+    "wrong_pct": [
+     28.1,
+     40.5
+    ],
+    "delta_R_pp": [
+     46.7,
+     19.7
+    ]
+   },
+   "E": {
+    "wrong_pct": [
+     19.8,
+     19.8
+    ],
+    "delta_R_pp": [
+     36.6,
+     55.7
+    ]
+   },
+   "Di": {
+    "wrong_pct": [
+     18.5,
+     32.1
+    ],
+    "delta_R_pp": [
+     49.4,
+     43.6
+    ]
+   },
+   "P+Di": {
+    "wrong_pct": [
+     23.7,
+     39.7
+    ],
+    "delta_R_pp": [
+     53.9,
+     35.6
+    ]
+   },
+   "E+Di": {
+    "wrong_pct": [
+     14.8,
+     17.2
+    ],
+    "delta_R_pp": [
+     61.6,
+     62.6
+    ]
+   },
+   "INP+E": {
+    "wrong_pct": [
+     19.0,
+     32.6
+    ],
+    "delta_R_pp": [
+     40.8,
+     41.4
+    ]
+   },
+   "INP+E||P+Di": {
+    "wrong_pct": [
+     14.9,
+     18.1
+    ],
+    "delta_R_pp": [
+     58.7,
+     49.2
+    ]
+   }
   },
-  "q1_shared_same_pct": {
+  "_q1_posnorm_note": "Learned scores standardized per position over the whole roll; [raw, standardized] wrong-object % and delta R (pp); archived exact-coordinate (r = 0) Q1 protocol.",
+  "q1_shared_same_pct_707": {
    "D": 90.9,
    "D+INP": 73,
    "LF": 75.2,
    "D||LF": 84.6,
    "D+INP||LF": 75.9
   },
-  "q1_posnorm_INP": {
-   "raw_wrong": [
-    69,
-    345
-   ],
-   "posnorm_wrong": [
-    140,
-    306
-   ],
-   "raw_wall_touch": [
-    69,
-    95
-   ],
-   "posnorm_wall_touch": [
-    60,
-    63
-   ]
+  "q1_shared_same_pct_1000": {
+   "D": 86.9
   },
+  "q1_disjoint_same_pct_r0": {
+   "N707": {
+    "D": 48.3
+   },
+   "N1000": {
+    "D": 39.5
+   }
+  },
+  "_q1_shared_note": "Same-block re-fire % when both captures share repeat donors (archived r = 0), over the 707 wrong-object pairs and over all 1,000 pairs.",
+  "q2_radius_px": 0,
   "q2_methods": [
    "LF",
    "D+INP||LF",
@@ -1119,35 +1208,11 @@
     2.66
    ]
   },
-  "seam_agreement_old_q2": {
-   "labels": [
-    "Same part,\nother sensor",
-    "Other part,\nother sensor",
-    "Other part,\nsame sensor",
-    "Sharpness,\nsame part"
-   ],
-   "r": [
-    0.915,
-    0.642,
-    0.589,
-    0.834
-   ],
-   "lo": [
-    0.906,
-    0.613,
-    0.559,
-    0.821
-   ],
-   "hi": [
-    0.922,
-    0.671,
-    0.62,
-    0.848
-   ]
-  }
+  "_q2_fields": "[rho_sharp, 95% low, 95% high]; pooled: 3,257 unique (strip, block ordinal) keys; random: 1,000 random blocks; exact-coordinate merging (r = 0)"
  },
  "fig7_ladder": {
   "den": 170,
+  "radius_px": 8,
   "levels": [
    "0",
    "1/4",
@@ -1189,7 +1254,7 @@
     1,
     3,
     43,
-    156
+    155
    ],
    "INP+E": [
     2,
@@ -1243,7 +1308,7 @@
     1,
     1,
     52,
-    160
+    159
    ],
    "D+Di||LF": [
     1,
@@ -1254,9 +1319,9 @@
   },
   "sham": {
    "D": 15,
-   "LF": 14,
+   "LF": 13,
    "INP": 11,
-   "P": 7,
+   "P": 5,
    "E": 13,
    "Di": 21,
    "INP+E": 16,
@@ -1265,91 +1330,91 @@
    "D+INP": 18,
    "D+Di": 20,
    "D+INP+LF": 26,
-   "INP+E||P+Di": 16,
-   "D||LF": 13,
-   "D+INP||LF": 17,
-   "D+Di||LF": 18
+   "INP+E||P+Di": 15,
+   "D||LF": 12,
+   "D+INP||LF": 16,
+   "D+Di||LF": 16
   },
   "kappa50": {
    "D": [
-    0.6471,
-    0.5548,
-    0.7143
+    0.647,
+    0.558,
+    0.717
    ],
    "LF": [
-    0.8571,
-    0.808,
-    0.9227
+    0.857,
+    0.807,
+    0.921
    ],
    "INP": [
-    0.7913,
-    0.7521,
-    0.8365
+    0.791,
+    0.752,
+    0.837
    ],
    "P": [
-    0.9651,
-    0.8866,
+    0.965,
+    0.887,
     "unreached"
    ],
    "E": [
-    0.7383,
-    0.7049,
-    0.7698
+    0.738,
+    0.704,
+    0.77
    ],
    "Di": [
-    0.6858,
-    0.6398,
-    0.7262
+    0.688,
+    0.637,
+    0.728
    ],
    "INP+E": [
-    0.6929,
-    0.6552,
+    0.693,
+    0.655,
     0.723
    ],
    "P+Di": [
-    0.7661,
-    0.7331,
-    0.8025
+    0.766,
+    0.733,
+    0.803
    ],
    "E+Di": [
-    0.6441,
-    0.5895,
-    0.6855
+    0.644,
+    0.588,
+    0.685
    ],
    "D+INP": [
-    0.5659,
-    0.4855,
-    0.6321
+    0.566,
+    0.486,
+    0.633
    ],
    "D+Di": [
-    0.4806,
-    0.4416,
-    0.5568
+    0.481,
+    0.443,
+    0.558
    ],
    "D+INP+LF": [
-    0.5753,
-    0.4913,
-    0.6359
+    0.575,
+    0.494,
+    0.638
    ],
    "INP+E||P+Di": [
-    0.7054,
-    0.6712,
-    0.7333
+    0.705,
+    0.671,
+    0.734
    ],
    "D||LF": [
     0.725,
-    0.6699,
-    0.7788
+    0.669,
+    0.781
    ],
    "D+INP||LF": [
-    0.6528,
-    0.5885,
-    0.6969
+    0.654,
+    0.592,
+    0.701
    ],
    "D+Di||LF": [
-    0.6064,
-    0.5235,
-    0.6652
+    0.606,
+    0.525,
+    0.665
    ]
   },
   "bank_ablation": {
@@ -1415,109 +1480,187 @@
   }
  },
  "public_tail_summation": {
+  "_scope": "Pixel-scale tail summation (D_pub+INP) only; the public sets lack a sensor-column bank, LF and two-regime site lists, so they do not test the dual-queue split.",
+  "_fields": {
+   "calibrated_cut": "[components found, realized marks/MP on normal test images] at the cut fitted on normal calibration images at 32 marks/MP",
+   "paired_D_pub+INP_minus": "[difference pp, 95% low, 95% high], 1,000 within-type image resamples",
+   "cap32/cap16": "components found when each method's realized density on normal test images is at most 32 or 16 marks/MP; reported for the summed configurations as in Table VIII",
+   "split_D_pub||INP": "best split of the same two scores into two queues on AITEX [found, realized marks/MP]"
+  },
   "aitex": {
-   "den": 94,
-   "D": [
-    46,
-    34.2
+   "components": 94,
+   "fabrics": 7,
+   "calibrated_cut": {
+    "D_pub": [
+     46,
+     34.2
+    ],
+    "P_4x": [
+     59,
+     53.8
+    ],
+    "INP": [
+     40,
+     43.9
+    ],
+    "DoG": [
+     28,
+     33.1
+    ],
+    "D_pub+INP": [
+     72,
+     40.8
+    ],
+    "P_4x+INP": [
+     67,
+     53.7
+    ],
+    "DoG+INP": [
+     56,
+     32.4
+    ]
+   },
+   "split_D_pub||INP": [
+    63,
+    41.5
    ],
-   "P": [
-    59,
-    53.8
-   ],
-   "I": [
-    40,
-    43.9
-   ],
-   "C": [
-    28,
-    33.1
-   ],
-   "D+I": [
-    72,
-    40.8
-   ],
-   "P+I": [
-    67,
-    53.7
-   ],
-   "C+I": [
-    56,
-    32.4
-   ],
-   "D+P": [
-    73,
-    51.6
-   ]
+   "paired_D_pub+INP_minus": {
+    "P_4x+INP": [
+     5.3,
+     -4.4,
+     15.2
+    ],
+    "DoG+INP": [
+     17.0,
+     7.5,
+     25.6
+    ]
+   },
+   "cap32": {
+    "D_pub+INP": 71,
+    "P_4x+INP": 60,
+    "DoG+INP": 55
+   },
+   "cap16": {
+    "D_pub+INP": 66,
+    "P_4x+INP": 52,
+    "DoG+INP": 48
+   }
   },
-  "lang": {
-   "den": 1098,
-   "D": [
-    493,
-    32.6
-   ],
-   "P": [
-    696,
-    39.5
-   ],
-   "I": [
-    882,
-    42.6
-   ],
-   "C": [
-    413,
-    59.7
-   ],
-   "D+I": [
-    997,
-    39
-   ],
-   "P+I": [
-    989,
-    47.1
-   ],
-   "C+I": [
-    966,
-    52.9
-   ],
-   "D+P": [
-    654,
-    32.4
-   ]
+  "langfabric": {
+   "components": 1098,
+   "fabrics": 16,
+   "calibrated_cut": {
+    "D_pub": [
+     493,
+     32.6
+    ],
+    "P_4x": [
+     696,
+     39.5
+    ],
+    "INP": [
+     882,
+     42.6
+    ],
+    "DoG": [
+     413,
+     59.7
+    ],
+    "D_pub+INP": [
+     997,
+     39.0
+    ],
+    "P_4x+INP": [
+     989,
+     47.1
+    ],
+    "DoG+INP": [
+     966,
+     52.9
+    ]
+   },
+   "paired_D_pub+INP_minus": {
+    "P_4x+INP": [
+     0.7,
+     -0.7,
+     2.1
+    ],
+    "DoG+INP": [
+     2.8,
+     1.1,
+     4.6
+    ]
+   },
+   "cap32": {
+    "D_pub+INP": 981,
+    "P_4x+INP": 965,
+    "DoG+INP": 936
+   },
+   "cap16": {
+    "D_pub+INP": 925,
+    "P_4x+INP": 908,
+    "DoG+INP": 900
+   }
   },
-  "grid": {
-   "den": 170,
-   "D": [
-    154,
-    146.4
-   ],
-   "P": [
-    139,
-    40.1
-   ],
-   "I": [
-    131,
-    86.2
-   ],
-   "C": [
-    79,
-    91.1
-   ],
-   "D+I": [
-    164,
-    191.8
-   ],
-   "P+I": [
-    167,
-    78.6
-   ],
-   "C+I": [
-    164,
-    169.5
-   ],
-   "D+P": [
-    170,
-    169.3
+  "mvtec_grid": {
+   "components": 170,
+   "development_benchmark": true,
+   "calibrated_cut": {
+    "D_pub": [
+     154,
+     146.4
+    ],
+    "P_4x": [
+     139,
+     40.1
+    ],
+    "INP": [
+     131,
+     86.2
+    ],
+    "DoG": [
+     79,
+     91.1
+    ],
+    "D_pub+INP": [
+     164,
+     191.8
+    ],
+    "P_4x+INP": [
+     167,
+     78.6
+    ],
+    "DoG+INP": [
+     164,
+     169.5
+    ]
+   },
+   "paired_D_pub+INP_minus": {
+    "P_4x+INP": [
+     -1.8,
+     -5.0,
+     1.9
+    ],
+    "DoG+INP": [
+     0.0,
+     -3.5,
+     5.1
+    ]
+   },
+   "cap32": {
+    "D_pub+INP": 164,
+    "P_4x+INP": 164,
+    "DoG+INP": 162
+   },
+   "cap16": {
+    "D_pub+INP": 164,
+    "P_4x+INP": 161,
+    "DoG+INP": 154
+   },
+   "cap16_realized_range": [
+    12.44,
+    15.49
    ]
   }
  }
