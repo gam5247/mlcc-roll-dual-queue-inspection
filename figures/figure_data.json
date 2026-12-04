@@ -1,6 +1,7 @@
 {
- "_readme": "Aggregate counts plotted in Figs. 4-7 of the manuscript and the public-dataset operating points of Section VI-F. Counts are raw hits unless stated. Method keys: D = pixel residual, LF = local feature reference, INP = INP-Former, Di = Dinomaly, E = EfficientAD-S, P = PatchCore with threefold input, || = split review queues, + = tail-score sum. In public_tail_summation: D = D_pub, P = PatchCore 4x, C = DoG, I = INP-Former.",
+ "_readme": "Aggregate counts plotted in Figs. 4-7 of the manuscript and the public-dataset operating points of Section VI-F. Counts are raw hits unless stated. Method keys: D = pixel residual, LF = local feature reference, INP = INP-Former, Di = Dinomaly, E = EfficientAD-S, P = PatchCore with threefold input, || = split review queues, + = tail-score sum. In public_tail_summation: D = D_pub, P = PatchCore 4x, C = DoG, I = INP-Former. Figs. 4, 5 and 7 use human-confirmed positives only: 85 wall defects, 28 clear touching defects on the 284 read blocks, 31 on the fresh random sample, and 170 transplant placements for the contrast ladder. Split review queues in Fig. 5 use pooled 8-px suppression.",
  "fig4_bank_ablation": {
+  "wall_den": 85,
   "jitter_sigma": [
    0,
    0.1,
@@ -8,25 +9,25 @@
    0.35,
    0.5,
    0.75,
-   1
+   1.0
   ],
   "jitter_D": [
-   71,
-   70,
-   63,
-   55,
-   50,
+   69,
+   68,
+   61,
+   54,
+   49,
    16,
    3
   ],
   "jitter_DI": [
-   84,
-   84,
-   84,
+   82,
    82,
    81,
-   73,
-   68
+   79,
+   79,
+   71,
+   67
   ],
   "col_k": [
    0,
@@ -37,239 +38,136 @@
    16
   ],
   "col_D": [
-   71,
-   64,
-   60,
-   56,
-   53,
-   56
+   69,
+   62,
+   58,
+   55,
+   52,
+   55
   ],
   "col_DI": [
-   84,
    82,
-   81,
-   81,
-   81,
-   79
+   80,
+   80,
+   80,
+   79,
+   78
   ],
-  "INP_alone": 69
+  "INP_alone": 68
  },
  "fig5_operating": {
-  "wall_den": 94,
-  "touch_den": 376,
-  "fresh_den": 49,
+  "suppression_radius_px": 8,
+  "wall_den": 85,
+  "touch_den": 28,
+  "touch_cf_den": 55,
+  "fresh_den": 31,
+  "fresh_cf_den": 92,
+  "roll_blocks": 284,
+  "fresh_blocks_scored": 1000,
+  "fresh_blocks_read": 124,
   "b32_fixed": {
    "D": [
-    90,
-    71
-   ],
-   "INP": [
-    95,
+    12,
     69
    ],
+   "LF": [
+    22,
+    49
+   ],
+   "INP": [
+    14,
+    68
+   ],
+   "P": [
+    19,
+    34
+   ],
    "E": [
-    122,
+    14,
     68
    ],
    "Di": [
-    175,
-    75
-   ],
-   "P": [
-    179,
-    34
-   ],
-   "LF": [
-    215,
-    50
-   ],
-   "D+INP": [
-    115,
-    84
-   ],
-   "D+Di": [
-    149,
-    83
-   ],
-   "P+Di": [
-    204,
-    70
-   ],
-   "E+Di": [
-    180,
-    80
+    21,
+    74
    ],
    "INP+E": [
-    130,
-    81
+    17,
+    78
    ],
-   "INP+E||P+Di": [
-    192,
-    79
-   ],
-   "D||LF": [
-    206,
+   "P+Di": [
+    22,
     69
    ],
-   "D+INP||LF": [
-    216,
+   "E+Di": [
+    21,
+    78
+   ],
+   "D+INP": [
+    17,
     82
    ],
-   "D+Di||LF": [
-    219,
+   "D+Di": [
+    20,
     80
    ],
    "D+INP+LF": [
-    185,
-    81
+    22,
+    80
+   ],
+   "INP+E||P+Di": [
+    22,
+    77
+   ],
+   "D||LF": [
+    22,
+    67
+   ],
+   "D+INP||LF": [
+    23,
+    79
+   ],
+   "D+Di||LF": [
+    26,
+    77
    ]
   },
   "b32_marks": {
    "D": 392,
+   "LF": 340,
    "INP": 318,
+   "P": 350,
    "E": 304,
    "Di": 360,
-   "P": 350,
-   "LF": 340,
-   "D+INP": 369,
-   "D+Di": 366,
+   "INP+E": 349,
    "P+Di": 364,
    "E+Di": 372,
-   "INP+E": 349,
-   "INP+E||P+Di": 489,
-   "D||LF": 464,
-   "D+INP||LF": 481,
-   "D+Di||LF": 466,
-   "D+INP+LF": 423
+   "D+INP": 369,
+   "D+Di": 366,
+   "D+INP+LF": 423,
+   "INP+E||P+Di": 365,
+   "D||LF": 399,
+   "D+INP||LF": 400,
+   "D+Di||LF": 371
   },
-  "b32_exact138": {
-   "D": [
-    63,
-    51
-   ],
-   "INP": [
-    63,
-    54
-   ],
-   "E": [
-    95,
-    57
-   ],
-   "Di": [
-    105,
-    51
-   ],
-   "P": [
-    104,
-    13
-   ],
-   "LF": [
-    118,
-    16
-   ],
-   "D+INP": [
-    83,
-    70
-   ],
-   "D+Di": [
-    89,
-    64
-   ],
-   "P+Di": [
-    123,
-    33
-   ],
-   "E+Di": [
-    105,
-    59
-   ],
-   "INP+E": [
-    94,
-    65
-   ],
-   "INP+E||P+Di": [
-    94,
-    46
-   ],
-   "D||LF": [
-    96,
-    38
-   ],
-   "D+INP||LF": [
-    105,
-    49
-   ],
-   "D+Di||LF": [
-    100,
-    39
-   ],
-   "D+INP+LF": [
-    99,
-    64
-   ]
+  "b32_touch_clear_or_faint": {
+   "D": 15,
+   "LF": 38,
+   "INP": 23,
+   "P": 32,
+   "E": 23,
+   "Di": 35,
+   "INP+E": 30,
+   "P+Di": 34,
+   "E+Di": 38,
+   "D+INP": 26,
+   "D+Di": 31,
+   "D+INP+LF": 32,
+   "INP+E||P+Di": 35,
+   "D||LF": 33,
+   "D+INP||LF": 37,
+   "D+Di||LF": 38
   },
-  "b8_fixed": {
-   "D": [
-    64,
-    53
-   ],
-   "INP": [
-    64,
-    55
-   ],
-   "E": [
-    101,
-    60
-   ],
-   "Di": [
-    125,
-    63
-   ],
-   "P": [
-    120,
-    20
-   ],
-   "LF": [
-    145,
-    21
-   ],
-   "D+INP": [
-    97,
-    76
-   ],
-   "D+Di": [
-    102,
-    72
-   ],
-   "P+Di": [
-    154,
-    46
-   ],
-   "E+Di": [
-    126,
-    69
-   ],
-   "INP+E": [
-    111,
-    74
-   ],
-   "INP+E||P+Di": [
-    148,
-    66
-   ],
-   "D||LF": [
-    152,
-    52
-   ],
-   "D+INP||LF": [
-    170,
-    72
-   ],
-   "D+Di||LF": [
-    163,
-    62
-   ]
-  },
+  "_b32_fields": "[clear touching defects hit of 28, wall defects hit of 85]",
   "splits_order": [
    "0+32",
    "4+28",
@@ -281,505 +179,569 @@
    "28+4",
    "32+0"
   ],
+  "_splits_note": "First-queue budget 0..32 marks/MP, LF gets the remainder. Index 0 is LF alone, index 8 is the first queue alone (single-queue protocol).",
   "splits_D_LF": [
    [
-    215,
-    50
+    22,
+    49
    ],
    [
-    218,
+    22,
     63
    ],
    [
-    210,
-    61
+    21,
+    60
    ],
    [
-    207,
-    66
+    22,
+    65
    ],
    [
-    206,
+    22,
+    67
+   ],
+   [
+    23,
+    67
+   ],
+   [
+    22,
     69
    ],
    [
-    196,
+    20,
+    70
+   ],
+   [
+    12,
     69
-   ],
-   [
-    191,
-    71
-   ],
-   [
-    172,
-    72
-   ],
-   [
-    90,
-    71
    ]
+  ],
+  "splits_D_LF_marks": [
+   340,
+   351,
+   357,
+   385,
+   399,
+   404,
+   414,
+   421,
+   392
   ],
   "splits_DINP_LF": [
    [
-    215,
-    50
+    22,
+    49
    ],
    [
-    228,
-    73
+    23,
+    72
    ],
    [
-    221,
-    76
-   ],
-   [
-    216,
-    78
-   ],
-   [
-    216,
-    82
-   ],
-   [
-    207,
-    83
-   ],
-   [
-    199,
-    83
-   ],
-   [
-    182,
-    84
-   ],
-   [
-    115,
-    84
-   ]
-  ],
-  "strict_fixed": {
-   "D": [
-    91,
-    70
-   ],
-   "INP": [
-    97,
-    67
-   ],
-   "E": [
-    126,
-    70
-   ],
-   "Di": [
-    172,
+    23,
     74
    ],
-   "P": [
-    179,
-    32
+   [
+    23,
+    75
    ],
-   "LF": [
-    214,
-    50
-   ],
-   "D+INP": [
-    125,
-    84
-   ],
-   "D+Di": [
-    152,
-    83
-   ],
-   "P+Di": [
-    200,
-    64
-   ],
-   "E+Di": [
-    176,
-    78
-   ],
-   "INP+E": [
-    133,
+   [
+    23,
     79
    ],
-   "INP+E||P+Di": [
-    187,
-    76
-   ],
-   "D||LF": [
-    204,
-    66
-   ],
-   "D+INP||LF": [
-    214,
+   [
+    23,
     80
    ],
-   "D+Di||LF": [
-    215,
+   [
+    23,
     80
+   ],
+   [
+    21,
+    81
+   ],
+   [
+    17,
+    82
    ]
-  },
-  "strict_exact138": {
-   "D": [
-    64,
-    54
-   ],
-   "INP": [
-    81,
-    54
-   ],
-   "E": [
-    95,
-    56
-   ],
-   "Di": [
-    103,
-    50
-   ],
-   "P": [
-    107,
-    16
-   ],
-   "LF": [
-    119,
-    15
-   ],
-   "D+INP": [
-    90,
-    66
-   ],
-   "D+Di": [
-    90,
-    61
-   ],
-   "P+Di": [
-    119,
-    32
-   ],
-   "E+Di": [
-    104,
-    59
-   ],
-   "INP+E": [
-    98,
-    64
-   ],
-   "INP+E||P+Di": [
-    93,
-    46
-   ],
-   "D||LF": [
-    95,
-    40
-   ],
-   "D+INP||LF": [
-    106,
-    46
-   ],
-   "D+Di||LF": [
-    102,
-    39
-   ]
-  },
+  ],
+  "splits_DINP_LF_marks": [
+   340,
+   362,
+   369,
+   378,
+   400,
+   415,
+   402,
+   407,
+   369
+  ],
   "fresh_budgets": [
    8,
    16,
    32
   ],
-  "fresh_nominal_marks": [
-   121,
-   243,
-   486
-  ],
   "fresh_fixed": {
    "D": [
     [
      50,
-     0
+     7
     ],
     [
      100,
-     0
+     8
     ],
     [
      295,
-     0
-    ]
-   ],
-   "INP": [
-    [
-     107,
-     0
-    ],
-    [
-     249,
-     0
-    ],
-    [
-     459,
-     0
-    ]
-   ],
-   "E": [
-    [
-     122,
-     2
-    ],
-    [
-     243,
-     3
-    ],
-    [
-     451,
-     4
-    ]
-   ],
-   "Di": [
-    [
-     97,
-     9
-    ],
-    [
-     219,
-     15
-    ],
-    [
-     424,
-     18
-    ]
-   ],
-   "P": [
-    [
-     79,
-     13
-    ],
-    [
-     181,
-     19
-    ],
-    [
-     367,
-     23
+     12
     ]
    ],
    "LF": [
     [
      95,
-     19
+     11
     ],
     [
      191,
-     24
+     15
     ],
     [
      427,
-     32
+     21
     ]
    ],
-   "D+INP": [
+   "INP": [
     [
-     108,
-     0
+     107,
+     7
     ],
     [
-     188,
-     0
+     249,
+     11
     ],
     [
-     378,
-     2
+     459,
+     12
     ]
    ],
-   "D+Di": [
+   "P": [
     [
-     102,
-     0
-    ],
-    [
-     188,
-     6
-    ],
-    [
-     345,
+     79,
      10
-    ]
-   ],
-   "P+Di": [
-    [
-     90,
-     16
     ],
     [
-     184,
+     181,
+     11
+    ],
+    [
+     367,
+     13
+    ]
+   ],
+   "E": [
+    [
+     122,
+     10
+    ],
+    [
+     243,
+     11
+    ],
+    [
+     451,
+     13
+    ]
+   ],
+   "Di": [
+    [
+     97,
+     12
+    ],
+    [
+     219,
      20
     ],
     [
-     413,
-     26
-    ]
-   ],
-   "E+Di": [
-    [
-     107,
-     5
-    ],
-    [
-     212,
-     10
-    ],
-    [
-     440,
-     14
+     424,
+     25
     ]
    ],
    "INP+E": [
     [
      99,
-     0
+     11
     ],
     [
      224,
-     0
+     13
     ],
     [
      427,
-     4
+     15
     ]
    ],
-   "INP+E||P+Di": [
+   "P+Di": [
     [
-     88,
-     9
+     90,
+     15
     ],
     [
-     188,
+     184,
      16
     ],
     [
-     400,
+     413,
      20
     ]
    ],
-   "D||LF": [
+   "E+Di": [
     [
-     79,
+     107,
      13
     ],
     [
-     144,
+     212,
      19
     ],
     [
-     289,
-     24
+     440,
+     22
     ]
    ],
-   "D+INP||LF": [
+   "D+INP": [
     [
-     103,
-     13
+     108,
+     15
     ],
     [
-     202,
-     19
+     188,
+     15
     ],
     [
-     375,
-     24
+     378,
+     17
     ]
    ],
-   "D+Di||LF": [
+   "D+Di": [
     [
-     99,
-     13
+     102,
+     14
     ],
     [
-     195,
-     19
+     188,
+     18
+    ],
+    [
+     345,
+     20
+    ]
+   ],
+   "D+INP+LF": [
+    [
+     111,
+     17
+    ],
+    [
+     189,
+     20
     ],
     [
      370,
+     25
+    ]
+   ],
+   "INP+E||P+Di": [
+    [
+     79,
+     16
+    ],
+    [
+     166,
+     21
+    ],
+    [
+     337,
+     23
+    ]
+   ],
+   "D||LF": [
+    [
+     77,
+     14
+    ],
+    [
+     140,
+     17
+    ],
+    [
+     278,
+     21
+    ]
+   ],
+   "D+INP||LF": [
+    [
+     100,
+     18
+    ],
+    [
+     196,
      24
+    ],
+    [
+     360,
+     27
+    ]
+   ],
+   "D+Di||LF": [
+    [
+     95,
+     15
+    ],
+    [
+     186,
+     23
+    ],
+    [
+     336,
+     26
     ]
    ]
   },
-  "fresh_exact": {
+  "fresh_clear_or_faint": {
+   "D": [
+    [
+     50,
+     17
+    ],
+    [
+     100,
+     22
+    ],
+    [
+     295,
+     28
+    ]
+   ],
    "LF": [
-    22,
-    25,
-    33
+    [
+     95,
+     25
+    ],
+    [
+     191,
+     34
+    ],
+    [
+     427,
+     51
+    ]
    ],
-   "P+Di": [
-    18,
-    20,
-    28
-   ],
-   "INP+E||P+Di": [
-    13,
-    19,
-    22
-   ],
-   "E+Di": [
-    7,
-    11,
-    14
-   ],
-   "D||LF": [
-    15,
-    22,
-    25
-   ],
-   "D+INP||LF": [
-    15,
-    22,
-    25
-   ],
-   "D+INP": [
-    0,
-    1,
-    3
-   ],
-   "Di": [
-    12,
-    15,
-    20
+   "INP": [
+    [
+     107,
+     14
+    ],
+    [
+     249,
+     26
+    ],
+    [
+     459,
+     33
+    ]
    ],
    "P": [
-    15,
-    21,
-    27
-   ]
-  },
-  "b32_r8": {
-   "D||LF": [
-    202,
-    69,
-    399
+    [
+     79,
+     16
+    ],
+    [
+     181,
+     25
+    ],
+    [
+     367,
+     33
+    ]
    ],
-   "D+INP||LF": [
-    211,
-    81,
-    400
+   "E": [
+    [
+     122,
+     25
+    ],
+    [
+     243,
+     29
+    ],
+    [
+     451,
+     36
+    ]
    ],
-   "D+Di||LF": [
-    214,
-    80,
-    371
+   "Di": [
+    [
+     97,
+     31
+    ],
+    [
+     219,
+     50
+    ],
+    [
+     424,
+     62
+    ]
+   ],
+   "INP+E": [
+    [
+     99,
+     28
+    ],
+    [
+     224,
+     31
+    ],
+    [
+     427,
+     42
+    ]
+   ],
+   "P+Di": [
+    [
+     90,
+     27
+    ],
+    [
+     184,
+     45
+    ],
+    [
+     413,
+     62
+    ]
+   ],
+   "E+Di": [
+    [
+     107,
+     33
+    ],
+    [
+     212,
+     47
+    ],
+    [
+     440,
+     61
+    ]
+   ],
+   "D+INP": [
+    [
+     108,
+     31
+    ],
+    [
+     188,
+     33
+    ],
+    [
+     378,
+     40
+    ]
+   ],
+   "D+Di": [
+    [
+     102,
+     30
+    ],
+    [
+     188,
+     40
+    ],
+    [
+     345,
+     49
+    ]
+   ],
+   "D+INP+LF": [
+    [
+     111,
+     36
+    ],
+    [
+     189,
+     46
+    ],
+    [
+     370,
+     53
+    ]
    ],
    "INP+E||P+Di": [
-    187,
-    78,
-    365
+    [
+     79,
+     30
+    ],
+    [
+     166,
+     45
+    ],
+    [
+     337,
+     58
+    ]
    ],
-   "_fields": "touch hits, wall hits, marks after 8-px cross-queue NMS"
+   "D||LF": [
+    [
+     77,
+     26
+    ],
+    [
+     140,
+     39
+    ],
+    [
+     278,
+     52
+    ]
+   ],
+   "D+INP||LF": [
+    [
+     100,
+     35
+    ],
+    [
+     196,
+     52
+    ],
+    [
+     360,
+     62
+    ]
+   ],
+   "D+Di||LF": [
+    [
+     95,
+     33
+    ],
+    [
+     186,
+     50
+    ],
+    [
+     336,
+     61
+    ]
+   ]
   },
-  "fresh_32_extra": {
-   "D+INP+LF": [
-    370,
-    14
-   ],
-   "_fields": "distinct marks on 1,000 random blocks, Fresh-49 hits at 32 marks/MP; not plotted"
-  }
+  "_fresh_fields": "[distinct marks on 1,000 random blocks, clear touching defects hit of 31]",
+  "fresh_nominal_marks": [
+   121,
+   243,
+   486
+  ],
+  "_fresh_nominal_note": "Nominal marks for 8/16/32 marks/MP over the 1,000 scored blocks (scan area only; independent of labels)."
  },
  "fig6_qualification": {
   "q1_methods": [
@@ -1185,6 +1147,7 @@
   }
  },
  "fig7_ladder": {
+  "den": 170,
   "levels": [
    "0",
    "1/4",
@@ -1195,234 +1158,260 @@
    "D": [
     0,
     1,
-    61,
-    152
+    60,
+    145
+   ],
+   "LF": [
+    1,
+    1,
+    10,
+    115
    ],
    "INP": [
     2,
     2,
     18,
-    136
+    133
    ],
-   "D+INP": [
-    0,
+   "P": [
     1,
-    73,
-    170
-   ],
-   "D+Di": [
-    0,
     2,
-    92,
-    167
+    5,
+    91
    ],
-   "E+Di": [
+   "E": [
     0,
+    0,
+    24,
+    152
+   ],
+   "Di": [
     1,
-    53,
-    170
-   ],
-   "P+Di": [
-    0,
-    2,
-    19,
-    146
+    3,
+    43,
+    156
    ],
    "INP+E": [
     2,
     2,
     36,
-    168
+    163
+   ],
+   "P+Di": [
+    0,
+    2,
+    19,
+    143
+   ],
+   "E+Di": [
+    0,
+    1,
+    53,
+    164
+   ],
+   "D+INP": [
+    0,
+    1,
+    73,
+    164
+   ],
+   "D+Di": [
+    0,
+    2,
+    92,
+    161
+   ],
+   "D+INP+LF": [
+    1,
+    2,
+    71,
+    164
+   ],
+   "INP+E||P+Di": [
+    1,
+    2,
+    32,
+    161
+   ],
+   "D||LF": [
+    1,
+    1,
+    40,
+    140
+   ],
+   "D+INP||LF": [
+    1,
+    1,
+    52,
+    160
+   ],
+   "D+Di||LF": [
+    1,
+    1,
+    65,
+    159
    ]
   },
-  "neighbor_ctrl": {
+  "sham": {
    "D": 15,
+   "LF": 14,
    "INP": 11,
-   "D+INP": 20,
-   "D+Di": 22,
-   "E+Di": 21,
-   "P+Di": 15,
-   "INP+E": 17
+   "P": 7,
+   "E": 13,
+   "Di": 21,
+   "INP+E": 16,
+   "P+Di": 13,
+   "E+Di": 19,
+   "D+INP": 18,
+   "D+Di": 20,
+   "D+INP+LF": 26,
+   "INP+E||P+Di": 16,
+   "D||LF": 13,
+   "D+INP||LF": 17,
+   "D+Di||LF": 18
   },
   "kappa50": {
    "D": [
-    0.681,
-    0.593,
-    0.753
+    0.6471,
+    0.5548,
+    0.7143
+   ],
+   "LF": [
+    0.8571,
+    0.808,
+    0.9227
    ],
    "INP": [
-    0.822,
-    0.78,
-    0.876
+    0.7913,
+    0.7521,
+    0.8365
    ],
-   "D+INP": [
-    0.608,
-    0.519,
-    0.674
+   "P": [
+    0.9651,
+    0.8866,
+    "unreached"
    ],
-   "D+Di": [
-    0.513,
-    0.465,
-    0.605
+   "E": [
+    0.7383,
+    0.7049,
+    0.7698
    ],
-   "E+Di": [
-    0.675,
-    0.624,
-    0.712
-   ],
-   "P+Di": [
-    0.795,
-    0.759,
-    0.837
+   "Di": [
+    0.6858,
+    0.6398,
+    0.7262
    ],
    "INP+E": [
-    0.72,
-    0.679,
-    0.754
+    0.6929,
+    0.6552,
+    0.723
+   ],
+   "P+Di": [
+    0.7661,
+    0.7331,
+    0.8025
+   ],
+   "E+Di": [
+    0.6441,
+    0.5895,
+    0.6855
+   ],
+   "D+INP": [
+    0.5659,
+    0.4855,
+    0.6321
+   ],
+   "D+Di": [
+    0.4806,
+    0.4416,
+    0.5568
+   ],
+   "D+INP+LF": [
+    0.5753,
+    0.4913,
+    0.6359
+   ],
+   "INP+E||P+Di": [
+    0.7054,
+    0.6712,
+    0.7333
+   ],
+   "D||LF": [
+    0.725,
+    0.6699,
+    0.7788
+   ],
+   "D+INP||LF": [
+    0.6528,
+    0.5885,
+    0.6969
+   ],
+   "D+Di||LF": [
+    0.6064,
+    0.5235,
+    0.6652
    ]
   },
-  "ablation_order": [
-   "base",
-   "k12",
-   "k3",
-   "same_other",
-   "cross_near",
-   "cross_other",
-   "global",
-   "integer"
-  ],
-  "ablation_labels": {
-   "base": "Same column, 6 repeats (default)",
-   "k12": "Same column, 12 repeats",
-   "k3": "Same column, 3 repeats",
-   "same_other": "Same strip, distant column",
-   "cross_near": "Other strip, nearest column",
-   "cross_other": "Other strip, distant column",
-   "global": "Global scale (no per-site MAD)",
-   "integer": "Integer-pixel crop"
+  "bank_ablation": {
+   "base": {
+    "label": "Same column, 6 repeats",
+    "wall_of_85": 69,
+    "full_of_170": 145,
+    "half_of_170": 60
+   },
+   "k3": {
+    "label": "Same column, 3 repeats",
+    "wall_of_85": 66,
+    "full_of_170": 141,
+    "half_of_170": 50
+   },
+   "k12": {
+    "label": "Same column, 12 repeats",
+    "wall_of_85": 68,
+    "full_of_170": 143,
+    "half_of_170": 57
+   },
+   "same_other": {
+    "label": "Same strip, ~1,950 px away",
+    "wall_of_85": 46,
+    "full_of_170": 92,
+    "half_of_170": 19
+   },
+   "cross_near": {
+    "label": "Other strip, nearest column",
+    "wall_of_85": 46,
+    "full_of_170": 94,
+    "half_of_170": 12
+   },
+   "cross_other": {
+    "label": "Other strip, ~1,950 px away",
+    "wall_of_85": 39,
+    "full_of_170": 94,
+    "half_of_170": 11
+   },
+   "global": {
+    "label": "Global scale, no per-site MAD",
+    "wall_of_85": 46,
+    "full_of_170": 93,
+    "half_of_170": 3
+   },
+   "integer": {
+    "label": "Integer-pixel crops",
+    "wall_of_85": 13,
+    "full_of_170": 24,
+    "half_of_170": 0
+   }
   },
-  "ablation_half": {
-   "base": [
-    61,
-    0.24,
-    0.42
+  "bank_ablation_paired_half": {
+   "placements": 170,
+   "source_blocks": 79,
+   "difference_fraction": 0.2412,
+   "ci95_fraction": [
+    0.1628,
+    0.3253
    ],
-   "k12": [
-    57,
-    0.22,
-    0.396
-   ],
-   "k3": [
-    50,
-    0.183,
-    0.358
-   ],
-   "same_other": [
-    19,
-    0.057,
-    0.149
-   ],
-   "cross_near": [
-    12,
-    0.025,
-    0.111
-   ],
-   "cross_other": [
-    11,
-    0.026,
-    0.098
-   ],
-   "global": [
-    3,
-    0,
-    0.037
-   ],
-   "integer": [
-    1,
-    0,
-    0.017
-   ]
-  },
-  "ablation_full": {
-   "base": 152,
-   "k12": 149,
-   "k3": 147,
-   "same_other": 93,
-   "cross_near": 96,
-   "cross_other": 95,
-   "global": 95,
-   "integer": 25
-  },
-  "ablation_natural_wall_touch": {
-   "base": [
-    71,
-    90
-   ],
-   "k12": [
-    70,
-    90
-   ],
-   "k3": [
-    69,
-    90
-   ],
-   "same_other": [
-    48,
-    60
-   ],
-   "cross_near": [
-    47,
-    45
-   ],
-   "cross_other": [
-    39,
-    41
-   ],
-   "global": [
-    47,
-    59
-   ],
-   "integer": [
-    13,
-    11
-   ]
-  },
-  "ablation_paired_half_pp": {
-   "same_other": [
-    22.3,
-    15,
-    30.1
-   ],
-   "cross_near": [
-    26.1,
-    18.6,
-    34.9
-   ],
-   "cross_other": [
-    26.6,
-    18.5,
-    35.6
-   ],
-   "integer": [
-    31.9,
-    23.4,
-    41.4
-   ],
-   "global": [
-    30.9,
-    22.1,
-    40.6
-   ],
-   "k3": [
-    5.9,
-    2.2,
-    10.1
-   ],
-   "k12": [
-    2.1,
-    -1.1,
-    5.8
-   ]
+   "only_default": 44,
+   "only_distant": 3
   }
  },
  "public_tail_summation": {

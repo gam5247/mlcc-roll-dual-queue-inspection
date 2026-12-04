@@ -1,4 +1,4 @@
-"""Fig. 4: reference-bank ablation on the 94 wall defects at 32 marks/MP (Section VI-B, single column).
+"""Fig. 4: reference-bank ablation on the 85 human-confirmed wall defects at 32 marks/MP (Section VI-B, single column).
 
 (a) Gaussian jitter added to the subpixel alignment of the repeat bank; (b) the bank taken from the k-th
 nearest other sensor-column group instead of the same columns. D (blue circles), D+INP (navy triangles),
@@ -15,6 +15,7 @@ import figstyle as fs  # noqa: E402
 fs.setup()
 plt = fs.plt
 d = fs.data()["fig4_bank_ablation"]
+W = d["wall_den"]
 
 fig, axes = plt.subplots(1, 2, figsize=(3.45, 2.1), sharey=True, gridspec_kw=dict(wspace=0.10, left=0.15, right=0.99,
                                                                                    top=0.83, bottom=0.21))
@@ -28,9 +29,9 @@ ax.plot(s, d["jitter_DI"], "-", color=cDI, lw=1.0, marker=mDI, ms=3.6, mec="whit
 ax.plot(s, d["jitter_D"], "-", color=cD, lw=1.0, marker=mD, ms=3.2, mec="white", mew=0.3, label="D")
 ax.axhline(d["INP_alone"], color=cI, lw=0.9, ls="--", label="INP alone")
 ax.set_xlabel("Reference jitter $\\sigma$ (px)")
-ax.set_ylabel("Wall defects hit (of 94)")
-ax.set_ylim(0, 94)
-ax.set_yticks([0, 20, 40, 60, 80, 94])
+ax.set_ylabel(f"Wall defects hit (of {W})")
+ax.set_ylim(0, 87)
+ax.set_yticks([0, 20, 40, 60, 80])
 ax.set_xlim(-0.05, 1.05)
 ax.set_xticks([0, 0.25, 0.5, 0.75, 1.0])
 ax.set_xticklabels(["0", ".25", ".5", ".75", "1"])
