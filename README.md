@@ -35,14 +35,14 @@ repeats. Only the optional pixel complements (INP-Former, Dinomaly) are trained 
 
 All three tiers keep the same LF queue and the same unified r = 8 merge; they differ in the pixel queue. Times are the
 median of three synchronized runs on the same 20 blocks (RTX 5060, batch 1, warm models; Table S6a), and hours scale
-that median to one roll revolution of 179,927 blocks. Detection counts are human-confirmed hits at 32 marks/MP
+that median to one roll revolution of 179,927 blocks. Detection counts are human-confirmed hits at equal workload (K = 243 marks on 1,000 fresh blocks) and calibrated 32 marks/MP
 (Tables S1a, S1c, S2a and S4b).
 
-| Tier | Pixel queue | ms/block | Hours per roll | Fresh-31 clear | Wall-113 | Holdout site-weighted clear | Q1 corrected |
+| Tier | Pixel queue | ms/block | Hours per roll | Fresh-31 (K=243 / 32/MP) | Wall-113 | Holdout site-weighted clear | Q1 corrected |
 |---|---|---:|---:|---:|---:|---:|---:|
-| D ‖ LF | D only, nothing trained | 81.7 | 4.1 | 21 / 31 | 80 / 113 | 76.0% | 62.0 pp |
-| D+INP ‖ LF | D plus INP-Former trained on normal blocks | 159.1 | 8.0 | 27 / 31 | 94 / 113 | 76.0% | 65.0 pp |
-| D+Di ‖ LF | D plus Dinomaly trained on normal blocks | 256.4 | 12.8 | 26 / 31 | 96 / 113 | 84.8% | 69.0 pp |
+| D ‖ LF | D only, nothing trained | 81.7 | 4.1 | 21 / 21 (of 31) | 80 / 113 | 76.0% | 62.0 pp |
+| D+INP ‖ LF | D plus INP-Former trained on normal blocks | 159.1 | 8.0 | 26 / 27 (of 31) | 94 / 113 | 76.0% | 65.0 pp |
+| D+Di ‖ LF | D plus Dinomaly trained on normal blocks | 256.4 | 12.8 | 26 / 26 (of 31) | 96 / 113 | 84.8% | 69.0 pp |
 
 ## Evaluation sets and operators (quick reference)
 
