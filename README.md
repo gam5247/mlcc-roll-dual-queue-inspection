@@ -44,7 +44,7 @@ that median to one roll scan of 179,927 blocks, excluding decoding and offline c
 | D+INP ‖ LF | D plus INP-Former trained on normal blocks | 159.1 | 8.0 | 26 / 27 (of 31) | 94 / 113 | 76.0% | 65.0 pp |
 | D+Di ‖ LF | D plus Dinomaly trained on normal blocks | 256.4 | 12.8 | 26 / 26 (of 31) | 96 / 113 | 84.8% | 69.0 pp |
 
-Across three INP-Former fits, the split recovered 26/31 clear touching sites each time. Including faint sites, split versus summed counts were 58:48, 52:49 and 56:50 of 92. Table S12 describes training differences and the paired uncertainty for each fit.
+With INP-Former trained on four blocks per microbatch, the split recovered 26 of 31 clear touching sites in each of three fits. Including faint sites, the split recovered 58, 57 and 54 of 92 sites. The corresponding sums recovered 48, 50 and 49. Only the first fit had a paired 95% interval entirely above zero. Table S12 reports the three fits with all four model seeds varied together and the repeat-differenced controls.
 
 ## Evaluation sets and operators (quick reference)
 
@@ -205,7 +205,7 @@ Figs. 5 and 7 and Fig. 6(a) use the unified r = 8 merge for every method; Fig. 6
 | [S9](SUPPLEMENTARY_RESULTS.md#s9-mad-and-paired) | MAD support, deployment ranks and paired differences |
 | [S10](SUPPLEMENTARY_RESULTS.md#s10-nomination) | Provenance of the 28 fresh wall sites |
 | [S11](SUPPLEMENTARY_RESULTS.md#s11-failure-modes) | Failure modes and calibration alarm concentration |
-| [S12](SUPPLEMENTARY_RESULTS.md#s12-model-fits-and-q1) | Learned-model fits and guarded Q1 controls |
+| [S12](SUPPLEMENTARY_RESULTS.md#s12-model-fits-and-q1) | Three-seed replication, guarded re-fire and repeat-differenced controls |
 
 Representative crops appear in Fig. S1 of the PDF Supplementary Material and are omitted from the public repository due to proprietary-data restrictions.
 

@@ -17,7 +17,7 @@ Method keys: D pixel residual, LF local feature reference, INP INP-Former, P Pat
 | [S9](#s9-mad-and-paired) | MAD support, deployment ranks and paired differences |
 | [S10](#s10-nomination) | Provenance of the 28 fresh wall sites |
 | [S11](#s11-failure-modes) | Failure modes and calibration alarm concentration |
-| [S12](#s12-model-fits-and-q1) | Learned-model fits and guarded Q1 controls |
+| [S12](#s12-model-fits-and-q1) | Three-seed replication, guarded re-fire and repeat-differenced controls |
 
 <a id="s1-table-v-r0-and-ksweep"></a>
 
@@ -1396,11 +1396,199 @@ Representative crops appear in Fig. S1 of the PDF Supplementary Material and are
 
 <a id="s12-model-fits-and-q1"></a>
 
-## Table S12. Learned-model fits and guarded Q1 controls
+## Table S12. Three-seed replication, guarded re-fire and repeat-differenced controls
 
-Mean and sample standard deviation use three fits. PatchCore varied its sampled memory (50,000 entries across 512 blocks) with the projection and encoder held fixed. Each new seed covers one global and three strip-excluding fits. EfficientAD-S and INP-Former cover global First/Fresh and guarded Q1 only. Di remains fixed in the conditional ensemble results.
+The three fits pair PatchCore (P), EfficientAD-S (E), INP-Former (I) and Dinomaly (Di) as P11/E647/I631/Di647, P12/E648/I632/Di648 and P13/E649/I633/Di649. Triplets 1, 2 and 3 follow this order throughout. All four constituents of INP+E ‖ P+Di vary together. Every INP-Former fit in these triplets uses a four-block hard-mining microbatch. The later global and strip-excluding fits were trained independently.
 
-### PatchCore · seeds 11, 12, 13
+Cells give the mean ± sample SD across the three fitted triplets, followed by the observed range. The same verified sites enter all three evaluations. The machine-readable table also provides the three fit-specific observations.
+
+### First and holdout site recovery
+
+| Method | First touch | First wall | Holdout touch | Holdout wall |
+| --- | --- | --- | --- | --- |
+| P | 18.00 ± 0.00 [18, 18] | 34.67 ± 1.15 [34, 36] | 17.67 ± 1.15 [17, 19] | 31.00 ± 1.00 [30, 32] |
+| E | 13.67 ± 0.58 [13, 14] | 69.00 ± 1.73 [68, 71] | 13.33 ± 0.58 [13, 14] | 68.33 ± 1.15 [67, 69] |
+| INP | 13.67 ± 1.53 [12, 15] | 68.33 ± 2.52 [66, 71] | 12.00 ± 1.00 [11, 13] | 61.33 ± 7.37 [53, 67] |
+| Di | 21.00 ± 0.00 [21, 21] | 73.67 ± 0.58 [73, 74] | 21.67 ± 1.15 [21, 23] | 72.33 ± 0.58 [72, 73] |
+| D+INP ‖ LF | 23.00 ± 0.00 [23, 23] | 77.33 ± 2.08 [75, 79] | 23.33 ± 0.58 [23, 24] | 76.67 ± 2.52 [74, 79] |
+| D+INP+LF | 21.33 ± 0.58 [21, 22] | 79.33 ± 1.15 [78, 80] | 22.67 ± 0.58 [22, 23] | 79.00 ± 1.73 [77, 80] |
+| D+Di ‖ LF | 26.00 ± 0.00 [26, 26] | 77.33 ± 0.58 [77, 78] | 25.33 ± 0.58 [25, 26] | 77.33 ± 0.58 [77, 78] |
+| D+Di+LF | 24.67 ± 0.58 [24, 25] | 78.00 ± 0.00 [78, 78] | 23.33 ± 0.58 [23, 24] | 77.33 ± 0.58 [77, 78] |
+| D+INP | 16.67 ± 0.58 [16, 17] | 80.33 ± 0.58 [80, 81] | 17.33 ± 0.58 [17, 18] | 79.00 ± 1.73 [77, 80] |
+| D+Di | 20.00 ± 0.00 [20, 20] | 80.00 ± 0.00 [80, 80] | 19.00 ± 0.00 [19, 19] | 80.00 ± 0.00 [80, 80] |
+| INP+E | 16.67 ± 0.58 [16, 17] | 78.00 ± 1.00 [77, 79] | 17.00 ± 1.00 [16, 18] | 75.67 ± 1.15 [75, 77] |
+| P+Di | 20.67 ± 1.53 [19, 22] | 66.67 ± 1.53 [65, 68] | 20.33 ± 0.58 [20, 21] | 62.33 ± 0.58 [62, 63] |
+| E+Di | 19.33 ± 0.58 [19, 20] | 77.33 ± 0.58 [77, 78] | 19.33 ± 1.15 [18, 20] | 76.00 ± 0.00 [76, 76] |
+| INP+E ‖ P+Di | 21.33 ± 2.08 [19, 23] | 75.00 ± 2.00 [73, 77] | 23.00 ± 1.00 [22, 24] | 72.67 ± 2.08 [71, 75] |
+
+### Fresh sites and Wall-113
+
+| Method | Fresh clear | Fresh clear + faint | Fresh-28 wall | Wall-113 |
+| --- | --- | --- | --- | --- |
+| P | 14.00 ± 1.00 [13, 15] | 30.00 ± 1.00 [29, 31] | 6.00 ± 1.00 [5, 7] | 37.00 ± 1.73 [36, 39] |
+| E | 11.00 ± 0.00 [11, 11] | 29.67 ± 0.58 [29, 30] | 16.33 ± 1.53 [15, 18] | 84.67 ± 0.58 [84, 85] |
+| INP | 11.67 ± 1.15 [11, 13] | 24.33 ± 2.89 [21, 26] | 10.00 ± 0.00 [10, 10] | 71.33 ± 7.37 [63, 77] |
+| Di | 21.00 ± 1.00 [20, 22] | 53.67 ± 1.15 [53, 55] | 18.67 ± 0.58 [18, 19] | 91.00 ± 1.00 [90, 92] |
+| D+INP ‖ LF | 26.00 ± 0.00 [26, 26] | 56.33 ± 2.08 [54, 58] | 17.33 ± 0.58 [17, 18] | 94.00 ± 2.00 [92, 96] |
+| D+INP+LF | 21.33 ± 0.58 [21, 22] | 49.00 ± 1.00 [48, 50] | 17.00 ± 1.00 [16, 18] | 96.00 ± 1.00 [95, 97] |
+| D+Di ‖ LF | 26.00 ± 0.00 [26, 26] | 57.00 ± 0.00 [57, 57] | 18.67 ± 0.58 [18, 19] | 96.00 ± 0.00 [96, 96] |
+| D+Di+LF | 24.00 ± 0.00 [24, 24] | 53.33 ± 0.58 [53, 54] | 21.00 ± 0.00 [21, 21] | 98.33 ± 0.58 [98, 99] |
+| D+INP | 15.67 ± 0.58 [15, 16] | 35.33 ± 1.53 [34, 37] | 17.67 ± 1.15 [17, 19] | 96.67 ± 0.58 [96, 97] |
+| D+Di | 19.33 ± 0.58 [19, 20] | 44.67 ± 0.58 [44, 45] | 21.00 ± 0.00 [21, 21] | 101.00 ± 0.00 [101, 101] |
+| INP+E | 13.67 ± 0.58 [13, 14] | 36.33 ± 1.15 [35, 37] | 16.67 ± 0.58 [16, 17] | 92.33 ± 0.58 [92, 93] |
+| P+Di | 17.67 ± 1.53 [16, 19] | 48.00 ± 2.00 [46, 50] | 13.00 ± 0.00 [13, 13] | 75.33 ± 0.58 [75, 76] |
+| E+Di | 19.67 ± 0.58 [19, 20] | 50.00 ± 1.00 [49, 51] | 19.67 ± 0.58 [19, 20] | 95.67 ± 0.58 [95, 96] |
+| INP+E ‖ P+Di | 23.00 ± 1.00 [22, 24] | 52.33 ± 1.53 [51, 54] | 15.00 ± 0.00 [15, 15] | 87.67 ± 2.08 [86, 90] |
+
+### Guarded Q1 across the three triplets
+
+The thresholds use 760 guarded calibration blocks. The same 707 eligible overlap pairs define same-object and wrong-object re-fire. ΔR is the same-object percentage minus the wrong-object percentage.
+
+| Method | Marks | Same % | Wrong % | ΔR (pp) |
+| --- | --- | --- | --- | --- |
+| P | 259.33 ± 8.50 [251, 268] | 77.24 ± 0.65 [76.83, 77.99] | 28.03 ± 2.52 [26.12, 30.89] | 49.20 ± 3.00 [45.95, 51.87] |
+| E | 401.67 ± 7.51 [393, 406] | 57.34 ± 0.32 [57.00, 57.64] | 16.64 ± 3.61 [13.55, 20.61] | 40.70 ± 3.86 [36.39, 43.84] |
+| INP | 321.67 ± 23.76 [306, 349] | 51.48 ± 2.19 [49.03, 53.27] | 20.77 ± 3.44 [18.06, 24.64] | 30.71 ± 3.08 [27.51, 33.66] |
+| Di | 304.67 ± 4.73 [301, 310] | 70.47 ± 1.25 [69.03, 71.29] | 17.73 ± 0.89 [16.83, 18.60] | 52.75 ± 1.60 [51.29, 54.46] |
+| D+INP ‖ LF | 311.00 ± 12.49 [301, 325] | 65.69 ± 0.84 [64.78, 66.45] | 1.71 ± 0.12 [1.63, 1.85] | 63.98 ± 0.85 [63.12, 64.82] |
+| D+INP+LF | 316.00 ± 9.85 [308, 327] | 67.20 ± 0.71 [66.45, 67.86] | 0.53 ± 0.17 [0.32, 0.64] | 66.67 ± 0.86 [65.81, 67.53] |
+| D+Di ‖ LF | 319.00 ± 12.49 [309, 333] | 71.17 ± 0.52 [70.57, 71.52] | 1.67 ± 0.12 [1.59, 1.80] | 69.50 ± 0.64 [68.77, 69.90] |
+| D+Di+LF | 320.33 ± 2.89 [317, 322] | 73.99 ± 0.95 [73.29, 75.08] | 0.10 ± 0.18 [0.00, 0.31] | 73.89 ± 1.03 [73.29, 75.08] |
+| D+INP | 347.33 ± 15.37 [337, 365] | 56.24 ± 3.28 [54.01, 60.00] | 1.44 ± 0.06 [1.37, 1.48] | 54.80 ± 3.34 [52.52, 58.63] |
+| D+Di | 360.67 ± 1.15 [360, 362] | 68.39 ± 0.92 [67.78, 69.44] | 0.28 ± 0.00 [0.28, 0.28] | 68.12 ± 0.91 [67.50, 69.17] |
+| INP+E | 345.00 ± 31.76 [318, 380] | 61.80 ± 1.22 [61.05, 63.21] | 19.99 ± 0.24 [19.81, 20.26] | 41.81 ± 1.39 [40.79, 43.40] |
+| P+Di | 280.67 ± 13.50 [267, 294] | 79.12 ± 0.95 [78.29, 80.15] | 21.93 ± 2.46 [19.57, 24.49] | 57.19 ± 2.40 [54.42, 58.72] |
+| E+Di | 325.33 ± 7.23 [317, 330] | 74.50 ± 0.51 [74.16, 75.08] | 13.63 ± 0.06 [13.56, 13.68] | 60.87 ± 0.56 [60.49, 61.51] |
+| INP+E ‖ P+Di | 265.67 ± 20.55 [246, 287] | 73.61 ± 3.02 [70.83, 76.83] | 13.71 ± 2.40 [11.74, 16.38] | 59.90 ± 3.58 [56.79, 63.82] |
+
+### Split minus sum within each fitted triplet
+
+Each dual queue is paired with the sum of the same three components. Intervals use 20,000 paired percentile resamples of survey blocks within draw strata, including blocks with no verified positives. They condition on the fit and the verified sites. There are 31 clear sites and 92 clear or faint sites.
+
+| Split method | Endpoint | Triplet | Split / sum hits | Split / sum only | Δ pp | Paired 95% CI (pp) |
+| --- | --- | --- | --- | --- | --- | --- |
+| D+INP ‖ LF | Fresh clear | 1 | 26 / 21 | 5 / 0 | 16.13 | [3.70, 31.03] |
+| D+INP ‖ LF | Fresh clear | 2 | 26 / 21 | 6 / 1 | 16.13 | [0.00, 34.21] |
+| D+INP ‖ LF | Fresh clear | 3 | 26 / 22 | 5 / 1 | 12.90 | [0.00, 30.30] |
+| D+INP ‖ LF | Fresh clear + faint | 1 | 58 / 48 | 13 / 3 | 10.87 | [3.03, 19.10] |
+| D+INP ‖ LF | Fresh clear + faint | 2 | 57 / 50 | 13 / 6 | 7.61 | [-1.01, 16.16] |
+| D+INP ‖ LF | Fresh clear + faint | 3 | 54 / 49 | 14 / 9 | 5.43 | [-5.15, 16.05] |
+| D+Di ‖ LF | Fresh clear | 1 | 26 / 24 | 4 / 2 | 6.45 | [-8.82, 22.73] |
+| D+Di ‖ LF | Fresh clear | 2 | 26 / 24 | 4 / 2 | 6.45 | [-8.82, 22.73] |
+| D+Di ‖ LF | Fresh clear | 3 | 26 / 24 | 4 / 2 | 6.45 | [-8.82, 22.73] |
+| D+Di ‖ LF | Fresh clear + faint | 1 | 57 / 54 | 10 / 7 | 3.26 | [-4.30, 11.11] |
+| D+Di ‖ LF | Fresh clear + faint | 2 | 57 / 53 | 10 / 6 | 4.35 | [-3.00, 11.90] |
+| D+Di ‖ LF | Fresh clear + faint | 3 | 57 / 53 | 9 / 5 | 4.35 | [-2.17, 11.24] |
+
+### Hybrid minus four-model ensemble
+
+Each cell gives the hybrid minus INP+E ‖ P+Di in triplet order. Positive hit differences favor the hybrid. Q1 mark differences are counts, and the three re-fire differences are percentage points.
+
+| Endpoint | D+INP ‖ LF | D+Di ‖ LF |
+| --- | --- | --- |
+| First touch | +1, +0, +4 | +4, +3, +7 |
+| First wall | +2, +3, +2 | +0, +2, +5 |
+| Holdout touch | -1, +1, +1 | +2, +2, +3 |
+| Holdout wall | +2, +7, +3 | +2, +6, +6 |
+| Fresh clear | +3, +4, +2 | +3, +4, +2 |
+| Fresh clear + faint | +4, +6, +2 | +3, +6, +5 |
+| Fresh-28 wall | +2, +2, +3 | +4, +3, +4 |
+| Wall-113 | +4, +9, +6 | +6, +9, +10 |
+
+| Endpoint | D+INP ‖ LF | D+Di ‖ LF |
+| --- | --- | --- |
+| Δ Marks | +61, +38, +37 | +87, +28, +45 |
+| Δ same-object rate | -10.38, -7.32, -6.05 | -6.26, -1.74, +0.69 |
+| Δ wrong-object rate | -11.38, -14.53, -10.08 | -11.21, -14.79, -10.12 |
+| Δ net re-fire | +1.00, +7.21, +4.03 | +4.95, +13.05, +10.81 |
+
+### Repeat-differenced learned maps with an LF queue
+
+Each learned map is differenced against its six donors before fitting its empirical tail. The learned sum and LF each receive 16 marks/MP before pooled 8-pixel suppression. The guarded Q1 control uses 760 calibration blocks and 707 eligible pairs. Paired differences in net re-fire use 20,000 resamples of 280 rotation groups. The comparators are the Table S4 deployment rows.
+
+| Method | Marks | Same | Wrong | Same % | Wrong % | ΔR (pp) |
+| --- | --- | --- | --- | --- | --- | --- |
+| D+INP ‖ LF | 314 | 209 | 5 | 66.56 | 1.59 | 64.97 |
+| D+Di ‖ LF | 332 | 235 | 6 | 70.78 | 1.81 | 68.98 |
+| diff(E+Di) ‖ LF | 256 | 193 | 3 | 75.39 | 1.17 | 74.22 |
+| diff(P+Di) ‖ LF | 201 | 149 | 3 | 74.13 | 1.49 | 72.64 |
+
+| Learned queues | Deployment comparator | Δ net re-fire (pp) | Rotation-group 95% CI (pp) |
+| --- | --- | --- | --- |
+| diff(E+Di) ‖ LF | D+INP ‖ LF | +9.25 | [4.63, 14.63] |
+| diff(E+Di) ‖ LF | D+Di ‖ LF | +5.24 | [1.33, 9.72] |
+| diff(P+Di) ‖ LF | D+INP ‖ LF | +7.67 | [1.71, 14.08] |
+| diff(P+Di) ‖ LF | D+Di ‖ LF | +3.66 | [-1.75, 9.18] |
+
+### Matched P1 contrast control
+
+Both branch thresholds were refitted on the same 256 registered blocks for each method. Half contrast, full contrast and sham use the same 170 placements from 79 source blocks. Differences are relative to the refitted D+Di ‖ LF. The paired 95% intervals resample source blocks 20,000 times.
+
+| Method | Half /170 | Full /170 | Sham /170 |
+| --- | --- | --- | --- |
+| D+Di ‖ LF | 70 | 159 | 18 |
+| diff(E+Di) ‖ LF | 50 | 163 | 21 |
+| diff(P+Di) ‖ LF | 20 | 153 | 15 |
+
+| Learned queues | Contrast | Learned only | Comparator only | Δ hits (pp) | Source-block 95% CI (pp) |
+| --- | --- | --- | --- | --- | --- |
+| diff(E+Di) ‖ LF | Half | 8 | 28 | -11.8 | [-19.9, -3.8] |
+| diff(E+Di) ‖ LF | Full | 6 | 2 | +2.4 | [-1.2, 6.6] |
+| diff(E+Di) ‖ LF | Sham | 10 | 7 | +1.8 | [-3.8, 7.3] |
+| diff(P+Di) ‖ LF | Half | 1 | 51 | -29.4 | [-38.1, -21.2] |
+| diff(P+Di) ‖ LF | Full | 4 | 10 | -3.5 | [-8.9, 1.7] |
+| diff(P+Di) ‖ LF | Sham | 9 | 12 | -1.8 | [-8.9, 4.7] |
+
+### Resident RTX 5060 wall-clock timing
+
+Three warm trials used 20 adjacent registered queries with both learned networks and the LF encoder resident. Timing runs from registered input to the final queue merge. Naive scoring recomputes the query and six donor maps. The cached path starts with six boundary blocks, writes one new pair of maps per query and reads seven maps per model. Decoding, registration, model loading and offline fitting are excluded. Disk reads can use the operating system cache. The final marks and scores agreed on all 20 queries.
+
+| Learned queues | Mode | Trials (ms/block) | Median (ms/block) | Projected hours | Marks |
+| --- | --- | --- | --- | --- | --- |
+| diff(E+Di) ‖ LF | naive | 1926.75, 1933.42, 1945.88 | 1933.42 | 96.63 | 10 |
+| diff(E+Di) ‖ LF | cached | 322.30, 317.89, 325.20 | 322.30 | 16.11 | 10 |
+| diff(P+Di) ‖ LF | naive | 1472.21, 1473.16, 1471.65 | 1472.21 | 73.58 | 9 |
+| diff(P+Di) ‖ LF | cached | 258.33, 264.40, 258.85 | 258.85 | 12.94 | 9 |
+
+Hours project the median to 179,927 registered blocks. Two float32 maps per block require 21,899,275,024 bytes (20.40 GiB) for the full-roll cache. The seven maps per model occupy 851,984 bytes for both models before temporary arrays.
+
+### L40S fitting and numerical stability
+
+The BF16 Dinomaly fit at seed 648 first produced a nonfinite gradient before update 1,406. The safeguarded decoder replays rejected updates in FP32 with the same four inputs and saved dropout state. Each fit uses StableAdamW, the cosine hard-mining loss and 4,096 scheduled updates. Four of eight new Dinomaly fits needed replay. Seed 648 required 46, 82 and 247 retries for the global, B and C fits. Seed 649 required three for holdout A. The other four fits completed with zero retries.
+
+The original seed-647 reference uses the archived H100 head. An L40S same-seed control required zero retries. Across 1,268 archived blocks the median within-block score-map correlation was 0.9917 (minimum 0.9832). The median block mean absolute score difference was 0.000618.
+
+| Model | Seed | Fit | Fit s | Inference s | Blocks | Fit GiB | Inference GiB | FP32 retries |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| E | 648 | A | 137.79 | 12.54 | 790 | 1.04 | 0.90 | 0 |
+| E | 648 | B | 140.94 | 12.13 | 777 | 1.04 | 0.90 | 0 |
+| E | 648 | C | 136.73 | 12.01 | 765 | 1.04 | 0.90 | 0 |
+| E | 649 | A | 136.82 | 11.99 | 790 | 1.04 | 0.90 | 0 |
+| E | 649 | B | 137.84 | 12.00 | 777 | 1.04 | 0.90 | 0 |
+| E | 649 | C | 141.16 | 12.06 | 765 | 1.04 | 0.90 | 0 |
+| INP | 632 | global | 138.71 | 78.70 | 4257 | 25.22 | 4.10 | 0 |
+| INP | 632 | A | 139.37 | 15.83 | 790 | 25.22 | 4.10 | 0 |
+| INP | 632 | B | 140.80 | 15.34 | 777 | 25.22 | 4.10 | 0 |
+| INP | 632 | C | 129.24 | 15.63 | 765 | 25.22 | 4.10 | 0 |
+| INP | 633 | global | 136.89 | 75.76 | 4257 | 25.22 | 4.10 | 0 |
+| INP | 633 | A | 137.46 | 15.83 | 790 | 25.22 | 4.10 | 0 |
+| INP | 633 | B | 139.25 | 15.71 | 777 | 25.22 | 4.10 | 0 |
+| INP | 633 | C | 131.90 | 15.40 | 765 | 25.22 | 4.10 | 0 |
+| Di | 647 | global | 203.00 | 206.45 | 4257 | 33.91 | 3.07 | 0 |
+| Di | 648 | global | 209.13 | 204.19 | 4257 | 34.53 | 3.08 | 46 |
+| Di | 648 | A | 214.73 | 37.42 | 790 | 33.91 | 3.07 | 0 |
+| Di | 648 | B | 213.95 | 38.48 | 777 | 34.53 | 3.08 | 82 |
+| Di | 648 | C | 215.96 | 36.87 | 765 | 34.53 | 3.08 | 247 |
+| Di | 649 | global | 211.75 | 204.48 | 4257 | 33.91 | 3.07 | 0 |
+| Di | 649 | A | 206.33 | 37.89 | 790 | 34.52 | 3.08 | 3 |
+| Di | 649 | B | 213.11 | 38.11 | 777 | 33.91 | 3.07 | 0 |
+| Di | 649 | C | 207.84 | 36.44 | 765 | 33.91 | 3.07 | 0 |
+
+### Earlier conditional and hardware comparisons
+
+The earlier sensitivity checks below used the training schedules stated in each subsection. PatchCore varied its sampled memory (50,000 entries across 512 blocks) with the projection and encoder held fixed. Each new seed covers one global and three strip-excluding fits. EfficientAD-S and INP-Former cover global First/Fresh and guarded Q1 only. Di remains fixed in the conditional ensemble results.
+
+### Earlier PatchCore fits · seeds 11, 12, 13
 
 | Method | Table V endpoint | Three counts | Mean ± SD [min, max] |
 | --- | --- | --- | --- |
@@ -1422,7 +1610,7 @@ Mean and sample standard deviation use three fits. PatchCore varied its sampled 
 | wrong (%) | 27.09, 30.89, 26.12 | 28.03 ± 2.52 [26.12, 30.89] |
 | ΔR (pp) | 49.80, 45.95, 51.87 | 49.20 ± 3.00 [45.95, 51.87] |
 
-### INP-Former · seeds 631, 632, 633
+### Earlier INP-Former fits · seeds 631, 632, 633
 
 | Method | Table V endpoint | Three counts | Mean ± SD [min, max] |
 | --- | --- | --- | --- |
@@ -1442,7 +1630,7 @@ Mean and sample standard deviation use three fits. PatchCore varied its sampled 
 | D+INP+LF | Fresh clear + faint | 48,49,50 | 49.00 ± 1.00 [48.00, 50.00] |
 | D+INP+LF | Fresh wall | 16,17,17 | 16.67 ± 0.58 [16.00, 17.00] |
 
-### EfficientAD-S · seeds 647, 648, 649
+### Earlier EfficientAD-S fits · seeds 647, 648, 649
 
 | Method | Table V endpoint | Three counts | Mean ± SD [min, max] |
 | --- | --- | --- | --- |
@@ -1461,37 +1649,37 @@ Mean and sample standard deviation use three fits. PatchCore varied its sampled 
 | wrong (%) | 20.61, 13.55, 15.76 | 16.64 ± 3.61 [13.55, 20.61] |
 | ΔR (pp) | 36.39, 43.84, 41.87 | 40.70 ± 3.86 [36.39, 43.84] |
 
-### Hardware and timing
+### Earlier RTX 5060 fits and timing
 
 | Run (RTX 5060) | Fit (s) | Inference (s) | Inferred blocks | Peak fit allocated GiB | Peak inference allocated GiB |
 | --- | --- | --- | --- | --- | --- |
-| P_12_pilot | 4.09 | 1.23 | 64 | 0.43 | 0.44 |
-| P_11 | 7.83 | 159.67 | 4257 | 0.43 | 0.44 |
-| P_11_A | 7.44 | 29.85 | 790 | 0.44 | 0.44 |
-| P_11_B | 7.41 | 29.12 | 777 | 0.44 | 0.44 |
-| P_11_C | 7.38 | 28.60 | 765 | 0.44 | 0.44 |
-| P_12 | 3.49 | 73.33 | 4257 | 0.43 | 0.44 |
-| P_12_A | 3.80 | 13.92 | 790 | 0.43 | 0.44 |
-| P_12_B | 3.44 | 13.44 | 777 | 0.44 | 0.44 |
-| P_12_C | 3.35 | 13.70 | 765 | 0.44 | 0.44 |
-| P_13 | 3.29 | 82.58 | 4257 | 0.44 | 0.44 |
-| P_13_A | 3.81 | 14.75 | 790 | 0.44 | 0.44 |
-| P_13_B | 3.79 | 14.45 | 777 | 0.44 | 0.44 |
-| P_13_C | 3.58 | 14.20 | 765 | 0.44 | 0.44 |
-| I_632 | 618.43 | 322.94 | 4257 | 2.86 | 0.96 |
-| I_633 | 635.01 | 325.64 | 4257 | 2.86 | 0.96 |
-| E_648 | 516.92 | 233.16 | 4257 | 1.04 | 0.38 |
-| E_649 | 667.68 | 241.59 | 4257 | 1.04 | 0.38 |
+| P 12 pilot | 4.09 | 1.23 | 64 | 0.43 | 0.44 |
+| P 11 global | 7.83 | 159.67 | 4257 | 0.43 | 0.44 |
+| P 11 holdout A | 7.44 | 29.85 | 790 | 0.44 | 0.44 |
+| P 11 holdout B | 7.41 | 29.12 | 777 | 0.44 | 0.44 |
+| P 11 holdout C | 7.38 | 28.60 | 765 | 0.44 | 0.44 |
+| P 12 global | 3.49 | 73.33 | 4257 | 0.43 | 0.44 |
+| P 12 holdout A | 3.80 | 13.92 | 790 | 0.43 | 0.44 |
+| P 12 holdout B | 3.44 | 13.44 | 777 | 0.44 | 0.44 |
+| P 12 holdout C | 3.35 | 13.70 | 765 | 0.44 | 0.44 |
+| P 13 global | 3.29 | 82.58 | 4257 | 0.44 | 0.44 |
+| P 13 holdout A | 3.81 | 14.75 | 790 | 0.44 | 0.44 |
+| P 13 holdout B | 3.79 | 14.45 | 777 | 0.44 | 0.44 |
+| P 13 holdout C | 3.58 | 14.20 | 765 | 0.44 | 0.44 |
+| INP 632 global | 618.43 | 322.94 | 4257 | 2.86 | 0.96 |
+| INP 633 global | 635.01 | 325.64 | 4257 | 2.86 | 0.96 |
+| E 648 global | 516.92 | 233.16 | 4257 | 1.04 | 0.38 |
+| E 649 global | 667.68 | 241.59 | 4257 | 1.04 | 0.38 |
 
 GPU peaks are PyTorch allocator measurements. The H100 and RTX 5060 timing boundaries differ as detailed below.
 
 Completed local fits plus model inference total 68.46 run-minutes across processes (including the original-seed PatchCore control; excluding pilots, rank fitting, map replays and waiting). Model-specific measured totals in minutes: P 9.10, E 27.66, I 31.70.
 
-The INP pilot completed 16 updates in 9.07 s (2.86 GiB peak); the EfficientAD-S pilot completed 64 in 7.58 s (1.04 GiB peak). The unchanged Dinomaly cache requested a single 9.25-GiB allocation on the 7.96-GiB RTX 5060 (5.72 GiB free, 3.50 GiB allocator limit). It failed before the first update, 4.89 s into the pilot, at a measured 1.78 GiB peak. Dinomaly and the additional EfficientAD-S and INP-Former strip-holdout fits remain unreplicated.
+The INP pilot completed 16 updates in 9.07 s (2.86 GiB peak); the EfficientAD-S pilot completed 64 in 7.58 s (1.04 GiB peak). The unchanged Dinomaly cache requested a single 9.25-GiB allocation on the 7.96-GiB RTX 5060 (5.72 GiB free, 3.50 GiB allocator limit). It failed before the first update, 4.89 s into the pilot, at a measured 1.78 GiB peak. The later L40S fits are reported above.
 
 ### Four-model conditional reruns
 
-Varied P, E; fixed I, M. Treat this as conditional model-seed sensitivity.
+P and E varied with INP and Di fixed. Treat this as conditional model-seed sensitivity.
 
 | Endpoint | Three outcomes | Mean ± SD [min, max] |
 | --- | --- | --- |
@@ -1507,7 +1695,7 @@ Varied P, E; fixed I, M. Treat this as conditional model-seed sensitivity.
 | wrong (%) | 13.01, 14.40, 14.77 | 14.06 ± 0.93 [13.01, 14.77] |
 | ΔR (pp) | 63.82, 59.14, 57.95 | 60.31 ± 3.10 [57.95, 63.82] |
 
-### INP-Former training and guarded Q1 across three fits
+### Earlier INP-Former microbatch comparison
 
 All fits used the same 512 training blocks, 64 validation blocks, frozen encoder checkpoint, effective batch of four, optimizer and stopping rule. Seed 631 ran on an H100 with cached encoder features and a four-block microbatch. Seeds 632 and 633 ran on the RTX 5060 with four single-block backward passes per update. The official gradient hook normalizes the hard-mining weights over its current microbatch. This changes the gradient weighting as well as the execution hardware. Only the two local fits isolate the seed under one implementation.
 
@@ -1556,7 +1744,7 @@ Q1 uses 760 guarded calibration blocks and the 707 eligible same/wrong-object pa
 | D+INP+LF | wrong (%) | 0.32 | 0.98 | 0.34 | 0.55 ± 0.38 [0.32, 0.98] |
 | D+INP+LF | ΔR (pp) | 67.53 | 61.64 | 67.12 | 65.43 ± 3.29 [61.64, 67.53] |
 
-### Split minus sum within each fit
+### Earlier INP-Former comparison: split minus sum
 
 Each interval uses 20,000 paired resamples of survey blocks within their draw strata, including blocks with no verified positives. The intervals condition on the fitted model and the verified site frame.
 
@@ -1586,7 +1774,7 @@ Only the original fit placed the paired lower bound above zero for either endpoi
 | Q1 wrong | 68.00 | 68.00 |
 | Q1 ΔR (pp) | 49.80 | 49.80 |
 
-### Four-model split with P, E and INP varied
+### Conditional four-model split with Dinomaly fixed
 
 INP+EfficientAD-S and PatchCore+Dinomaly form the two queues. All three fits retain the original Dinomaly head.
 
