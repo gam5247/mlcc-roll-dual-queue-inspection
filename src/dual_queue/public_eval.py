@@ -197,7 +197,7 @@ def evaluate(normal_cal: Sequence[ImagePeaks], normal_test: Sequence[ImagePeaks]
 
 
 def bootstrap_difference(found_a: Sequence[np.ndarray], found_b: Sequence[np.ndarray], strata: Sequence[str],
-                         n_boot: int = 2000, seed: int = 0, alpha: float = 0.05) -> Dict[str, float]:
+                         n_boot: int = 1000, seed: int = 0, alpha: float = 0.05) -> Dict[str, float]:
     """Paired recall difference (percentage points) with a within-stratum image bootstrap interval."""
     a = np.array([f.sum() for f in found_a], np.float64)
     b = np.array([f.sum() for f in found_b], np.float64)

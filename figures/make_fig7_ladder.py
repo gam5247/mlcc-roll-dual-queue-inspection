@@ -1,11 +1,12 @@
 """Fig. 7: controlled contrast ladder of transplanted wall-defect signals (P1, single column).
 
-170 placements (Ladder-170: 85 human-confirmed Wall-85 donors, two placements each) at 32 calibration marks/MP for
-seven pixel-scale methods and two split review queues with pooled 8-px suppression (r = 8, deployment), with the
-matched sham transplant (ctrl). Six methods end within 5 placements of each other at kappa = 1 (D+INP 164, E+Di 164,
-INP+E 163, D+Di 161, INP+E || P+Di 161, D+INP || LF 159); their markers, and the near ties at kappa = 1/2 (E+Di 53
-vs D+INP || LF 52, P+Di 19 vs INP 18), are nudged horizontally (display only). The ctrl markers are spread so every
-method stays visible. Half-contrast hits are identical at r = 0; Table S4a lists both radii and kappa_50.
+170 placements (85 human-confirmed wall donors, two placements each) at 32 calibration marks/MP for seven
+pixel-scale methods and three split review queues, with the matched sham transplant (ctrl), all with the deployed
+pooled 8-px suppression (r = 8; half-contrast hits equal the r = 0 values for every method). Seven methods end within
+5 placements of each other at kappa = 1 (D+INP 164, E+Di 164, INP+E 163, D+Di 161, INP+E || P+Di 161,
+D+INP || LF 159, D+Di || LF 159); their markers, and the near ties at kappa = 1/2 (E+Di 53 vs D+INP || LF 52,
+P+Di 19 vs INP 18), are nudged horizontally (display only). The ctrl markers are spread so every method stays visible.
+Source: Table S4 and figure_data.json (fig7_ladder).
 """
 import numpy as np
 
@@ -19,12 +20,13 @@ fs.setup()
 plt = fs.plt
 d = fs.data()["fig7_ladder"]
 x = np.array([0.0, 0.25, 0.5, 1.0])
-order = ["D+Di", "D+INP", "D", "E+Di", "INP+E", "P+Di", "INP", "D+INP||LF", "INP+E||P+Di"]
-nudge1 = {"D+INP": -0.075, "E+Di": -0.045, "INP+E": -0.015, "D+Di": 0.015, "INP+E||P+Di": 0.045, "D+INP||LF": 0.075}
+order = ["D+Di", "D+INP", "D", "E+Di", "INP+E", "P+Di", "INP", "D+Di||LF", "D+INP||LF", "INP+E||P+Di"]
+nudge1 = {"D+INP": -0.084, "E+Di": -0.056, "INP+E": -0.028, "D+Di": 0.0, "INP+E||P+Di": 0.028, "D+INP||LF": 0.056,
+          "D+Di||LF": 0.084}
 nudge05 = {"E+Di": -0.022, "D+INP||LF": 0.022, "INP": -0.02, "P+Di": 0.02}
 CTRL = 1.28
 
-fig, ax = plt.subplots(figsize=(3.45, 2.45))
+fig, ax = plt.subplots(figsize=(3.45, 2.3))
 jit = np.linspace(-0.11, 0.11, len(order))
 for j, k in enumerate(order):
     c, m, ls, filled = fs.STYLE[k]

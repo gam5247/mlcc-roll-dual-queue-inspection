@@ -1,4 +1,4 @@
-"""Public check of tail-score summation (Section VI-F) on an MVTec-AD-style folder.
+"""Public check of tail-score summation (Section VI-F, Table VIII) on an MVTec-AD-style folder.
 
 Expected layout (MVTec AD grid as distributed; convert AITEX or LangFabric tiles to the same layout):
 
@@ -10,9 +10,29 @@ Expected layout (MVTec AD grid as distributed; convert AITEX or LangFabric tiles
 For every image the in-image lattice is found by autocorrelation and six lattice translations form the
 repeat bank; D_pub and DoG are computed, peaks are cut at 32 marks/MP on the pooled normal calibration images,
 and hits are also reported under common realized-rate caps (at most 32 and 16 marks/MP on the normal test
-images). A learned score (for example INP-Former maps exported as .npy files with the image stem as file name)
-can be added with --external-maps; it is calibrated on the same calibration images and summed in tail units
-(Eq. (8)). Paired differences use a within-stratum (defect type) image bootstrap.
+images). Paired differences use a within-stratum (defect type) image bootstrap with 1,000 resamples by default,
+as in Table VIII.
+
+External learned score maps (--external-maps, e.g. INP-Former maps exported with the official code) are named
+by the image path relative to <root>/<category>, so train/good/000.png and test/good/000.png never share a file.
+Two naming schemes are accepted:
+
+    mirror:  <maps>/train/good/000.npy, <maps>/test/good/000.npy, <maps>/test/crack/000.npy
+    flat:    <maps>/train_good_000.npy, <maps>/test_good_000.npy, <maps>/test_crack_000.npy
+
+The older <defect>_<stem>.npy name (e.g. crack_000.npy) is still read for defective test images, where it is
+unique. It is never read for good images because train/good/000.png and test/good/000.png both mapped to
+good_000.npy; a run that finds only such a file stops with an error instead of silently reusing one map. If
+more than one candidate file exists for an image the script also stops. Each map must have the image's height
+and width. The learned score is calibrated on the same calibration images (T_1) and summed with D_pub in tail
+units (Eq. (8)).
+
+Scope relative to Table VIII: the script reproduces the D_pub, INP (= EXT), DoG and D_pub+INP (= D_pub+EXT)
+columns at the calibrated cut and under the common caps. P_4x, P_4x+INP and DoG+INP, and therefore the two
+paired-difference columns of Table VIII (D_pub+INP minus P_4x+INP and minus DoG+INP), are not computed here;
+the script reports D_pub+EXT minus D_pub, DoG and EXT instead. Calibration images are drawn at random from
+train/good (--seed); pass --cal-list to fix them, and keep them disjoint from the images used to fit the
+external model.
 """
 from __future__ import annotations
 
@@ -48,47 +68,104 @@ def bank_maps(img, downsample=4):
     return dpub_maps(img, repeat_bank(img, shifts))
 
 
+def rel_key(base, path):
+    """Image path relative to the category folder, without extension, with '/' separators."""
+    rel = os.path.relpath(os.path.splitext(path)[0], base)
+    return rel.replace(os.sep, "/")
+
+
+def legacy_key(path):
+    """Pre-2026-12 map name <parent folder>_<stem>; ambiguous for train/good versus test/good."""
+    return os.path.basename(os.path.dirname(path)) + "_" + os.path.splitext(os.path.basename(path))[0]
+
+
+class ExternalMaps:
+    """Resolve one .npy map per image by relative path and refuse ambiguous or missing names."""
+
+    def __init__(self, folder, base):
+        self.folder, self.base = folder, base
+
+    @staticmethod
+    def legacy_allowed(p):
+        return os.path.basename(os.path.dirname(p)) != "good"
+
+    def candidates(self, p):
+        rel = rel_key(self.base, p)
+        out = [os.path.join(self.folder, *rel.split("/")) + ".npy",
+               os.path.join(self.folder, rel.replace("/", "_") + ".npy")]
+        if self.legacy_allowed(p):
+            out.append(os.path.join(self.folder, legacy_key(p) + ".npy"))
+        return out
+
+    def path(self, p):
+        found = sorted({os.path.normcase(os.path.abspath(c)) for c in self.candidates(p) if os.path.isfile(c)})
+        if len(found) > 1:
+            raise ValueError(f"several external maps match {rel_key(self.base, p)}: {found}")
+        if not found:
+            legacy = os.path.join(self.folder, legacy_key(p) + ".npy")
+            hint = ""
+            if os.path.isfile(legacy) and not self.legacy_allowed(p):
+                hint = (f" ({os.path.basename(legacy)} exists but the old name is shared by train/good and "
+                        "test/good; re-export with the relative-path name)")
+            raise FileNotFoundError(f"no external map for {rel_key(self.base, p)}; tried "
+                                    f"{self.candidates(p)[:2]}{hint}")
+        return found[0]
+
+    def load(self, p, shape):
+        m = np.load(self.path(p)).astype(np.float32)
+        if m.shape != tuple(shape):
+            raise ValueError(f"external map for {rel_key(self.base, p)} has shape {m.shape}, image has {shape}; "
+                             "resize the exported map to native pixels first")
+        return m
+
+
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="Public tail-summation check (Section VI-F)")
+    ap = argparse.ArgumentParser(description="Public tail-summation check (Section VI-F, Table VIII)")
     ap.add_argument("--root", required=True)
     ap.add_argument("--category", default="grid")
-    ap.add_argument("--n-cal", type=int, default=5, help="normal training images used for calibration")
+    ap.add_argument("--n-cal", type=int, default=5, help="normal training images drawn for calibration")
+    ap.add_argument("--cal-list", default="", help="text file of calibration images relative to "
+                    "<root>/<category> (one per line, e.g. train/good/003.png); overrides --n-cal")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--budget", type=float, default=32.0)
     ap.add_argument("--caps", type=float, nargs="*", default=[32.0, 16.0])
-    ap.add_argument("--external-maps", default="", help="folder of <stem>.npy learned score maps (optional)")
-    ap.add_argument("--boot", type=int, default=2000)
+    ap.add_argument("--external-maps", default="", help="folder of learned score maps named by relative image "
+                    "path (train/good/000.npy or train_good_000.npy); optional")
+    ap.add_argument("--boot", type=int, default=1000, help="bootstrap resamples (Table VIII uses 1,000)")
     ap.add_argument("--json", default="")
     a = ap.parse_args(argv)
 
     base = os.path.join(a.root, a.category)
     train = sorted(glob.glob(os.path.join(base, "train", "good", "*.png")))
-    rng = np.random.default_rng(a.seed)
-    cal_paths = [train[k] for k in rng.permutation(len(train))[:a.n_cal]]
+    if a.cal_list:
+        with open(a.cal_list, encoding="utf-8") as fh:
+            cal_paths = [os.path.join(base, *ln.strip().replace("\\", "/").split("/")) for ln in fh if ln.strip()]
+        missing = [p for p in cal_paths if not os.path.isfile(p)]
+        if missing:
+            raise FileNotFoundError(f"calibration images not found: {missing[:3]}")
+    else:
+        if len(train) < a.n_cal:
+            raise ValueError(f"{len(train)} training images found, --n-cal {a.n_cal} requested")
+        rng = np.random.default_rng(a.seed)
+        cal_paths = [train[k] for k in rng.permutation(len(train))[:a.n_cal]]
     test_good = sorted(glob.glob(os.path.join(base, "test", "good", "*.png")))
     defects = sorted(p for p in glob.glob(os.path.join(base, "test", "*", "*.png"))
                      if os.path.basename(os.path.dirname(p)) != "good")
 
-    def key(p):
-        return os.path.basename(os.path.dirname(p)) + "_" + os.path.splitext(os.path.basename(p))[0]
-
-    def external(p):
-        if not a.external_maps:
-            return None
-        return np.load(os.path.join(a.external_maps, key(p) + ".npy")).astype(np.float32)
+    ext_maps = ExternalMaps(a.external_maps, base) if a.external_maps else None
 
     cal_maps = [bank_maps(read_gray(p)) for p in cal_paths]
     scorer = DPubScorer().fit(cal_maps)
     C_ext = None
-    if a.external_maps:
-        C_ext = TailCalibration(np.concatenate([external(p).ravel() for p in cal_paths]))
+    if ext_maps is not None:
+        C_ext = TailCalibration(np.concatenate([ext_maps.load(p, read_gray(p).shape).ravel() for p in cal_paths]))
 
     def scores(p, maps=None):
         img = read_gray(p)
         maps = maps or bank_maps(img)
         out = {"D_pub": scorer.score(maps), "DoG": dog(img)}
         if C_ext is not None:
-            ext = C_ext.t1(external(p)).astype(np.float32)
+            ext = C_ext.t1(ext_maps.load(p, img.shape)).astype(np.float32)
             out["EXT"] = ext
             out["D_pub+EXT"] = out["D_pub"] + ext
         return out
@@ -101,6 +178,8 @@ def main(argv=None) -> int:
         d = os.path.basename(os.path.dirname(p))
         stem = os.path.splitext(os.path.basename(p))[0]
         m = cv2.imread(os.path.join(base, "ground_truth", d, stem + "_mask.png"), cv2.IMREAD_GRAYSCALE)
+        if m is None:
+            raise FileNotFoundError(os.path.join(base, "ground_truth", d, stem + "_mask.png"))
         defect_scores.append(scores(p))
         masks.append(m)
         strata.append(d)
@@ -126,8 +205,10 @@ def main(argv=None) -> int:
         for name in results[ref]:
             diffs[f"{ref} - {method} @ {name}"] = bootstrap_difference(found[(ref, name)], found[(method, name)],
                                                                        strata, n_boot=a.boot, seed=a.seed)
-    out = {"category": a.category, "calibration_images": len(cal_paths), "normal_test_images": len(test_good),
-           "defect_images": len(defects), "results": results, "paired_differences_pp": diffs}
+    out = {"category": a.category, "calibration_images": len(cal_paths),
+           "calibration_image_list": [rel_key(base, p) for p in cal_paths],
+           "normal_test_images": len(test_good), "defect_images": len(defects), "bootstrap_resamples": a.boot,
+           "results": results, "paired_differences_pp": diffs}
     print(json.dumps(out, indent=1))
     if a.json:
         with open(a.json, "w", encoding="utf-8") as f:

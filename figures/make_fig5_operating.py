@@ -1,14 +1,14 @@
 """Fig. 5: fixed-budget operating points on the roll and recall on the fresh random sample (Section VI-C).
 
-All positives are human-confirmed. Every method, including single detectors and tail sums, uses the unified
-deployment merge: frozen peak thresholds, then pooled 8-px suppression (r = 8) with no refill at a fixed cut
-(Table S1a of SUPPLEMENTARY_RESULTS.md).
+All positives are human-confirmed. Every method, single queues and tail sums included, uses the matched deployment
+merge with pooled 8-px suppression (Table S1a).
 (a) Calibrated cuts at 32 marks/MP on the 284 read blocks: the nine budget splits of D || LF (dashed, open
 star at 16+16) and D+INP || LF (solid, filled star) against single detectors, learned ensembles, the
 three-way tail sum D+INP+LF and D+Di || LF. Split end points 0+32 and 32+0 are the single queues (LF, and D or
 D+INP), so only the seven inner splits get small dots. INP and E tie at (14, 68) and share one label.
 (b) Fresh clear touching defects (of 31) against the distinct marks the same cuts placed on 1,000 random blocks
-at 8, 16 and 32 marks/MP; labels sit outside the axes. Source: human-confirmed reading pack via figure_data.json.
+at 8, 16 and 32 marks/MP; labels sit outside the axes. Source: Tables S1 and S3.
+Fresh hits are relative recall over the 16-detector candidate frame read on 124 of the 1,000 blocks.
 """
 import numpy as np
 from matplotlib import patheffects as pe
@@ -39,7 +39,7 @@ def msize(k):
     return {"*": 9.0, "P": 6.0, "h": 6.0, "v": 5.6}.get(ST[k][1], 4.4)
 
 
-fig, axes = plt.subplots(1, 2, figsize=(7.16, 2.75), gridspec_kw=dict(wspace=0.22, width_ratios=[1.2, 1.0], left=0.065,
+fig, axes = plt.subplots(1, 2, figsize=(7.16, 2.6), gridspec_kw=dict(wspace=0.22, width_ratios=[1.2, 1.0], left=0.065,
                                                                       right=0.885, top=0.91, bottom=0.15))
 # ---------------------------------------------------------------- (a)
 ax = axes[0]

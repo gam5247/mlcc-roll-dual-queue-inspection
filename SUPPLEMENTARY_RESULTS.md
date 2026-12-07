@@ -1,4 +1,4 @@
-# Supplementary Results (Tables S1-S8)
+# Supplementary Results (Tables S1–S12)
 
 Companion tables for the IEEE Access manuscript *Dual-Queue Same-Scan Inspection With Self-Overlap Qualification for Line-Scanned MLCC Gravure Rolls*. Every count below was produced from frozen score maps and exported human decisions; the same numbers are available in [figures/supplementary_data.json](figures/supplementary_data.json). Production scans are proprietary and are not part of this repository.
 
@@ -14,10 +14,16 @@ Method keys: D pixel residual, LF local feature reference, INP INP-Former, P Pat
 | [S6](#s6-matched-boundary-timing) | Synchronized three-run 20-block timing of 13 configurations and archived timing boundaries |
 | [S7](#s7-public-tail-summation) | Public-dataset check of pixel-scale tail summation |
 | [S8](#s8-repeat-differenced-and-bank-ablations) | Same-column repeat differencing of the learned detectors (Q1, P1) and bank ablations of LF and D |
+| [S9](#s9-mad-and-paired) | MAD support, deployment ranks and paired differences |
+| [S10](#s10-nomination) | Provenance of the 28 fresh wall sites |
+| [S11](#s11-failure-modes) | Failure modes and calibration alarm concentration |
+| [S12](#s12-model-fits-and-q1) | Learned-model fits and guarded Q1 controls |
 
 <a id="s1-table-v-r0-and-ksweep"></a>
 
 ## Table S1. Unified r = 8 detection metrics, equal-workload sweep, site weighting and archived r = 0 rows
+
+Full valid MAD support ranges from 238 to 267 blocks per group (median 266). Direct overlap with read or evaluation blocks accounts for at most 1.9% or 3.4% of a group, respectively. Table S9 reports the effect of removing both the blocks and their six-repeat inputs.
 
 **S1a. Unified deployment merge (r = 8), all 16 methods.** Each cell gives marks / clear touching / clear-or-faint touching / wall hits. First sample and holdout: 284 read blocks, denominators 28 / 55 / 85. Fresh sample: marks on all 1,000 fresh blocks and labels on the 124 read blocks, denominators 31 / 92 / 28 (Fresh-31, its clear-or-faint sites and Fresh-28). Exact 138 places exactly 138 marks; the holdout pools 36, 52 and 50 independently allocated marks from its three folds. Each mark is assigned in rank order to the nearest unclaimed verified positive within 8 px.
 
@@ -246,6 +252,8 @@ Method keys: D pixel residual, LF local feature reference, INP INP-Former, P Pat
 
 ## Table S2. Wall-85, Fresh-28 and Wall-113
 
+At r = 8 the split D+INP ‖ LF versus the sum D+INP+LF recovered 94 versus 96 of 113 walls (difference −1.77 pp, paired 95% CI −5.56 to 1.59). Holdout and Fresh-28 estimates appear separately in Table S9.
+
 Wall-113 mixes two calibration regimes: the 85 first-sample sites (Wall-85) are scored in the strip holdout, with fold-specific models and cuts fitted on the other 14 strips' calibration blocks, and the 28 fresh sites with full-roll models cut on all 1,024 calibration blocks. The full-roll Wall-85 result is a separate comparison.
 
 Fresh-28 is a **fresh-block stratified wall sample**, not an unbiased random census. The 1,000 fresh blocks were ranked by each block's best rank over seven detector scores, and all 24 blocks of the top stratum, 40 of 147 in the next and 60 of 829 in the rest were read (124 blocks). On these blocks, 18 detectors and tail-score combinations at their fixed 32 marks/MP cuts nominated 373 wall candidates (207 + 166 after merging within 8 px). Two seeded 30-item draws, deliberately enriched by two preliminary odd-one-out screens, went to blinded human reading, which confirmed 28. A site counted only if the reader picked the inspected crop among its six same-column repeats and located the mark on a wall.
@@ -441,6 +449,8 @@ D+Di ‖ LF split 6 : 1 against D+INP+LF on the same clear fresh defects (+16.1 
 
 ## Table S4. P1 contrast ladder and Q1 re-fire at the deployment radius
 
+Of the 1,000 random Q1 pairs, three overlap training blocks and four overlap calibration blocks, leaving 993 overlap-free pairs. The rotated wrong-object control has 707 eligible origin sites.
+
 **S4a. P1 transplanted contrast ladder (Ladder-170), 32 marks/MP.** The 85 Wall-85 donors each supply two placements into other strips; the two placements, all five conditions and all methods stay together within the original source block (79 blocks) in each bootstrap draw. One global 1:1 quota merge is used across the 170 placements per condition. κ50 is the contrast where an isotonic fit reaches 85 of 170 targets, with a 95% source-block interval. Half-contrast hits were identical at both radii for all 16 methods; the largest change across the 80 method-condition cells was 2 placements. The full 188-placement queue (all historical candidates before reading) gave the same confirmed counts.
 
 The sham transplants a cut from the source's first repeat, which shows no confirmed defect. Its hits (5-26 of 170 at r = 8) measure what a defect-free cut from another column triggers, a cross-column floor; weak methods also score low on the sham (P: 5) because they fire rarely at all, so the sham is not a specificity ranking.
@@ -556,7 +566,7 @@ A fresh reconstruction of the fixed-donor rank fields, global r = 8 pooling and 
 | INP+E | 19.0 → 32.6 | 40.8 → 41.4 |
 | INP+E ‖ P+Di | 14.9 → 18.1 | 58.7 → 49.2 |
 
-*Shared versus disjoint donors (archived r = 0).* When the two captures share repeat donors, D re-fires 86.9% of its marks on the same block over all 1,000 pairs and 90.9% over the 707 pairs; with physically disjoint donors the same-block rate falls to 39.5% and 48.3%. Reference-based scores need disjoint donors, and the wrong-object rate, not R_same, separates surface-locked from coordinate-locked marks.
+*Historical Q1 protocols (r = 0).* D re-fired 86.9% of origin marks across 1,000 pairs (90.9% on the eligible 707) with shared donors, full-support MAD and the original calibration. With separated donors, pass-specific MAD and guarded calibration, the rates were 39.5% and 48.3%. Table S12 crosses the donor schedule with MAD support using the same 760 calibrators. At deployment (r = 8), MAD support accounted for about 30 pp and donor separation for about 2 pp.
 
 <a id="s5-reader2-sensitivity"></a>
 
@@ -680,7 +690,7 @@ On substitution, D+INP ‖ LF stayed first on fresh clear sites at the fixed cut
 | INP+E | staged | 236.95 | [235.94, 238.71] | 181.11 | 1.02 | 54.48 | 15, 15, 15 | 11.8 |
 | INP+E ‖ P+Di | staged | 663.04 | [661.24, 663.28] | 382.85 | 1.04 | 278.67 | 15, 15, 15 | 33.1 |
 
-The three deployment tiers take 81.7 ms (D ‖ LF), 159.1 ms (D+INP ‖ LF) and 256.4 ms (D+Di ‖ LF) per block, or 4.1, 8.0 and 12.8 h per roll on this host.
+The three deployment tiers take 81.7 ms (D ‖ LF), 159.1 ms (D+INP ‖ LF) and 256.4 ms (D+Di ‖ LF) per block, or 4.1, 8.0 and 12.8 h per roll scan on this host. Adding the separately measured decode and center-discovery time gives 5.1, 9.0 and 13.8 h for the three tiers and 34.2 h for the staged four-model system; these projections still exclude offline calibration.
 
 **S6b. Archived timing boundaries.** Companion to Table VII. The archived map timer runs on 64 registered blocks (median of three runs over 62 columns) and ends at a calibrated score map. The archived full timer runs on 20 different blocks, starting from a decoded, prelocalized strip in memory and ending at distinct exact coordinates (r = 0); it includes registration of the six repeats, scoring and peak extraction. Because the two protocols use different blocks, subtracting the D map mean from the D full mean does not identify a registration time, and the earlier estimate of about 39 ms for registration is retired.
 
@@ -737,7 +747,7 @@ Mirror of Table VIII. Scope: **pixel-scale tail summation (D_pub+INP) only**. AI
 | LangFabric | +0.7 [-0.7, 2.1] | +2.8 [1.1, 4.6] | 981 / 925 | 965 / 908 | 936 / 900 |
 | MVTec AD grid | -1.8 [-5.0, 1.9] | +0.0 [-3.5, 5.1] | 164 / 164 | 164 / 161 | 162 / 154 |
 
-Caps are reported for the three summed configurations, as in Table VIII. Discrete thresholds realize at most the cap (on grid, 12.44-15.49 marks/MP under the 16 cap). On AITEX the best split of the same two scores into two queues, D_pub ‖ INP, found 63 components at 41.5 marks/MP against 72 at 40.8 for the sum, as expected when both scores respond to the same small defects. On grid, calibrated on five normal images, D_pub+INP realized 191.8 marks/MP on normal test images, six times the budget, so realized workload must be reported with every calibrated cut.
+At the calibrated cut, all three paired 95% intervals comparing D_pub+INP with P_4x+INP include zero. Against DoG+INP the intervals exclude zero on both fabrics. The common caps apply to the three sums in Table VIII: D_pub+INP found the most components on both fabrics, tied P_4x+INP on grid at 32 marks/MP, and led by three components at 16. Discrete thresholds realize at most the cap (on grid, 12.44-15.49 marks/MP under the 16 cap). On AITEX the best split of the same two scores into two queues, D_pub ‖ INP, found 63 components at 41.5 marks/MP against 72 at 40.8 for the sum, as expected when both scores respond to the same small defects. On grid, calibrated on five normal images, D_pub+INP realized 191.8 marks/MP on normal test images, six times the budget, so realized workload must be reported with every calibrated cut.
 
 LangFabric: Y.-Q. Ni et al., *Sci. Data*, 2026, doi: [10.1038/s41597-026-08651-9](https://doi.org/10.1038/s41597-026-08651-9).
 
@@ -875,3 +885,772 @@ All eight differenced configurations lowered the wrong-object rate on Q1, from 1
 | Distant column | 255 | 85 | 21 | 8.24 | 25.1 [17.0, 34.7] |
 
 Moving the D+INP bank to a column group about 1,950 px away in the same strip lowered half-contrast Ladder-170 hits from 73 to 46; on Q1 a distant-column bank raised the wrong-object rate from 1.45% to 8.24% and lowered the corrected rate from 52.8 to 25.1 pp. For LF, removing the search left Touch-28 and Q1 unchanged (21 of 28; 64.9 pp) and lowered Fresh-31 at 32 marks/MP from 21 to 19; three repeats lowered the Q1 corrected rate to 55.7 pp; and the two distant banks raised wrong-object re-fires from 6 to 77 and 92.
+
+<a id="s9-mad-and-paired"></a>
+
+## Table S9. MAD support, deployment ranks and paired differences
+
+On the 720 eligible groups, full MAD support covers 238–267 blocks (median 266). The evaluation protocols, thresholds, matching and calibration are unchanged. The 40 calibration blocks in the first read set retain their role in score and threshold fitting. For the two leave-outs, an anchor is eligible only if the block and all six reference inputs survive the physical exclusion.
+
+| Condition | Groups | Min | Median | Max |
+| --- | --- | --- | --- | --- |
+| full | 720 | 238 | 266.0 | 267 |
+| strict_all | 720 | 161 | 241.0 | 267 |
+| strict_read | 720 | 198 | 266.0 | 267 |
+
+The 1,284 evaluation blocks or 408 read blocks and their six-repeat inputs are excluded in the respective leave-outs. The fast estimates use 128 eligible repeat centers per group drawn from guarded blocks. Timing starts with registered images available; arcs give the fraction of a revolution.
+
+| MAD condition | Preparation (s), archived | Median column arc | Union arc across columns |
+| --- | --- | --- | --- |
+| whole | 48.19 | — | — |
+| r1_n128 | 22.76 | 0.66 | 0.97 |
+| r2_n128 | 22.56 | 0.65 | 0.97 |
+| r3_n128 | 22.58 | 0.63 | 0.90 |
+
+### Full support
+
+| Method | First T | First W | Hold. T | Hold. W | Fresh clear | Clear + faint | Fresh W | Wall-113 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| D | 12 | 69 | 13 | 68 | 11 | 27 | 15 | 83 |
+| D+INP | 17 | 81 | 17 | 80 | 16 | 37 | 17 | 97 |
+| D+Di | 20 | 80 | 19 | 80 | 20 | 45 | 21 | 101 |
+| D+INP+LF | 22 | 80 | 23 | 80 | 21 | 48 | 16 | 96 |
+| D ‖ LF | 22 | 67 | 22 | 65 | 21 | 50 | 15 | 80 |
+| D+INP ‖ LF | 23 | 79 | 23 | 77 | 26 | 58 | 17 | 94 |
+| D+Di ‖ LF | 26 | 77 | 26 | 77 | 26 | 57 | 19 | 96 |
+| D+Di+LF | 25 | 78 | 23 | 77 | 24 | 54 | 21 | 98 |
+| D+LF | 20 | 73 | 21 | 75 | 19 | 46 | 18 | 93 |
+
+### All evaluation blocks excluded (strict_all)
+
+| Method | First T | First W | Hold. T | Hold. W | Fresh clear | Clear + faint | Fresh W | Wall-113 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| D | 12 | 67 | 13 | 67 | 10 | 26 | 15 | 82 |
+| D+INP | 16 | 81 | 17 | 80 | 16 | 37 | 17 | 97 |
+| D+Di | 20 | 80 | 20 | 80 | 20 | 44 | 21 | 101 |
+| D+INP+LF | 23 | 80 | 24 | 80 | 21 | 48 | 16 | 96 |
+| D ‖ LF | 22 | 66 | 22 | 64 | 20 | 50 | 14 | 78 |
+| D+INP ‖ LF | 23 | 78 | 23 | 77 | 26 | 58 | 18 | 95 |
+| D+Di ‖ LF | 26 | 77 | 25 | 78 | 26 | 57 | 19 | 97 |
+| D+Di+LF | 24 | 77 | 23 | 77 | 23 | 52 | 21 | 98 |
+| D+LF | 20 | 72 | 21 | 74 | 18 | 45 | 17 | 91 |
+
+### Read blocks excluded (strict_read)
+
+| Method | First T | First W | Hold. T | Hold. W | Fresh clear | Clear + faint | Fresh W | Wall-113 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| D | 12 | 68 | 13 | 68 | 11 | 27 | 15 | 83 |
+| D+INP | 17 | 81 | 17 | 80 | 16 | 37 | 17 | 97 |
+| D+Di | 19 | 80 | 20 | 80 | 20 | 46 | 21 | 101 |
+| D+INP+LF | 22 | 80 | 23 | 80 | 21 | 48 | 16 | 96 |
+| D ‖ LF | 22 | 66 | 22 | 65 | 20 | 50 | 14 | 79 |
+| D+INP ‖ LF | 23 | 78 | 23 | 77 | 26 | 58 | 18 | 95 |
+| D+Di ‖ LF | 26 | 77 | 26 | 78 | 26 | 57 | 19 | 97 |
+| D+Di+LF | 24 | 78 | 23 | 77 | 23 | 53 | 21 | 98 |
+| D+LF | 21 | 72 | 22 | 74 | 18 | 45 | 18 | 92 |
+
+### 128 anchors, draw 1
+
+| Method | First T | First W | Hold. T | Hold. W | Fresh clear | Clear + faint | Fresh W | Wall-113 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| D | 12 | 70 | 13 | 69 | 10 | 25 | 14 | 83 |
+| D+INP | 17 | 82 | 17 | 82 | 16 | 37 | 18 | 100 |
+| D+Di | 19 | 80 | 20 | 80 | 19 | 42 | 20 | 100 |
+| D+INP+LF | 22 | 80 | 24 | 80 | 21 | 47 | 17 | 97 |
+| D ‖ LF | 22 | 67 | 22 | 66 | 21 | 49 | 15 | 81 |
+| D+INP ‖ LF | 23 | 78 | 23 | 78 | 26 | 58 | 17 | 95 |
+| D+Di ‖ LF | 26 | 77 | 26 | 79 | 26 | 57 | 20 | 99 |
+| D+Di+LF | 25 | 78 | 25 | 78 | 24 | 52 | 21 | 99 |
+| D+LF | 21 | 73 | 22 | 74 | 19 | 43 | 17 | 91 |
+
+### 128 anchors, draw 2
+
+| Method | First T | First W | Hold. T | Hold. W | Fresh clear | Clear + faint | Fresh W | Wall-113 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| D | 12 | 68 | 12 | 69 | 11 | 26 | 15 | 84 |
+| D+INP | 18 | 82 | 17 | 81 | 17 | 38 | 18 | 99 |
+| D+Di | 20 | 79 | 19 | 80 | 19 | 42 | 21 | 101 |
+| D+INP+LF | 23 | 80 | 22 | 80 | 21 | 48 | 16 | 96 |
+| D ‖ LF | 22 | 68 | 22 | 66 | 21 | 49 | 15 | 81 |
+| D+INP ‖ LF | 23 | 78 | 23 | 78 | 26 | 58 | 18 | 96 |
+| D+Di ‖ LF | 26 | 77 | 25 | 78 | 26 | 57 | 20 | 98 |
+| D+Di+LF | 25 | 78 | 25 | 78 | 24 | 52 | 22 | 100 |
+| D+LF | 23 | 73 | 22 | 73 | 19 | 43 | 16 | 89 |
+
+### 128 anchors, draw 3
+
+| Method | First T | First W | Hold. T | Hold. W | Fresh clear | Clear + faint | Fresh W | Wall-113 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| D | 12 | 69 | 12 | 69 | 10 | 24 | 13 | 82 |
+| D+INP | 16 | 80 | 17 | 80 | 16 | 36 | 18 | 98 |
+| D+Di | 19 | 79 | 19 | 80 | 19 | 43 | 20 | 100 |
+| D+INP+LF | 22 | 79 | 23 | 80 | 23 | 49 | 17 | 97 |
+| D ‖ LF | 23 | 65 | 23 | 67 | 21 | 49 | 16 | 83 |
+| D+INP ‖ LF | 23 | 77 | 23 | 78 | 26 | 58 | 17 | 95 |
+| D+Di ‖ LF | 25 | 76 | 23 | 77 | 26 | 57 | 19 | 96 |
+| D+Di+LF | 23 | 76 | 23 | 76 | 24 | 54 | 22 | 98 |
+| D+LF | 20 | 73 | 21 | 73 | 18 | 44 | 16 | 89 |
+
+### Rank sensitivity among the 16 main-table methods
+
+Every full-support leader under exact-coordinate merging retains first place at deployment. The new ties concern holdout wall and fresh clear touching sites. The following rows list all leaders in each condition.
+
+| Endpoint | Full support, r = 0 | Full support, r = 8 |
+| --- | --- | --- |
+| First touch | D+Di ‖ LF | D+Di ‖ LF |
+| First wall | D+INP | D+INP |
+| Holdout touch | D+Di ‖ LF | D+Di ‖ LF |
+| Holdout wall | D+INP | D+INP, D+INP+LF, D+Di |
+| Fresh clear | D+INP ‖ LF | D+INP ‖ LF, D+Di ‖ LF |
+| Fresh clear + faint | D+INP ‖ LF | D+INP ‖ LF |
+| Fresh wall | D+Di | D+Di |
+| Wall-113 | D+Di | D+Di |
+
+**All evaluation blocks excluded (strict_all) (r = 8).** First touch, D+Di ‖ LF; First wall, D+INP; Holdout touch, D+Di ‖ LF; Holdout wall, D+INP, D+INP+LF, D+Di; Fresh clear, D+INP ‖ LF, D+Di ‖ LF; Fresh clear + faint, D+INP ‖ LF; Fresh wall, D+Di; Wall-113, D+Di.
+
+**Read blocks excluded (strict_read) (r = 8).** First touch, D+Di ‖ LF; First wall, D+INP; Holdout touch, D+Di ‖ LF; Holdout wall, D+INP, D+INP+LF, D+Di; Fresh clear, D+INP ‖ LF, D+Di ‖ LF; Fresh clear + faint, D+INP ‖ LF; Fresh wall, D+Di; Wall-113, D+Di.
+
+**128 anchors, draw 1 (r = 8).** First touch, D+Di ‖ LF; First wall, D+INP; Holdout touch, D+Di ‖ LF; Holdout wall, D+INP; Fresh clear, D+INP ‖ LF, D+Di ‖ LF; Fresh clear + faint, D+INP ‖ LF; Fresh wall, D+Di, D+Di ‖ LF; Wall-113, D+INP, D+Di.
+
+**128 anchors, draw 2 (r = 8).** First touch, D+Di ‖ LF; First wall, D+INP; Holdout touch, D+Di ‖ LF; Holdout wall, D+INP; Fresh clear, D+INP ‖ LF, D+Di ‖ LF; Fresh clear + faint, D+INP ‖ LF; Fresh wall, D+Di; Wall-113, D+Di.
+
+**128 anchors, draw 3 (r = 8).** First touch, D+Di ‖ LF; First wall, D+INP; Holdout touch, INP+E ‖ P+Di; Holdout wall, D+INP, D+INP+LF, D+Di; Fresh clear, D+INP ‖ LF, D+Di ‖ LF; Fresh clear + faint, D+INP ‖ LF; Fresh wall, D+Di; Wall-113, D+Di.
+
+The following full-support paired differences use 20,000 resamples of survey blocks within the original draw strata, including blocks without verified positives. CI is the marginal 95% percentile interval in percentage points. Family CI uses the 98.75% per-contrast limits for a family of four comparisons. Inference is conditional on the verified frame. The aggregate JSON gives both intervals for each alternative MAD fit.
+
+### Paired differences at r = 0
+
+**First touch (n = 28).**
+
+| Split minus comparator | Hits A:B | A:B only | Δ pp | 95% CI | Family CI |
+| --- | --- | --- | --- | --- | --- |
+| D ‖ LF − D+LF | 23:20 | 6:3 | 10.71 | [-12.50, 32.43] | [-19.23, 39.13] |
+| D ‖ LF − INP+E ‖ P+Di | 23:24 | 2:3 | -3.57 | [-19.05, 12.50] | [-23.53, 16.67] |
+| D ‖ LF − D+INP+LF | 23:22 | 4:3 | 3.57 | [-12.90, 19.35] | [-17.65, 24.14] |
+| D+INP ‖ LF − D+INP+LF | 24:22 | 4:2 | 7.14 | [-6.45, 21.74] | [-10.53, 25.93] |
+| D+INP ‖ LF − INP+E ‖ P+Di | 24:24 | 1:1 | 0.00 | [-9.38, 10.34] | [-11.76, 13.04] |
+| D+Di ‖ LF − D+Di+LF | 26:25 | 2:1 | 3.57 | [-7.69, 16.67] | [-10.64, 20.69] |
+| D+Di ‖ LF − INP+E ‖ P+Di | 26:24 | 3:1 | 7.14 | [-5.88, 22.22] | [-9.09, 26.92] |
+| D+Di ‖ LF − D+INP+LF | 26:22 | 5:1 | 14.29 | [3.23, 28.57] | [0.00, 33.33] |
+
+**First wall (n = 85).**
+
+| Split minus comparator | Hits A:B | A:B only | Δ pp | 95% CI | Family CI |
+| --- | --- | --- | --- | --- | --- |
+| D ‖ LF − D+LF | 67:73 | 1:7 | -7.06 | [-13.70, -1.14] | [-15.71, 0.00] |
+| D ‖ LF − INP+E ‖ P+Di | 67:78 | 3:14 | -12.94 | [-21.33, -4.71] | [-23.53, -2.47] |
+| D ‖ LF − D+INP+LF | 67:80 | 0:13 | -15.29 | [-22.86, -8.14] | [-25.00, -6.41] |
+| D+INP ‖ LF − D+INP+LF | 80:80 | 1:1 | 0.00 | [-3.41, 3.41] | [-4.48, 4.30] |
+| D+INP ‖ LF − INP+E ‖ P+Di | 80:78 | 4:2 | 2.35 | [-3.30, 8.24] | [-4.76, 9.88] |
+| D+Di ‖ LF − D+Di+LF | 77:78 | 1:2 | -1.18 | [-5.10, 2.60] | [-6.41, 3.85] |
+| D+Di ‖ LF − INP+E ‖ P+Di | 77:78 | 4:5 | -1.18 | [-7.95, 5.75] | [-9.64, 7.69] |
+| D+Di ‖ LF − D+INP+LF | 77:80 | 1:4 | -3.53 | [-8.64, 1.23] | [-10.23, 2.56] |
+
+**Holdout touch (n = 28).**
+
+| Split minus comparator | Hits A:B | A:B only | Δ pp | 95% CI | Family CI |
+| --- | --- | --- | --- | --- | --- |
+| D ‖ LF − D+LF | 23:22 | 5:4 | 3.57 | [-17.65, 25.00] | [-23.33, 32.00] |
+| D ‖ LF − INP+E ‖ P+Di | 23:24 | 2:3 | -3.57 | [-19.05, 12.50] | [-23.81, 17.14] |
+| D ‖ LF − D+INP+LF | 23:23 | 3:3 | 0.00 | [-15.00, 14.29] | [-20.00, 18.18] |
+| D+INP ‖ LF − D+INP+LF | 24:23 | 3:2 | 3.57 | [-9.09, 15.79] | [-12.50, 20.00] |
+| D+INP ‖ LF − INP+E ‖ P+Di | 24:24 | 1:1 | 0.00 | [-9.09, 10.00] | [-11.76, 13.04] |
+| D+Di ‖ LF − D+Di+LF | 26:25 | 2:1 | 3.57 | [-7.69, 16.67] | [-10.64, 20.69] |
+| D+Di ‖ LF − INP+E ‖ P+Di | 26:24 | 3:1 | 7.14 | [-5.88, 22.22] | [-9.09, 27.27] |
+| D+Di ‖ LF − D+INP+LF | 26:23 | 4:1 | 10.71 | [0.00, 23.33] | [0.00, 27.78] |
+
+**Holdout wall (n = 85).**
+
+| Split minus comparator | Hits A:B | A:B only | Δ pp | 95% CI | Family CI |
+| --- | --- | --- | --- | --- | --- |
+| D ‖ LF − D+LF | 65:75 | 1:11 | -11.76 | [-19.57, -4.49] | [-22.08, -2.53] |
+| D ‖ LF − INP+E ‖ P+Di | 65:75 | 4:14 | -11.76 | [-20.51, -3.23] | [-23.08, 0.00] |
+| D ‖ LF − D+INP+LF | 65:80 | 1:16 | -17.65 | [-25.84, -10.00] | [-28.26, -8.00] |
+| D+INP ‖ LF − D+INP+LF | 78:80 | 0:2 | -2.35 | [-6.10, 0.00] | [-7.50, 0.00] |
+| D+INP ‖ LF − INP+E ‖ P+Di | 78:75 | 5:2 | 3.53 | [-2.41, 9.88] | [-3.95, 11.69] |
+| D+Di ‖ LF − D+Di+LF | 77:77 | 2:2 | 0.00 | [-4.50, 4.65] | [-5.75, 5.95] |
+| D+Di ‖ LF − INP+E ‖ P+Di | 77:75 | 6:4 | 2.35 | [-4.76, 9.78] | [-6.59, 12.00] |
+| D+Di ‖ LF − D+INP+LF | 77:80 | 1:4 | -3.53 | [-8.70, 1.25] | [-10.23, 2.50] |
+
+**Fresh clear (n = 31).**
+
+| Split minus comparator | Hits A:B | A:B only | Δ pp | 95% CI | Family CI |
+| --- | --- | --- | --- | --- | --- |
+| D ‖ LF − D+LF | 20:19 | 6:5 | 3.23 | [-17.14, 25.93] | [-22.58, 32.35] |
+| D ‖ LF − INP+E ‖ P+Di | 20:23 | 2:5 | -9.68 | [-25.00, 7.14] | [-30.00, 11.76] |
+| D ‖ LF − D+INP+LF | 20:22 | 5:7 | -6.45 | [-28.12, 17.40] | [-33.33, 25.00] |
+| D+INP ‖ LF − D+INP+LF | 26:22 | 5:1 | 12.90 | [0.00, 30.30] | [-4.76, 35.71] |
+| D+INP ‖ LF − INP+E ‖ P+Di | 26:23 | 3:0 | 9.68 | [0.00, 21.74] | [0.00, 26.09] |
+| D+Di ‖ LF − D+Di+LF | 25:23 | 4:2 | 6.45 | [-8.11, 23.81] | [-12.12, 29.17] |
+| D+Di ‖ LF − INP+E ‖ P+Di | 25:23 | 3:1 | 6.45 | [-5.88, 20.00] | [-9.52, 24.14] |
+| D+Di ‖ LF − D+INP+LF | 25:22 | 5:2 | 9.68 | [-6.25, 28.12] | [-10.26, 34.38] |
+
+**Fresh clear + faint (n = 92).**
+
+| Split minus comparator | Hits A:B | A:B only | Δ pp | 95% CI | Family CI |
+| --- | --- | --- | --- | --- | --- |
+| D ‖ LF − D+LF | 48:46 | 11:9 | 2.17 | [-7.50, 11.54] | [-10.47, 14.13] |
+| D ‖ LF − INP+E ‖ P+Di | 48:51 | 12:15 | -3.26 | [-13.83, 7.14] | [-16.67, 10.23] |
+| D ‖ LF − D+INP+LF | 48:49 | 12:13 | -1.09 | [-11.93, 10.00] | [-14.74, 12.90] |
+| D+INP ‖ LF − D+INP+LF | 57:49 | 12:4 | 8.70 | [0.93, 17.20] | [-1.32, 19.75] |
+| D+INP ‖ LF − INP+E ‖ P+Di | 57:51 | 12:6 | 6.52 | [-2.30, 15.38] | [-4.88, 17.89] |
+| D+Di ‖ LF − D+Di+LF | 55:51 | 9:5 | 4.35 | [-2.15, 11.34] | [-3.80, 13.41] |
+| D+Di ‖ LF − INP+E ‖ P+Di | 55:51 | 13:9 | 4.35 | [-5.21, 13.59] | [-7.77, 16.09] |
+| D+Di ‖ LF − D+INP+LF | 55:49 | 12:6 | 6.52 | [-2.20, 15.73] | [-4.55, 18.28] |
+
+**Fresh wall (n = 28).**
+
+| Split minus comparator | Hits A:B | A:B only | Δ pp | 95% CI | Family CI |
+| --- | --- | --- | --- | --- | --- |
+| D ‖ LF − D+LF | 15:18 | 1:4 | -10.71 | [-27.27, 4.00] | [-32.00, 8.00] |
+| D ‖ LF − INP+E ‖ P+Di | 15:15 | 4:4 | 0.00 | [-20.59, 20.00] | [-27.27, 25.00] |
+| D ‖ LF − D+INP+LF | 15:16 | 2:3 | -3.57 | [-20.00, 11.11] | [-25.93, 15.38] |
+| D+INP ‖ LF − D+INP+LF | 17:16 | 1:0 | 3.57 | [0.00, 11.11] | [0.00, 13.64] |
+| D+INP ‖ LF − INP+E ‖ P+Di | 17:15 | 3:1 | 7.14 | [-6.25, 22.22] | [-10.00, 26.67] |
+| D+Di ‖ LF − D+Di+LF | 19:21 | 1:3 | -7.14 | [-21.74, 6.45] | [-26.32, 10.34] |
+| D+Di ‖ LF − INP+E ‖ P+Di | 19:15 | 5:1 | 14.29 | [0.00, 31.82] | [-6.25, 37.14] |
+| D+Di ‖ LF − D+INP+LF | 19:16 | 3:0 | 10.71 | [0.00, 22.73] | [0.00, 26.67] |
+
+**Wall-113 (n = 113).**
+
+| Split minus comparator | Hits A:B | A:B only | Δ pp | 95% CI | Family CI |
+| --- | --- | --- | --- | --- | --- |
+| D ‖ LF − D+LF | 80:93 | 2:15 | -11.50 | [-18.58, -4.80] | [-20.75, -3.06] |
+| D ‖ LF − INP+E ‖ P+Di | 80:90 | 8:18 | -8.85 | [-17.19, -0.83] | [-19.64, 1.82] |
+| D ‖ LF − D+INP+LF | 80:96 | 3:19 | -14.16 | [-21.55, -7.07] | [-23.93, -5.22] |
+| D+INP ‖ LF − D+INP+LF | 95:96 | 1:2 | -0.88 | [-4.08, 1.87] | [-5.08, 2.70] |
+| D+INP ‖ LF − INP+E ‖ P+Di | 95:90 | 8:3 | 4.42 | [-0.98, 10.31] | [-2.68, 12.04] |
+| D+Di ‖ LF − D+Di+LF | 96:98 | 3:5 | -1.77 | [-6.61, 3.06] | [-8.11, 4.35] |
+| D+Di ‖ LF − INP+E ‖ P+Di | 96:90 | 11:5 | 5.31 | [-1.54, 12.24] | [-3.06, 14.05] |
+| D+Di ‖ LF − D+INP+LF | 96:96 | 4:4 | 0.00 | [-4.81, 4.85] | [-6.19, 6.25] |
+
+### Paired differences at r = 8
+
+**First touch (n = 28).**
+
+| Split minus comparator | Hits A:B | A:B only | Δ pp | 95% CI | Family CI |
+| --- | --- | --- | --- | --- | --- |
+| D ‖ LF − D+LF | 22:20 | 6:4 | 7.14 | [-17.39, 31.03] | [-25.00, 37.50] |
+| D ‖ LF − INP+E ‖ P+Di | 22:22 | 3:3 | 0.00 | [-17.24, 18.18] | [-21.74, 23.08] |
+| D ‖ LF − D+INP+LF | 22:22 | 4:4 | 0.00 | [-17.65, 17.86] | [-23.33, 22.73] |
+| D+INP ‖ LF − D+INP+LF | 23:22 | 4:3 | 3.57 | [-12.12, 20.00] | [-16.67, 25.00] |
+| D+INP ‖ LF − INP+E ‖ P+Di | 23:22 | 2:1 | 3.57 | [-8.00, 16.67] | [-10.64, 20.69] |
+| D+Di ‖ LF − D+Di+LF | 26:25 | 2:1 | 3.57 | [-7.69, 16.67] | [-10.64, 20.69] |
+| D+Di ‖ LF − INP+E ‖ P+Di | 26:22 | 5:1 | 14.29 | [0.00, 31.25] | [-5.88, 36.36] |
+| D+Di ‖ LF − D+INP+LF | 26:22 | 5:1 | 14.29 | [3.23, 28.57] | [0.00, 33.33] |
+
+**First wall (n = 85).**
+
+| Split minus comparator | Hits A:B | A:B only | Δ pp | 95% CI | Family CI |
+| --- | --- | --- | --- | --- | --- |
+| D ‖ LF − D+LF | 67:73 | 1:7 | -7.06 | [-13.70, -1.14] | [-15.71, 0.00] |
+| D ‖ LF − INP+E ‖ P+Di | 67:77 | 3:13 | -11.76 | [-20.00, -3.80] | [-22.34, -1.37] |
+| D ‖ LF − D+INP+LF | 67:80 | 0:13 | -15.29 | [-22.86, -8.14] | [-25.00, -6.41] |
+| D+INP ‖ LF − D+INP+LF | 79:80 | 1:2 | -1.18 | [-5.38, 2.56] | [-6.67, 3.75] |
+| D+INP ‖ LF − INP+E ‖ P+Di | 79:77 | 4:2 | 2.35 | [-3.28, 8.05] | [-4.76, 9.76] |
+| D+Di ‖ LF − D+Di+LF | 77:78 | 1:2 | -1.18 | [-5.10, 2.60] | [-6.41, 3.85] |
+| D+Di ‖ LF − INP+E ‖ P+Di | 77:77 | 4:4 | 0.00 | [-6.33, 6.49] | [-8.11, 8.54] |
+| D+Di ‖ LF − D+INP+LF | 77:80 | 1:4 | -3.53 | [-8.64, 1.23] | [-10.23, 2.56] |
+
+**Holdout touch (n = 28).**
+
+| Split minus comparator | Hits A:B | A:B only | Δ pp | 95% CI | Family CI |
+| --- | --- | --- | --- | --- | --- |
+| D ‖ LF − D+LF | 22:21 | 6:5 | 3.57 | [-19.05, 27.59] | [-25.93, 35.29] |
+| D ‖ LF − INP+E ‖ P+Di | 22:24 | 1:3 | -7.14 | [-20.69, 6.90] | [-25.00, 11.54] |
+| D ‖ LF − D+INP+LF | 22:23 | 3:4 | -3.57 | [-20.00, 12.12] | [-25.00, 16.67] |
+| D+INP ‖ LF − D+INP+LF | 23:23 | 3:3 | 0.00 | [-14.29, 14.29] | [-18.75, 18.75] |
+| D+INP ‖ LF − INP+E ‖ P+Di | 23:24 | 0:1 | -3.57 | [-10.34, 0.00] | [-12.50, 0.00] |
+| D+Di ‖ LF − D+Di+LF | 26:23 | 4:1 | 10.71 | [-3.85, 27.59] | [-7.69, 33.33] |
+| D+Di ‖ LF − INP+E ‖ P+Di | 26:24 | 3:1 | 7.14 | [-5.88, 22.22] | [-9.09, 27.27] |
+| D+Di ‖ LF − D+INP+LF | 26:23 | 4:1 | 10.71 | [0.00, 23.33] | [0.00, 27.78] |
+
+**Holdout wall (n = 85).**
+
+| Split minus comparator | Hits A:B | A:B only | Δ pp | 95% CI | Family CI |
+| --- | --- | --- | --- | --- | --- |
+| D ‖ LF − D+LF | 65:75 | 1:11 | -11.76 | [-19.57, -4.49] | [-22.08, -2.53] |
+| D ‖ LF − INP+E ‖ P+Di | 65:75 | 4:14 | -11.76 | [-20.51, -3.23] | [-23.08, 0.00] |
+| D ‖ LF − D+INP+LF | 65:80 | 1:16 | -17.65 | [-25.84, -10.00] | [-28.26, -8.00] |
+| D+INP ‖ LF − D+INP+LF | 77:80 | 0:3 | -3.53 | [-7.95, 0.00] | [-9.52, 0.00] |
+| D+INP ‖ LF − INP+E ‖ P+Di | 77:75 | 5:3 | 2.35 | [-4.00, 8.97] | [-5.95, 10.99] |
+| D+Di ‖ LF − D+Di+LF | 77:77 | 2:2 | 0.00 | [-4.50, 4.65] | [-5.75, 5.95] |
+| D+Di ‖ LF − INP+E ‖ P+Di | 77:75 | 6:4 | 2.35 | [-4.76, 9.78] | [-6.59, 12.00] |
+| D+Di ‖ LF − D+INP+LF | 77:80 | 1:4 | -3.53 | [-8.70, 1.25] | [-10.23, 2.50] |
+
+**Fresh clear (n = 31).**
+
+| Split minus comparator | Hits A:B | A:B only | Δ pp | 95% CI | Family CI |
+| --- | --- | --- | --- | --- | --- |
+| D ‖ LF − D+LF | 21:19 | 6:4 | 6.45 | [-13.16, 28.57] | [-17.86, 36.00] |
+| D ‖ LF − INP+E ‖ P+Di | 21:23 | 3:5 | -6.45 | [-23.26, 12.12] | [-27.59, 18.18] |
+| D ‖ LF − D+INP+LF | 21:21 | 5:5 | 0.00 | [-19.35, 21.43] | [-24.24, 28.21] |
+| D+INP ‖ LF − D+INP+LF | 26:21 | 5:0 | 16.13 | [3.70, 31.03] | [0.00, 36.00] |
+| D+INP ‖ LF − INP+E ‖ P+Di | 26:23 | 3:0 | 9.68 | [0.00, 21.74] | [0.00, 26.09] |
+| D+Di ‖ LF − D+Di+LF | 26:24 | 4:2 | 6.45 | [-8.82, 22.73] | [-13.04, 28.00] |
+| D+Di ‖ LF − INP+E ‖ P+Di | 26:23 | 4:1 | 9.68 | [-3.85, 22.58] | [-8.00, 26.32] |
+| D+Di ‖ LF − D+INP+LF | 26:21 | 6:1 | 16.13 | [0.00, 31.43] | [-4.00, 36.36] |
+
+**Fresh clear + faint (n = 92).**
+
+| Split minus comparator | Hits A:B | A:B only | Δ pp | 95% CI | Family CI |
+| --- | --- | --- | --- | --- | --- |
+| D ‖ LF − D+LF | 50:46 | 12:8 | 4.35 | [-5.32, 13.73] | [-8.05, 16.44] |
+| D ‖ LF − INP+E ‖ P+Di | 50:54 | 13:17 | -4.35 | [-16.22, 6.96] | [-19.28, 10.00] |
+| D ‖ LF − D+INP+LF | 50:48 | 13:11 | 2.17 | [-8.08, 12.82] | [-10.87, 15.73] |
+| D+INP ‖ LF − D+INP+LF | 58:48 | 13:3 | 10.87 | [3.03, 19.10] | [1.00, 21.43] |
+| D+INP ‖ LF − INP+E ‖ P+Di | 58:54 | 12:8 | 4.35 | [-5.32, 13.64] | [-7.97, 16.19] |
+| D+Di ‖ LF − D+Di+LF | 57:54 | 10:7 | 3.26 | [-4.30, 11.11] | [-6.19, 13.41] |
+| D+Di ‖ LF − INP+E ‖ P+Di | 57:54 | 14:11 | 3.26 | [-7.00, 13.04] | [-10.00, 15.66] |
+| D+Di ‖ LF − D+INP+LF | 57:48 | 14:5 | 9.78 | [1.06, 18.82] | [-1.20, 21.18] |
+
+**Fresh wall (n = 28).**
+
+| Split minus comparator | Hits A:B | A:B only | Δ pp | 95% CI | Family CI |
+| --- | --- | --- | --- | --- | --- |
+| D ‖ LF − D+LF | 15:18 | 1:4 | -10.71 | [-27.27, 4.00] | [-32.00, 8.00] |
+| D ‖ LF − INP+E ‖ P+Di | 15:15 | 4:4 | 0.00 | [-20.59, 20.00] | [-27.27, 25.00] |
+| D ‖ LF − D+INP+LF | 15:16 | 2:3 | -3.57 | [-20.00, 11.11] | [-25.93, 15.38] |
+| D+INP ‖ LF − D+INP+LF | 17:16 | 1:0 | 3.57 | [0.00, 11.11] | [0.00, 13.64] |
+| D+INP ‖ LF − INP+E ‖ P+Di | 17:15 | 3:1 | 7.14 | [-6.25, 22.22] | [-10.00, 26.67] |
+| D+Di ‖ LF − D+Di+LF | 19:21 | 1:3 | -7.14 | [-21.74, 6.45] | [-26.32, 10.34] |
+| D+Di ‖ LF − INP+E ‖ P+Di | 19:15 | 5:1 | 14.29 | [0.00, 31.82] | [-6.25, 37.14] |
+| D+Di ‖ LF − D+INP+LF | 19:16 | 3:0 | 10.71 | [0.00, 22.73] | [0.00, 26.67] |
+
+**Wall-113 (n = 113).**
+
+| Split minus comparator | Hits A:B | A:B only | Δ pp | 95% CI | Family CI |
+| --- | --- | --- | --- | --- | --- |
+| D ‖ LF − D+LF | 80:93 | 2:15 | -11.50 | [-18.58, -4.80] | [-20.75, -3.06] |
+| D ‖ LF − INP+E ‖ P+Di | 80:90 | 8:18 | -8.85 | [-17.19, -0.83] | [-19.64, 1.82] |
+| D ‖ LF − D+INP+LF | 80:96 | 3:19 | -14.16 | [-21.55, -7.07] | [-23.93, -5.22] |
+| D+INP ‖ LF − D+INP+LF | 94:96 | 1:3 | -1.77 | [-5.56, 1.59] | [-6.80, 2.20] |
+| D+INP ‖ LF − INP+E ‖ P+Di | 94:90 | 8:4 | 3.54 | [-2.50, 9.60] | [-4.03, 11.40] |
+| D+Di ‖ LF − D+Di+LF | 96:98 | 3:5 | -1.77 | [-6.61, 3.06] | [-8.11, 4.35] |
+| D+Di ‖ LF − INP+E ‖ P+Di | 96:90 | 11:5 | 5.31 | [-1.54, 12.24] | [-3.06, 14.05] |
+| D+Di ‖ LF − D+INP+LF | 96:96 | 4:4 | 0.00 | [-4.81, 4.85] | [-6.19, 6.25] |
+
+<a id="s10-nomination"></a>
+
+## Table S10. Provenance of the 28 fresh wall sites
+
+The original pool retained 207 centers from four methods; expansion added 166 centers using 18 methods. Blinded reads confirmed 20 and 8 sites in the two draws. Coordinates emitted by multiple detectors have no first-detector ordering. Including the originating 8-px suppression neighborhood broadens overlap further; none of its rejected neighbors had multiple previously retained owners among these sites. All counts below partition the original one-to-one matches.
+
+### Exact originating coordinate
+
+| Method | Joint / 7 | D only / 13 | Non-D only / 8 |
+| --- | --- | --- | --- |
+| D | 7 | 5 | 3 |
+| LF | 3 | 3 | 5 |
+| INP | 5 | 3 | 2 |
+| P | 3 | 1 | 3 |
+| E | 6 | 5 | 5 |
+| Di | 6 | 5 | 8 |
+| INP+E | 7 | 4 | 5 |
+| P+Di | 4 | 4 | 5 |
+| E+Di | 7 | 6 | 6 |
+| D+INP | 7 | 7 | 3 |
+| D+Di | 7 | 10 | 4 |
+| D+INP+LF | 7 | 5 | 4 |
+| INP+E ‖ P+Di | 6 | 4 | 5 |
+| D ‖ LF | 4 | 6 | 5 |
+| D+INP ‖ LF | 7 | 5 | 5 |
+| D+Di ‖ LF | 7 | 7 | 5 |
+| D+Di+LF | 7 | 8 | 6 |
+| P+INP | 5 | 3 | 1 |
+| D+LF | 6 | 7 | 5 |
+| P+INP+Di+E | 6 | 5 | 6 |
+
+### Same-stage suppression neighborhood
+
+| Method | Joint / 17 | D only / 7 | Non-D only / 4 |
+| --- | --- | --- | --- |
+| D | 12 | 3 | 0 |
+| LF | 8 | 0 | 3 |
+| INP | 10 | 0 | 0 |
+| P | 5 | 0 | 2 |
+| E | 13 | 1 | 2 |
+| Di | 14 | 1 | 4 |
+| INP+E | 14 | 0 | 2 |
+| P+Di | 10 | 0 | 3 |
+| E+Di | 15 | 1 | 3 |
+| D+INP | 15 | 2 | 0 |
+| D+Di | 15 | 6 | 0 |
+| D+INP+LF | 14 | 1 | 1 |
+| INP+E ‖ P+Di | 12 | 0 | 3 |
+| D ‖ LF | 11 | 2 | 2 |
+| D+INP ‖ LF | 14 | 1 | 2 |
+| D+Di ‖ LF | 14 | 3 | 2 |
+| D+Di+LF | 14 | 4 | 3 |
+| P+INP | 9 | 0 | 0 |
+| D+LF | 13 | 3 | 2 |
+| P+INP+Di+E | 13 | 1 | 3 |
+
+### Expanded 18-method neighborhood
+
+| Method | Joint / 20 | D only / 6 | Non-D only / 2 |
+| --- | --- | --- | --- |
+| D | 13 | 2 | 0 |
+| LF | 10 | 0 | 1 |
+| INP | 10 | 0 | 0 |
+| P | 6 | 0 | 1 |
+| E | 16 | 0 | 0 |
+| Di | 17 | 0 | 2 |
+| INP+E | 16 | 0 | 0 |
+| P+Di | 12 | 0 | 1 |
+| E+Di | 18 | 0 | 1 |
+| D+INP | 16 | 1 | 0 |
+| D+Di | 16 | 5 | 0 |
+| D+INP+LF | 16 | 0 | 0 |
+| INP+E ‖ P+Di | 14 | 0 | 1 |
+| D ‖ LF | 14 | 1 | 0 |
+| D+INP ‖ LF | 17 | 0 | 0 |
+| D+Di ‖ LF | 17 | 2 | 0 |
+| D+Di+LF | 17 | 3 | 1 |
+| P+INP | 9 | 0 | 0 |
+| D+LF | 16 | 2 | 0 |
+| P+INP+Di+E | 16 | 0 | 1 |
+
+### Overlap among detections in the main evaluation
+
+| Method | Joint / 19 | D only / 5 | Non-D only / 3 | none / 1 |
+| --- | --- | --- | --- | --- |
+| D | 13 | 2 | 0 | 0 |
+| LF | 10 | 0 | 1 | 0 |
+| INP | 10 | 0 | 0 | 0 |
+| P | 6 | 0 | 1 | 0 |
+| E | 16 | 0 | 0 | 0 |
+| Di | 17 | 0 | 2 | 0 |
+| INP+E | 16 | 0 | 0 | 0 |
+| P+Di | 12 | 0 | 1 | 0 |
+| E+Di | 17 | 0 | 2 | 0 |
+| D+INP | 16 | 1 | 0 | 0 |
+| D+Di | 16 | 5 | 0 | 0 |
+| D+INP+LF | 16 | 0 | 0 | 0 |
+| INP+E ‖ P+Di | 14 | 0 | 1 | 0 |
+| D ‖ LF | 14 | 1 | 0 | 0 |
+| D+INP ‖ LF | 17 | 0 | 0 | 0 |
+| D+Di ‖ LF | 17 | 2 | 0 | 0 |
+| D+Di+LF | 17 | 3 | 1 | 0 |
+| P+INP | 9 | 0 | 0 | 0 |
+| D+LF | 16 | 2 | 0 | 0 |
+| P+INP+Di+E | 16 | 0 | 1 | 0 |
+
+### Original draw and expansion draw
+
+| Method | Expansion / 8 | Original / 20 |
+| --- | --- | --- |
+| D | 0 | 15 |
+| LF | 1 | 10 |
+| INP | 0 | 10 |
+| P | 1 | 6 |
+| E | 0 | 16 |
+| Di | 3 | 16 |
+| INP+E | 0 | 16 |
+| P+Di | 1 | 12 |
+| E+Di | 2 | 17 |
+| D+INP | 0 | 17 |
+| D+Di | 4 | 17 |
+| D+INP+LF | 0 | 16 |
+| INP+E ‖ P+Di | 1 | 14 |
+| D ‖ LF | 0 | 15 |
+| D+INP ‖ LF | 0 | 17 |
+| D+Di ‖ LF | 0 | 19 |
+| D+Di+LF | 3 | 18 |
+| P+INP | 0 | 9 |
+| D+LF | 2 | 16 |
+| P+INP+Di+E | 1 | 16 |
+
+<a id="s11-failure-modes"></a>
+
+## Table S11. Failure modes and calibration alarm concentration
+
+Each hybrid missed five clear touching sites at 243 marks. Four per hybrid appeared when their respective lists continued; the other site shared a mark with a positive closer to it.
+
+| Miss class | INP hybrid | Di hybrid |
+| --- | --- | --- |
+| Fresh clear: below K = 243 | 4 | 4 |
+| Fresh clear: mark assigned to neighbor | 1 | 1 |
+| Wall: below both branch cuts | 17 | 16 |
+| Among these, within 5% of a cut | 5 | 3 |
+| Wall: mark assigned to neighbor | 1 | 0 |
+| Wall: suppressed within 8 px | 1 | 0 |
+| Wall: no branch peak within 8 px | 0 | 1 |
+| Total wall misses | 19 | 17 |
+
+The four continued ranks were 248, 472, 512 and 704 for the INP hybrid and 347, 450, 488 and 672 for the Di hybrid. In both lists, rank 4 matched the nearer positive t27, leaving t28 without a mark.
+
+### Concentration of D calibration alarms
+
+| Anonymized block | r = 0 marks | r = 8 marks | Median absolute residual | Gradient-associated marks |
+| --- | --- | --- | --- | --- |
+| Burst Block #1 | 145 | 114 | 6.76 | 145 |
+| Burst Block #2 | 60 | 54 | 4.14 | 60 |
+| Burst Block #3 | 49 | 45 | 4.06 | 49 |
+| Burst Block #4 | 33 | 32 | 5.03 | 33 |
+| Burst Block #5 | 27 | 23 | 4.49 | 26 |
+
+The top five account for 314/498 marks (63.1%) at r = 0 and 268/450 (59.6%) at r = 8. Adding reference gradients to a fit outside the held-out center at least halved central residual energy versus both uncorrected and intensity-only comparisons for 313/314 raw marks. This displacement-like signature does not identify a physical cause. Individual burst marks were not reader-adjudicated as false positives.
+
+Representative crops appear in Fig. S1 of the PDF Supplementary Material and are omitted from the public repository due to proprietary-data restrictions.
+
+<a id="s12-model-fits-and-q1"></a>
+
+## Table S12. Learned-model fits and guarded Q1 controls
+
+Mean and sample standard deviation use three fits. PatchCore varied its sampled memory (50,000 entries across 512 blocks) with the projection and encoder held fixed. Each new seed covers one global and three strip-excluding fits. EfficientAD-S and INP-Former cover global First/Fresh and guarded Q1 only. Di remains fixed in the conditional ensemble results.
+
+### PatchCore · seeds 11, 12, 13
+
+| Method | Table V endpoint | Three counts | Mean ± SD [min, max] |
+| --- | --- | --- | --- |
+| P | First touch | 18,18,18 | 18.00 ± 0.00 [18.00, 18.00] |
+| P | First wall | 34,34,36 | 34.67 ± 1.15 [34.00, 36.00] |
+| P | Holdout touch | 17,19,17 | 17.67 ± 1.15 [17.00, 19.00] |
+| P | Holdout wall | 32,31,30 | 31.00 ± 1.00 [30.00, 32.00] |
+| P | Fresh clear | 13,14,15 | 14.00 ± 1.00 [13.00, 15.00] |
+| P | Fresh clear + faint | 29,30,31 | 30.00 ± 1.00 [29.00, 31.00] |
+| P | Fresh wall | 7,5,6 | 6.00 ± 1.00 [5.00, 7.00] |
+| P | Wall-113 | 39,36,36 | 37.00 ± 1.73 [36.00, 39.00] |
+
+| Q1 outcome | Three values | Mean ± SD [min, max] |
+| --- | --- | --- |
+| marks | 251.00, 259.00, 268.00 | 259.33 ± 8.50 [251.00, 268.00] |
+| same | 193.00, 199.00, 209.00 | 200.33 ± 8.08 [193.00, 209.00] |
+| same (%) | 76.89, 76.83, 77.99 | 77.24 ± 0.65 [76.83, 77.99] |
+| wrong | 68.00, 80.00, 70.00 | 72.67 ± 6.43 [68.00, 80.00] |
+| wrong (%) | 27.09, 30.89, 26.12 | 28.03 ± 2.52 [26.12, 30.89] |
+| ΔR (pp) | 49.80, 45.95, 51.87 | 49.20 ± 3.00 [45.95, 51.87] |
+
+### INP-Former · seeds 631, 632, 633
+
+| Method | Table V endpoint | Three counts | Mean ± SD [min, max] |
+| --- | --- | --- | --- |
+| INP | First touch | 14,9,14 | 12.33 ± 2.89 [9.00, 14.00] |
+| INP | First wall | 68,53,65 | 62.00 ± 7.94 [53.00, 68.00] |
+| INP | Fresh clear | 11,12,9 | 10.67 ± 1.53 [9.00, 12.00] |
+| INP | Fresh clear + faint | 26,16,23 | 21.67 ± 5.13 [16.00, 26.00] |
+| INP | Fresh wall | 10,5,11 | 8.67 ± 3.21 [5.00, 11.00] |
+| D+INP ‖ LF | First touch | 23,23,23 | 23.00 ± 0.00 [23.00, 23.00] |
+| D+INP ‖ LF | First wall | 79,73,76 | 76.00 ± 3.00 [73.00, 79.00] |
+| D+INP ‖ LF | Fresh clear | 26,26,26 | 26.00 ± 0.00 [26.00, 26.00] |
+| D+INP ‖ LF | Fresh clear + faint | 58,52,56 | 55.33 ± 3.06 [52.00, 58.00] |
+| D+INP ‖ LF | Fresh wall | 17,15,19 | 17.00 ± 2.00 [15.00, 19.00] |
+| D+INP+LF | First touch | 22,21,24 | 22.33 ± 1.53 [21.00, 24.00] |
+| D+INP+LF | First wall | 80,78,78 | 78.67 ± 1.15 [78.00, 80.00] |
+| D+INP+LF | Fresh clear | 21,24,22 | 22.33 ± 1.53 [21.00, 24.00] |
+| D+INP+LF | Fresh clear + faint | 48,49,50 | 49.00 ± 1.00 [48.00, 50.00] |
+| D+INP+LF | Fresh wall | 16,17,17 | 16.67 ± 0.58 [16.00, 17.00] |
+
+### EfficientAD-S · seeds 647, 648, 649
+
+| Method | Table V endpoint | Three counts | Mean ± SD [min, max] |
+| --- | --- | --- | --- |
+| E | First touch | 14,14,13 | 13.67 ± 0.58 [13.00, 14.00] |
+| E | First wall | 68,68,71 | 69.00 ± 1.73 [68.00, 71.00] |
+| E | Fresh clear | 11,11,11 | 11.00 ± 0.00 [11.00, 11.00] |
+| E | Fresh clear + faint | 29,30,30 | 29.67 ± 0.58 [29.00, 30.00] |
+| E | Fresh wall | 16,15,18 | 16.33 ± 1.53 [15.00, 18.00] |
+
+| Q1 outcome | Three values | Mean ± SD [min, max] |
+| --- | --- | --- |
+| marks | 393.00, 406.00, 406.00 | 401.67 ± 7.51 [393.00, 406.00] |
+| same | 224.00, 233.00, 234.00 | 230.33 ± 5.51 [224.00, 234.00] |
+| same (%) | 57.00, 57.39, 57.64 | 57.34 ± 0.32 [57.00, 57.64] |
+| wrong | 81.00, 55.00, 64.00 | 66.67 ± 13.20 [55.00, 81.00] |
+| wrong (%) | 20.61, 13.55, 15.76 | 16.64 ± 3.61 [13.55, 20.61] |
+| ΔR (pp) | 36.39, 43.84, 41.87 | 40.70 ± 3.86 [36.39, 43.84] |
+
+### Hardware and timing
+
+| Run (RTX 5060) | Fit (s) | Inference (s) | Inferred blocks | Peak fit allocated GiB | Peak inference allocated GiB |
+| --- | --- | --- | --- | --- | --- |
+| P_12_pilot | 4.09 | 1.23 | 64 | 0.43 | 0.44 |
+| P_11 | 7.83 | 159.67 | 4257 | 0.43 | 0.44 |
+| P_11_A | 7.44 | 29.85 | 790 | 0.44 | 0.44 |
+| P_11_B | 7.41 | 29.12 | 777 | 0.44 | 0.44 |
+| P_11_C | 7.38 | 28.60 | 765 | 0.44 | 0.44 |
+| P_12 | 3.49 | 73.33 | 4257 | 0.43 | 0.44 |
+| P_12_A | 3.80 | 13.92 | 790 | 0.43 | 0.44 |
+| P_12_B | 3.44 | 13.44 | 777 | 0.44 | 0.44 |
+| P_12_C | 3.35 | 13.70 | 765 | 0.44 | 0.44 |
+| P_13 | 3.29 | 82.58 | 4257 | 0.44 | 0.44 |
+| P_13_A | 3.81 | 14.75 | 790 | 0.44 | 0.44 |
+| P_13_B | 3.79 | 14.45 | 777 | 0.44 | 0.44 |
+| P_13_C | 3.58 | 14.20 | 765 | 0.44 | 0.44 |
+| I_632 | 618.43 | 322.94 | 4257 | 2.86 | 0.96 |
+| I_633 | 635.01 | 325.64 | 4257 | 2.86 | 0.96 |
+| E_648 | 516.92 | 233.16 | 4257 | 1.04 | 0.38 |
+| E_649 | 667.68 | 241.59 | 4257 | 1.04 | 0.38 |
+
+GPU peaks are PyTorch allocator measurements. The H100 and RTX 5060 timing boundaries differ as detailed below.
+
+Completed local fits plus model inference total 68.46 run-minutes across processes (including the original-seed PatchCore control; excluding pilots, rank fitting, map replays and waiting). Model-specific measured totals in minutes: P 9.10, E 27.66, I 31.70.
+
+The INP pilot completed 16 updates in 9.07 s (2.86 GiB peak); the EfficientAD-S pilot completed 64 in 7.58 s (1.04 GiB peak). The unchanged Dinomaly cache requested a single 9.25-GiB allocation on the 7.96-GiB RTX 5060 (5.72 GiB free, 3.50 GiB allocator limit). It failed before the first update, 4.89 s into the pilot, at a measured 1.78 GiB peak. Dinomaly and the additional EfficientAD-S and INP-Former strip-holdout fits remain unreplicated.
+
+### Four-model conditional reruns
+
+Varied P, E; fixed I, M. Treat this as conditional model-seed sensitivity.
+
+| Endpoint | Three outcomes | Mean ± SD [min, max] |
+| --- | --- | --- |
+| First touch | 22.00, 24.00, 20.00 | 22.00 ± 2.00 [20.00, 24.00] |
+| First wall | 77.00, 77.00, 77.00 | 77.00 ± 0.00 [77.00, 77.00] |
+| Fresh clear | 23.00, 22.00, 23.00 | 22.67 ± 0.58 [22.00, 23.00] |
+| Fresh clear + faint | 54.00, 52.00, 51.00 | 52.33 ± 1.53 [51.00, 54.00] |
+| Fresh wall | 15.00, 14.00, 15.00 | 14.67 ± 0.58 [14.00, 15.00] |
+| marks | 246.00, 257.00, 264.00 | 255.67 ± 9.07 [246.00, 264.00] |
+| same | 189.00, 189.00, 192.00 | 190.00 ± 1.73 [189.00, 192.00] |
+| wrong | 32.00, 37.00, 39.00 | 36.00 ± 3.61 [32.00, 39.00] |
+| same (%) | 76.83, 73.54, 72.73 | 74.37 ± 2.17 [72.73, 76.83] |
+| wrong (%) | 13.01, 14.40, 14.77 | 14.06 ± 0.93 [13.01, 14.77] |
+| ΔR (pp) | 63.82, 59.14, 57.95 | 60.31 ± 3.10 [57.95, 63.82] |
+
+### INP-Former training and guarded Q1 across three fits
+
+All fits used the same 512 training blocks, 64 validation blocks, frozen encoder checkpoint, effective batch of four, optimizer and stopping rule. Seed 631 ran on an H100 with cached encoder features and a four-block microbatch. Seeds 632 and 633 ran on the RTX 5060 with four single-block backward passes per update. The official gradient hook normalizes the hard-mining weights over its current microbatch. This changes the gradient weighting as well as the execution hardware. Only the two local fits isolate the seed under one implementation.
+
+| INP seed | Updates | Training loss, first / last 32 | Validation at 0 / 128 / final | Plateau |
+| --- | --- | --- | --- | --- |
+| 631 | 1024 | 0.5282 / 0.1429 | 1.1787 / 0.2540 / 0.1395 | False |
+| 632 | 1024 | 0.5256 / 0.1524 | 1.1645 / 0.2293 / 0.1472 | False |
+| 633 | 1024 | 0.5338 / 0.1391 | 1.1991 / 0.2507 / 0.1362 | False |
+
+| Update | Validation loss, 631 | 632 | 633 |
+| --- | --- | --- | --- |
+| 0 | 1.1787 | 1.1645 | 1.1991 |
+| 128 | 0.2540 | 0.2293 | 0.2507 |
+| 256 | 0.1964 | 0.1773 | 0.1911 |
+| 384 | 0.1705 | 0.1658 | 0.1662 |
+| 512 | 0.1571 | 0.1646 | 0.1605 |
+| 640 | 0.1465 | 0.1609 | 0.1476 |
+| 768 | 0.1468 | 0.1671 | 0.1397 |
+| 896 | 0.1451 | 0.1502 | 0.1363 |
+| 1024 | 0.1395 | 0.1472 | 0.1362 |
+
+The archived H100 run took 239.54 s and recorded 25.27 GiB peak allocated for training plus scoring the three original evaluation arrays (19,600 blocks). The local timing table covers training and a different inference workload of 4,257 blocks.
+
+The plateau criterion is three successive validation changes of at most 2% after update 512, measured every 128 updates.
+
+Q1 uses 760 guarded calibration blocks and the 707 eligible same/wrong-object pairs at radius 8. For all three fits the INP ranks and queue thresholds are refitted. The released strict dual queues span 1.5-1.8% wrong-object re-fire. With the archived INP tail, the hybrid had 314 origin marks (209 same, 5 wrong; 1.6%). Refitting both the tail and hybrid cuts gave 5/307 (1.63%) for seed 631 (204 same), 8/305 for seed 632 and 6/313 for seed 633 (range 1.63-2.62%).
+
+| Method | Guarded Q1 | 631 | 632 | 633 | Mean ± SD [min, max] |
+| --- | --- | --- | --- | --- | --- |
+| INP | marks | 306.00 | 338.00 | 309.00 | 317.67 ± 17.67 [306.00, 338.00] |
+| INP | same | 163.00 | 108.00 | 174.00 | 148.33 ± 35.36 [108.00, 174.00] |
+| INP | same (%) | 53.27 | 31.95 | 56.31 | 47.18 ± 13.27 [31.95, 56.31] |
+| INP | wrong | 60.00 | 64.00 | 83.00 | 69.00 ± 12.29 [60.00, 83.00] |
+| INP | wrong (%) | 19.61 | 18.93 | 26.86 | 21.80 ± 4.39 [18.93, 26.86] |
+| INP | ΔR (pp) | 33.66 | 13.02 | 29.45 | 25.38 ± 10.91 [13.02, 33.66] |
+| D+INP ‖ LF | marks | 307.00 | 305.00 | 313.00 | 308.33 ± 4.16 [305.00, 313.00] |
+| D+INP ‖ LF | same | 204.00 | 190.00 | 213.00 | 202.33 ± 11.59 [190.00, 213.00] |
+| D+INP ‖ LF | same (%) | 66.45 | 62.30 | 68.05 | 65.60 ± 2.97 [62.30, 68.05] |
+| D+INP ‖ LF | wrong | 5.00 | 8.00 | 6.00 | 6.33 ± 1.53 [5.00, 8.00] |
+| D+INP ‖ LF | wrong (%) | 1.63 | 2.62 | 1.92 | 2.06 ± 0.51 [1.63, 2.62] |
+| D+INP ‖ LF | ΔR (pp) | 64.82 | 59.67 | 66.13 | 63.54 ± 3.42 [59.67, 66.13] |
+| D+INP+LF | marks | 308.00 | 305.00 | 295.00 | 302.67 ± 6.81 [295.00, 308.00] |
+| D+INP+LF | same | 209.00 | 191.00 | 199.00 | 199.67 ± 9.02 [191.00, 209.00] |
+| D+INP+LF | same (%) | 67.86 | 62.62 | 67.46 | 65.98 ± 2.91 [62.62, 67.86] |
+| D+INP+LF | wrong | 1.00 | 3.00 | 1.00 | 1.67 ± 1.15 [1.00, 3.00] |
+| D+INP+LF | wrong (%) | 0.32 | 0.98 | 0.34 | 0.55 ± 0.38 [0.32, 0.98] |
+| D+INP+LF | ΔR (pp) | 67.53 | 61.64 | 67.12 | 65.43 ± 3.29 [61.64, 67.53] |
+
+### Split minus sum within each fit
+
+Each interval uses 20,000 paired resamples of survey blocks within their draw strata, including blocks with no verified positives. The intervals condition on the fitted model and the verified site frame.
+
+| Seed | Endpoint | Split hits | Sum hits | Split only | Sum only | Difference (pp) | Paired 95% CI (pp) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 631 | Fresh clear | 26 | 21 | 5 | 0 | 16.13 | [3.70, 31.03] |
+| 631 | Fresh clear + faint | 58 | 48 | 13 | 3 | 10.87 | [3.03, 19.10] |
+| 632 | Fresh clear | 26 | 24 | 4 | 2 | 6.45 | [-9.52, 20.69] |
+| 632 | Fresh clear + faint | 52 | 49 | 13 | 10 | 3.26 | [-6.98, 13.19] |
+| 633 | Fresh clear | 26 | 22 | 5 | 1 | 12.90 | [0.00, 29.17] |
+| 633 | Fresh clear + faint | 56 | 50 | 12 | 6 | 6.52 | [-2.97, 15.85] |
+
+Only the original fit placed the paired lower bound above zero for either endpoint. Its family-adjusted clear-or-faint interval was 1.0–21.4 pp.
+
+| Same-seed PatchCore control | Published | RTX 5060 |
+| --- | --- | --- |
+| First touch | 18 | 18 |
+| First wall | 34 | 34 |
+| Holdout touch | 17 | 17 |
+| Holdout wall | 32 | 32 |
+| Fresh clear | 13 | 13 |
+| Fresh clear + faint | 29 | 29 |
+| Fresh wall | 7 | 7 |
+| Wall-113 | 39 | 39 |
+| Q1 marks | 251.00 | 251.00 |
+| Q1 same | 193.00 | 193.00 |
+| Q1 wrong | 68.00 | 68.00 |
+| Q1 ΔR (pp) | 49.80 | 49.80 |
+
+### Four-model split with P, E and INP varied
+
+INP+EfficientAD-S and PatchCore+Dinomaly form the two queues. All three fits retain the original Dinomaly head.
+
+| Endpoint | Original | P12/E648/INP632 | P13/E649/INP633 | Mean ± SD [min, max] |
+| --- | --- | --- | --- | --- |
+| First touch | 22.00 | 23.00 | 19.00 | 21.33 ± 2.08 [19.00, 23.00] |
+| First wall | 77.00 | 69.00 | 74.00 | 73.33 ± 4.04 [69.00, 77.00] |
+| Fresh clear | 23.00 | 21.00 | 22.00 | 22.00 ± 1.00 [21.00, 23.00] |
+| Fresh clear + faint | 54.00 | 45.00 | 49.00 | 49.33 ± 4.51 [45.00, 54.00] |
+| Fresh wall | 15.00 | 13.00 | 14.00 | 14.00 ± 1.00 [13.00, 15.00] |
+| Q1 marks | 246.00 | 242.00 | 245.00 | 244.33 ± 2.08 [242.00, 246.00] |
+| Q1 same | 189.00 | 170.00 | 191.00 | 183.33 ± 11.59 [170.00, 191.00] |
+| Q1 same (%) | 76.83 | 70.25 | 77.96 | 75.01 ± 4.16 [70.25, 77.96] |
+| Q1 wrong | 32.00 | 35.00 | 42.00 | 36.33 ± 5.13 [32.00, 42.00] |
+| Q1 wrong (%) | 13.01 | 14.46 | 17.14 | 14.87 ± 2.10 [13.01, 17.14] |
+| Q1 ΔR (pp) | 63.82 | 55.79 | 60.82 | 60.14 ± 4.06 [55.79, 63.82] |
+
+### D re-fire by donor schedule and MAD support
+
+Shared and separated donor schedules were independently crossed with full-support and pass-specific positionwise MAD scales. All four cells use the same 760 calibration image identities. Donor schedules govern both the calibration and query residuals; rank transformations and thresholds are refitted for each arm and parity. The 1,000-pair same-object endpoint is defined for every site; the rotated wrong-object control has 707 possible origin sites.
+
+| r0 | Pairs | Origin marks | Same | Wrong | Same % | Wrong % | ΔR pp |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Historical shared/full (1,024) | 1000 | 329 | 286 | — | 86.93 | — | — |
+| Historical shared/full (1,024) | 707 | 263 | 239 | 0 | 90.87 | 0.00 | 90.87 |
+| Strict separated/pass (760) | 1000 | 529 | 209 | — | 39.51 | — | — |
+| Strict separated/pass (760) | 707 | 362 | 175 | 0 | 48.34 | 0.00 | 48.34 |
+| Shared/full | 1000 | 521 | 389 | — | 74.66 | — | — |
+| Shared/full | 707 | 373 | 291 | 0 | 78.02 | 0.00 | 78.02 |
+| Shared/pass | 1000 | 548 | 227 | — | 41.42 | — | — |
+| Shared/pass | 707 | 374 | 186 | 0 | 49.73 | 0.00 | 49.73 |
+| Separated/full | 1000 | 522 | 360 | — | 68.97 | — | — |
+| Separated/full | 707 | 372 | 280 | 0 | 75.27 | 0.00 | 75.27 |
+| Separated/pass | 1000 | 529 | 209 | — | 39.51 | — | — |
+| Separated/pass | 707 | 362 | 175 | 0 | 48.34 | 0.00 | 48.34 |
+
+| r8 | Pairs | Origin marks | Same | Wrong | Same % | Wrong % | ΔR pp |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Historical shared/full (1,024) | 1000 | 301 | 255 | — | 84.72 | — | — |
+| Historical shared/full (1,024) | 707 | 236 | 208 | 0 | 88.14 | 0.00 | 88.14 |
+| Strict separated/pass (760) | 1000 | 462 | 170 | — | 36.80 | — | — |
+| Strict separated/pass (760) | 707 | 310 | 137 | 0 | 44.19 | 0.00 | 44.19 |
+| Shared/full | 1000 | 472 | 346 | — | 73.31 | — | — |
+| Shared/full | 707 | 329 | 252 | 0 | 76.60 | 0.00 | 76.60 |
+| Shared/pass | 1000 | 479 | 187 | — | 39.04 | — | — |
+| Shared/pass | 707 | 321 | 149 | 0 | 46.42 | 0.00 | 46.42 |
+| Separated/full | 1000 | 473 | 323 | — | 68.29 | — | — |
+| Separated/full | 707 | 329 | 245 | 0 | 74.47 | 0.00 | 74.47 |
+| Separated/pass | 1000 | 462 | 170 | — | 36.80 | — | — |
+| Separated/pass | 707 | 310 | 137 | 0 | 44.19 | 0.00 | 44.19 |
+
+### Undifferenced learned rows refitted on 760 guarded blocks
+
+| Method | Origin | Same | Wrong | Same % | Wrong % | ΔR pp |
+| --- | --- | --- | --- | --- | --- | --- |
+| P | 251 | 193 | 68 | 76.89 | 27.09 | 49.80 |
+| INP | 306 | 163 | 60 | 53.27 | 19.61 | 33.66 |
+| Di | 301 | 214 | 56 | 71.10 | 18.60 | 52.49 |
+| E | 393 | 224 | 81 | 57.00 | 20.61 | 36.39 |
+| P+INP | 244 | 169 | 89 | 69.26 | 36.48 | 32.79 |
+| P+Di | 294 | 232 | 72 | 78.91 | 24.49 | 54.42 |
+| E+Di | 317 | 238 | 43 | 75.08 | 13.56 | 61.51 |
+| INP+E | 318 | 201 | 63 | 63.21 | 19.81 | 43.40 |
+| INP+E ‖ P+Di | 246 | 189 | 32 | 76.83 | 13.01 | 63.82 |
+| P+INP+Di+E | 292 | 230 | 78 | 78.77 | 26.71 | 52.05 |
+
+The single fits for the eight undifferenced learned configurations in Table VI(a), recalibrated on the guarded blocks, span 13.0–27.1% wrong-object re-fire and 33.7–63.8 pp net re-fire. The additional P+INP one-queue sum reaches 36.5% wrong-object re-fire. PatchCore alone spans 26.1-30.9% across three fits. The ten-row table also includes the one-queue sum of all four networks.

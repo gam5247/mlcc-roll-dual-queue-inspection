@@ -332,3 +332,68 @@ def test_public_script_on_synthetic_mvtec_layout(tmp_path):
     assert s["results"]["D_pub"]["calibrated"]["components"] == 4
     assert s["results"]["D_pub"]["calibrated"]["hits"] >= 3
     assert s["results"]["D_pub"]["cap16"]["realized_marks_per_mp"] <= 16
+    assert s["bootstrap_resamples"] == 100 and s["calibration_images"] == 3
+
+
+def _load_public_script():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("public_tail_summation",
+                                                  os.path.join(ROOT, "examples", "public_tail_summation.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_public_script_external_map_names_do_not_collide(tmp_path):
+    mod = _load_public_script()
+    base = tmp_path / "data" / "grid"
+    maps = tmp_path / "maps"
+    train0, test0, crack0 = (str(base / "train/good/000.png"), str(base / "test/good/000.png"),
+                             str(base / "test/crack/000.png"))
+    em = mod.ExternalMaps(str(maps), str(base))
+    (maps / "train/good").mkdir(parents=True)
+    np.save(maps / "train/good/000.npy", np.zeros((4, 4), np.float32))     # mirror form
+    np.save(maps / "test_good_000.npy", np.ones((4, 4), np.float32))       # flat form
+    np.save(maps / "crack_000.npy", np.full((4, 4), 2, np.float32))        # old form, unique for defects
+    assert em.load(train0, (4, 4)).max() == 0 and em.load(test0, (4, 4)).min() == 1
+    assert em.load(crack0, (4, 4)).min() == 2
+    np.save(maps / "train_good_000.npy", np.zeros((4, 4), np.float32))
+    with pytest.raises(ValueError, match="several external maps"):          # mirror and flat both present
+        em.path(train0)
+    with pytest.raises(ValueError, match="shape"):
+        em.load(test0, (5, 4))
+    legacy_only = tmp_path / "legacy"
+    legacy_only.mkdir()
+    np.save(legacy_only / "good_000.npy", np.zeros((4, 4), np.float32))    # old name shared by train and test
+    with pytest.raises(FileNotFoundError, match="shared by train/good and test/good"):
+        mod.ExternalMaps(str(legacy_only), str(base)).path(test0)
+
+
+def test_public_script_with_external_maps_end_to_end(tmp_path):
+    rng = np.random.default_rng(7)
+    root = tmp_path / "data" / "grid"
+    maps = tmp_path / "maps"
+    for sub in ("train/good", "test/good", "test/spot", "ground_truth/spot"):
+        (root / sub).mkdir(parents=True)
+        (maps / sub).mkdir(parents=True)
+    yy, xx = np.mgrid[0:160, 0:160]
+    for k in range(4):
+        for sub in ("train/good", "test/good"):
+            cv2.imwrite(str(root / sub / f"{k:03d}.png"), _grid_image(rng).astype(np.uint8))
+            np.save(maps / sub / f"{k:03d}.npy", rng.normal(0, 1, (160, 160)).astype(np.float32))
+        c = (50 + 15 * k, 60 + 12 * k)
+        cv2.imwrite(str(root / "test/spot" / f"{k:03d}.png"), _grid_image(rng, c).astype(np.uint8))
+        gt = np.zeros((160, 160), np.uint8)
+        cv2.circle(gt, (c[1], c[0]), 6, 255, -1)
+        cv2.imwrite(str(root / "ground_truth/spot" / f"{k:03d}_mask.png"), gt)
+        spot = rng.normal(0, 1, (160, 160)) + 20 * np.exp(-((yy - c[0]) ** 2 + (xx - c[1]) ** 2) / 8.0)
+        np.save(maps / "test/spot" / f"{k:03d}.npy", spot.astype(np.float32))
+    out = tmp_path / "public.json"
+    proc = subprocess.run([sys.executable, os.path.join(ROOT, "examples", "public_tail_summation.py"), "--root",
+                           str(tmp_path / "data"), "--n-cal", "3", "--boot", "50", "--external-maps", str(maps),
+                           "--json", str(out)], capture_output=True, text=True, timeout=600)
+    assert proc.returncode == 0, proc.stderr
+    s = json.loads(out.read_text())
+    assert set(s["results"]) == {"D_pub", "DoG", "EXT", "D_pub+EXT"}
+    assert s["results"]["EXT"]["calibrated"]["hits"] == 4
+    assert all(k.startswith("D_pub+EXT - ") for k in s["paired_differences_pp"])
