@@ -24,13 +24,12 @@ The older <defect>_<stem>.npy name (e.g. crack_000.npy) is still read for defect
 unique. It is never read for good images because train/good/000.png and test/good/000.png both mapped to
 good_000.npy; a run that finds only such a file stops with an error instead of silently reusing one map. If
 more than one candidate file exists for an image the script also stops. Each map must have the image's height
-and width. The learned score is calibrated on the same calibration images (T_1) and summed with D_pub in tail
+and width. The learned score is calibrated on the same calibration images (T_1) and summed with D_pub or the calibrated DoG in tail
 units (Eq. (8)).
 
-Scope relative to Table VIII: the script reproduces the D_pub, INP (= EXT), DoG and D_pub+INP (= D_pub+EXT)
-columns at the calibrated cut and under the common caps. P_4x, P_4x+INP and DoG+INP, and therefore the two
-paired-difference columns of Table VIII (D_pub+INP minus P_4x+INP and minus DoG+INP), are not computed here;
-the script reports D_pub+EXT minus D_pub, DoG and EXT instead. Calibration images are drawn at random from
+The script computes D_pub and DoG directly. With external INP maps it evaluates EXT, D_pub+EXT and
+DoG+EXT, including their calibrated and common-cap results and the paired difference between the two
+tail sums. PatchCore maps and P_4x comparisons are outside this example. Calibration images are drawn at random from
 train/good (--seed); pass --cal-list to fix them, and keep them disjoint from the images used to fit the
 external model.
 """
@@ -158,6 +157,7 @@ def main(argv=None) -> int:
     scorer = DPubScorer().fit(cal_maps)
     C_ext = None
     if ext_maps is not None:
+        C_dog = TailCalibration(np.concatenate([dog(read_gray(p)).ravel() for p in cal_paths]))
         C_ext = TailCalibration(np.concatenate([ext_maps.load(p, read_gray(p).shape).ravel() for p in cal_paths]))
 
     def scores(p, maps=None):
@@ -168,10 +168,11 @@ def main(argv=None) -> int:
             ext = C_ext.t1(ext_maps.load(p, img.shape)).astype(np.float32)
             out["EXT"] = ext
             out["D_pub+EXT"] = out["D_pub"] + ext
+            out["DoG+EXT"] = C_dog.t1(out["DoG"]).astype(np.float32) + ext
         return out
 
     cal_scores = [scores(p, m) for p, m in zip(cal_paths, cal_maps)]
-    # DoG has no calibration-based transform; its raw values are cut like any other score.
+    # Standalone DoG uses raw scores. Its fusion with EXT uses calibrated tails.
     normal = [scores(p) for p in test_good]
     defect_scores, masks, strata = [], [], []
     for p in defects:

@@ -29,7 +29,7 @@ ax.plot(s, d["jitter_DI"], "-", color=cDI, lw=1.0, marker=mDI, ms=3.6, mec="whit
 ax.plot(s, d["jitter_D"], "-", color=cD, lw=1.0, marker=mD, ms=3.2, mec="white", mew=0.3, label="D")
 ax.axhline(d["INP_alone"], color=cI, lw=0.9, ls="--", label="INP alone")
 ax.set_xlabel("Reference jitter $\\sigma$ (px)")
-ax.set_ylabel(f"Wall defects hit (of {W})")
+ax.set_ylabel(f"Wall defects hit (of {W}), r = 0")
 ax.set_ylim(0, 87)
 ax.set_yticks([0, 20, 40, 60, 80])
 ax.set_xlim(-0.05, 1.05)

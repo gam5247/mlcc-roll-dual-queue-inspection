@@ -1,4 +1,4 @@
-# Supplementary Results (Tables S1–S12)
+# Supplementary Results (Tables S1–S14)
 
 Companion tables for the IEEE Access manuscript *Dual-Queue Same-Scan Inspection With Self-Overlap Qualification for Line-Scanned MLCC Gravure Rolls*. Every count below was produced from frozen score maps and exported human decisions; the same numbers are available in [figures/supplementary_data.json](figures/supplementary_data.json). Production scans are proprietary and are not part of this repository.
 
@@ -692,7 +692,7 @@ On substitution, D+INP ‖ LF stayed first on fresh clear sites at the fixed cut
 
 The three deployment tiers take 81.7 ms (D ‖ LF), 159.1 ms (D+INP ‖ LF) and 256.4 ms (D+Di ‖ LF) per block, or 4.1, 8.0 and 12.8 h per roll scan on this host. Adding the separately measured decode and center-discovery time gives 5.1, 9.0 and 13.8 h for the three tiers and 34.2 h for the staged four-model system; these projections still exclude offline calibration.
 
-**S6b. Archived timing boundaries.** Companion to Table VII. The archived map timer runs on 64 registered blocks (median of three runs over 62 columns) and ends at a calibrated score map. The archived full timer runs on 20 different blocks, starting from a decoded, prelocalized strip in memory and ending at distinct exact coordinates (r = 0); it includes registration of the six repeats, scoring and peak extraction. Because the two protocols use different blocks, subtracting the D map mean from the D full mean does not identify a registration time, and the earlier estimate of about 39 ms for registration is retired.
+**S6b. Archived timing boundaries.** Companion to Table VII. The archived map timer runs on 64 registered blocks (median of three runs over 62 columns) and ends at a calibrated score map. For D, the 0.898 ms timer includes all three empirical-tail transforms on the GPU and return of the calibrated inner map to the host. In Table VII(a) the 26.8 ms map stage uses CPU residual, filtering and empirical-tail operations. The archived full timer runs on 20 different blocks, starting from a decoded, prelocalized strip in memory and ending at distinct exact coordinates (r = 0); it includes registration of the six repeats, scoring and peak extraction. Because the two protocols use different blocks, subtracting the D map mean from the D full mean does not identify a registration time, and the earlier estimate of about 39 ms for registration is retired.
 
 | Method | Archived 64-block map (ms) | Archived 20-block full (ms) |
 |---|---:|---:|
@@ -705,7 +705,7 @@ The three deployment tiers take 81.7 ms (D ‖ LF), 159.1 ms (D+INP ‖ LF) and 
 | D ‖ LF | — | 86.097 |
 | D+INP ‖ LF | — | 169.886 |
 
-**S6c. Earlier single-run matched timing at r = 8.** This run reused the same 20 strip rows and timed each method directly to a globally sorted, pooled r = 8 mark list on one NVIDIA GeForce RTX 5060 (8 GB), batch 1, warm models, no optimizer updates. Dinomaly processed its eight tiles one at a time to fit GPU memory, whereas the archived map timer processed them together, so its numbers describe a constrained-memory implementation. Each configuration ran once on these 20 blocks; the timings describe this host and implementation and do not establish a model-independent speed ranking. Not measured directly: INP+E, D+INP+LF, INP+E ‖ P+Di (running several large backbones together exceeded the available memory).
+**S6c. Earlier single-run matched timing at r = 8.** This run reused the same 20 strip rows and timed each method directly to a globally sorted, pooled r = 8 mark list on one NVIDIA GeForce RTX 5060 (8 GB), batch 1, warm models, no optimizer updates. Dinomaly processed its eight tiles one at a time to fit GPU memory, while the archived map timer processed them together, so its numbers describe a constrained-memory implementation. Each configuration ran once on these 20 blocks; the timings describe this host and implementation and do not establish a model-independent speed ranking. Not measured directly: INP+E, D+INP+LF, INP+E ‖ P+Di (running several large backbones together exceeded the available memory).
 
 | Method | Full ms/block | Registration | Scores | 9×9 peaks | Global sort/merge | Marks |
 |---|---:|---:|---:|---:|---:|---:|
@@ -724,6 +724,29 @@ The three deployment tiers take 81.7 ms (D ‖ LF), 159.1 ms (D+INP ‖ LF) and 
 | D+Di ‖ LF | 277.1 | 8.3 | 268.5 | 0.31 | 0.010 | 12 |
 
 D took 42.8 ms per block, of which 9.0 ms was registration and 33.6 ms score computation including the CPU empirical-tail transforms. Block-center discovery is outside every timer: the whole-band preprocessing log records 55 s for one band (PNG decode, connected components, moments and array output; 8,678 candidate components, 2,709 retained blocks), about 20.3 ms per retained block when amortized.
+
+### S6d. Resident scoring and the cost of staging
+
+All four models and the feature encoder stayed on one 48 GB L40S. Each row uses the original 20 prelocalized inputs, one warm-up and three synchronized runs. Map time starts at registered inputs. Full time starts at prelocalized pixels and ends at the pooled mark list. Online hours project the median to 179,927 blocks. The last column adds estimated full-roll localization and, for the tiers, column MAD preparation.
+
+| Method | Maps (ms/block) | Full (ms/block) | Marks /20 | Online (h) | With preparation (h) |
+|---|---:|---:|---:|---:|---:|
+| D ‖ LF | 65.24 | 77.13 | 13 | 3.855 | 4.446 |
+| D+INP ‖ LF | 90.85 | 102.73 | 14 | 5.134 | 5.725 |
+| D+Di ‖ LF | 166.64 | 178.51 | 12 | 8.922 | 9.513 |
+| INP+E ‖ P+Di | 192.07 | 194.28 | 15 | 9.710 | 10.282 |
+
+Peak tensor allocation was 2.171 GiB (2.707 GiB reserved). Device-wide sampling every 20 ms on a second L40S instance peaked at 3.781 GiB from a 0.555 GiB baseline. Estimated offline costs use one measured strip and historical times for all 21 strips. Full-roll scanner throughput was not measured.
+
+A separate within-device L40S test held weights, inputs, cuts and outputs fixed. The ensemble took 214.84 ms/block resident and 498.02 staged, with 285.12 ms/block spent loading, unloading and rebuilding the PatchCore bank. Both regimes produced the same 15 marks in all runs. This comparison isolates staging; comparing different GPUs also changes the host and execution environment.
+
+| Device and scoring boundary | Method | Naive (ms/block) | Cached (ms/block) |
+|---|---|---:|---:|
+| L40S, pixels to list | diff(P+Di) ‖ LF | 817.4 | 158.1 |
+| L40S, pixels to list | diff(E+Di) ‖ LF | 940.2 | 180.2 |
+| RTX 5060, registered inputs, standalone | diff(P+Di) | 1340.4 | 200.9 |
+
+The L40S cache starts with 16 halo rows and writes both new query maps. Naive and cached procedures gave identical marks within each method. The standalone RTX timer used 20 registered blocks and returned 13 marks in each regime. A two-model full-roll FP32 map cache occupies 20.40 GiB.
 
 <a id="s7-public-tail-summation"></a>
 
@@ -1261,6 +1284,18 @@ The original pool retained 207 centers from four methods; expansion added 166 ce
 | D+LF | 6 | 7 | 5 |
 | P+INP+Di+E | 6 | 5 | 6 |
 
+### Recovery by nomination source at 32 marks/MP
+
+At the exact originating coordinate, 13 fresh wall sites had only D-containing proposers, seven had both kinds, and eight had only non-D proposers. Entries are hit counts in the three matched fits. Historical Wall-85 nominations use an 8-px cluster definition. Of 85 sites, one was nominated by the prototype same-column residual alone, 68 jointly and 16 by other sources only. Of the latter, nine included another detector, five were rule-only and two were random-only.
+
+| Method | Fresh, non-D only /8 | Fresh, D-proposed /20 | Fresh, all /28 | Historical, no prototype /16 |
+|---|---:|---:|---:|---:|
+| D+INP ‖ LF | 5/5/5 | 12/12/13 | 17/17/18 | 10/12/8 |
+| D+Di ‖ LF | 5/5/5 | 14/13/14 | 19/18/19 | 9/10/9 |
+| INP+E ‖ P+Di | 5/4/5 | 10/11/10 | 15/15/15 | 11/11/8 |
+
+Against the ensemble on the eight non-D-only sites, either hybrid had paired differences of 0.0 pp [−40.0, 40.0], +12.5 pp [−33.3, 60.0] and 0.0 pp [−40.0, 40.0], with discordances 1:1, 2:1 and 1:1. The stratified bootstrap retained all 124 surveyed blocks; 19,985 of 20,000 draws contained a positive. These data do not establish equivalence.
+
 ### Same-stage suppression neighborhood
 
 | Method | Joint / 17 | D only / 7 | Non-D only / 4 |
@@ -1501,6 +1536,42 @@ Each cell gives the hybrid minus INP+E ‖ P+Di in triplet order. Positive hit d
 | Δ same-object rate | -10.38, -7.32, -6.05 | -6.26, -1.74, +0.69 |
 | Δ wrong-object rate | -11.38, -14.53, -10.08 | -11.21, -14.79, -10.12 |
 | Δ net re-fire | +1.00, +7.21, +4.03 | +4.95, +13.05, +10.81 |
+
+### Hybrid minus four-model ensemble: paired intervals by fit
+
+A denotes the hybrid and B the four-model ensemble. Differences and intervals are percentage points. Marginal intervals use 20,000 stratified block resamples. The last column adjusts for four comparisons.
+
+| Endpoint | Hybrid | Fit | Hits A/B | Only A/B | Difference (pp) | Marginal 95% | Bonferroni (4) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Fresh clear | D+INP ‖ LF | 1 | 26/23 | 3/0 | +9.68 | [0.00, 21.74] | [0.00, 26.09] |
+| Fresh clear | D+INP ‖ LF | 2 | 26/22 | 4/0 | +12.90 | [3.13, 23.68] | [0.00, 27.27] |
+| Fresh clear | D+INP ‖ LF | 3 | 26/24 | 2/0 | +6.45 | [0.00, 16.13] | [0.00, 20.00] |
+| Fresh clear | D+Di ‖ LF | 1 | 26/23 | 4/1 | +9.68 | [-3.85, 22.58] | [-8.00, 26.32] |
+| Fresh clear | D+Di ‖ LF | 2 | 26/22 | 5/1 | +12.90 | [-3.70, 27.50] | [-8.33, 31.25] |
+| Fresh clear | D+Di ‖ LF | 3 | 26/24 | 3/1 | +6.45 | [-6.25, 17.65] | [-10.34, 20.83] |
+| Clear or faint | D+INP ‖ LF | 1 | 58/54 | 12/8 | +4.35 | [-5.32, 13.64] | [-7.97, 16.19] |
+| Clear or faint | D+INP ‖ LF | 2 | 57/51 | 13/7 | +6.52 | [-3.13, 15.56] | [-5.75, 17.98] |
+| Clear or faint | D+INP ‖ LF | 3 | 54/52 | 9/7 | +2.17 | [-6.33, 10.59] | [-8.79, 12.94] |
+| Clear or faint | D+Di ‖ LF | 1 | 57/54 | 14/11 | +3.26 | [-7.00, 13.04] | [-10.00, 15.66] |
+| Clear or faint | D+Di ‖ LF | 2 | 57/51 | 15/9 | +6.52 | [-3.61, 16.30] | [-6.67, 18.95] |
+| Clear or faint | D+Di ‖ LF | 3 | 57/52 | 12/7 | +5.43 | [-3.85, 14.29] | [-6.38, 16.47] |
+| Wall-113 | D+INP ‖ LF | 1 | 94/90 | 8/4 | +3.54 | [-2.50, 9.60] | [-4.03, 11.40] |
+| Wall-113 | D+INP ‖ LF | 2 | 96/87 | 10/1 | +7.96 | [2.65, 13.79] | [1.04, 15.45] |
+| Wall-113 | D+INP ‖ LF | 3 | 92/86 | 8/2 | +5.31 | [0.00, 10.89] | [-0.99, 12.61] |
+| Wall-113 | D+Di ‖ LF | 1 | 96/90 | 11/5 | +5.31 | [-1.54, 12.24] | [-3.06, 14.05] |
+| Wall-113 | D+Di ‖ LF | 2 | 96/87 | 13/4 | +7.96 | [0.99, 15.05] | [-0.81, 17.12] |
+| Wall-113 | D+Di ‖ LF | 3 | 96/86 | 13/3 | +8.85 | [1.94, 16.33] | [0.00, 18.46] |
+
+The means and their intervals condition on these three fitted models. The fit range describes variation across fits. The interval measures uncertainty from resampling evaluation blocks.
+
+| Endpoint | Hybrid | Three-fit mean (pp) | Conditional 95% |
+| --- | --- | --- | --- |
+| Wall-113 | D+INP ‖ LF | +5.60 | [0.88, 10.59] |
+| Wall-113 | D+Di ‖ LF | +7.37 | [1.41, 13.71] |
+| Fresh clear | D+INP ‖ LF | +9.68 | [1.90, 19.23] |
+| Fresh clear | D+Di ‖ LF | +9.68 | [-3.70, 21.43] |
+| Clear or faint | D+INP ‖ LF | +4.35 | [-4.47, 12.88] |
+| Clear or faint | D+Di ‖ LF | +5.07 | [-4.49, 14.13] |
 
 ### Repeat-differenced learned maps with an LF queue
 
@@ -1842,3 +1913,85 @@ Shared and separated donor schedules were independently crossed with full-suppor
 | P+INP+Di+E | 292 | 230 | 78 | 78.77 | 26.71 | 52.05 |
 
 The single fits for the eight undifferenced learned configurations in Table VI(a), recalibrated on the guarded blocks, span 13.0–27.1% wrong-object re-fire and 33.7–63.8 pp net re-fire. The additional P+INP one-queue sum reaches 36.5% wrong-object re-fire. PatchCore alone spans 26.1-30.9% across three fits. The ten-row table also includes the one-queue sum of all four networks.
+
+<a id="s13-design"></a>
+## Table S13. Design provenance, block overlap and comparator schedules
+
+| Setting | First recorded use | Evidence on selection |
+|---|---|---|
+| Six vertical neighbors | Three-strip scans, strips 06, 14 and 21 | Three neighbors per side. Subsequent three/six/twelve comparisons gave 50/60/57 half-contrast hits. |
+| Gaussian width, 3 px | Optical integration on the same three strips | Integration scale. Figure 4 independently varies registration jitter. |
+| MAD floors, 0.6 and 0.02 | Initial 21-strip pass, 179,927 eligible blocks | Native residual and locally integrated, gain-scaled residual. No separate optimization split was recorded. |
+| Merge radius, 8 px | After Fresh-28 grading, before Fresh-31 label export | Site matching already used 8 px. Table S9 compares both queue merge radii. |
+
+The three-strip coverage mask counted a site when its rounded physical block center fell inside the preliminary scan. Counts describe the acquisition footprint. They cannot identify which examples influenced parameter choices. Full-strip transductive MAD support is addressed separately in Table S9.
+
+| Evaluation group | Center overlaps / total |
+|---|---:|
+| Wall-85 | 2/85 |
+| Fresh-28 | 0/28 |
+| Fresh-31 | 1/31 |
+| Q1 first / second capture | 102/1,000 and 97/1,000 |
+| Guarded calibration | 0/760 |
+| P1 donor / transplant target entries | 4/170 and 1/170 |
+
+The roll comparison gave each baseline 512 presumed-normal blocks, with 64 validation blocks available. Reference schedules use the available normal images in each public training split.
+
+| Method | Published or reference schedule | Production-roll schedule |
+|---|---|---|
+| PatchCore | WRN-50 layers 2/3, 256 resize, 224 crop, 1,024-D embedding, greedy 10% coreset, one neighbor | Threefold 1,032 by 240 input, 256-D fixed projection, 50,000 sampled features, one neighbor; no gradient updates |
+| EfficientAD-S | 70,000 updates, batch one, 256-square inputs, ImageNet penalty | Eight overlapping tiles per block, resized to 256 square, batch four, 4,096 updates, final head, roll-only loss |
+| INP-Former | Six prototypes, resize 448 and crop 392, 200 epochs, batch 16 | Same backbone and prototype decoder, 1,806 by 420 whole block, four-block batches, at most 1,024 updates |
+| Dinomaly | Single-product runner, resize 448 and crop 392, batch 16, 5,000 updates | Eight tiles resized to 392 square, batch four, 4,096 updates, final head; rejected updates replayed in FP32 |
+
+The INP-Former stopping rule required three consecutive relative validation changes below 2%; the first fit reached the update ceiling. These comparisons do not establish optimal roll-specific training schedules.
+
+<a id="s14-training-free"></a>
+## Table S14. Training-free competitors on re-scans, transplants and natural scratches
+
+AnomalyDINO-S used a small frozen encoder, the authors' resize/crop and native-image smoothing, and exact cosine nearest-neighbor search over 2,244,608 patch features from 512 presumed-normal blocks. Rotation and foreground masking were disabled for the registered texture. MuSc used ViT-L/14 with 518-square inputs, layers 6/12/18/24, local radii 1/3/5 and the closest five of 19 unlabeled peers. Opposite Q1 arms used physically distinct peers. The same-column variant reused central peers within a sensor group. Each half/sham pair retained its 19 unmodified peers. No nominee lists entered these scores.
+
+### Primary guarded cuts
+
+Q1 uses 760 guarded calibration blocks, 707 paired surfaces and pooled 8-px suppression. The denominator is first-capture marks. For P1 the same 256 calibration images defined cuts for 170 half-contrast transplants and 170 matched shams. P2 uses 37 supported segments, with trajectory-cluster intervals. Q2 uses exact-coordinate lists at 32 marks/MP.
+
+| Method | Same/wrong/marks | Wrong (%) | ΔR, pp [95%] | Half/sham |
+|---|---:|---:|---:|---:|
+| AnomalyDINO-S | 210/73/316 | 23.1 | 43.4 [32.2, 58.2] | 3/3 |
+| MuSc, random | 262/231/372 | 62.1 | 8.3 [−0.8, 17.9] | 0/0 |
+| MuSc, same column | 361/128/914 | 14.0 | 25.5 [21.0, 30.7] | 1/3 |
+
+| Method | Q2 random, ratio [95%] | Q2 pooled, ratio [95%] | P2 AUROC [95%] |
+|---|---|---|---|
+| AnomalyDINO-S | 1.42 [0.62, 3.17] | 1.30 [0.87, 1.95] | 0.538 [0.52, 0.57] |
+| MuSc, random | 3.23 [1.21, 12.07] | 4.76 [2.78, 9.21] | 0.593 [0.54, 0.66] |
+| MuSc, same column | 1.88 [0.90, 3.93] | 1.75 [1.27, 2.46] | 0.561 [0.49, 0.64] |
+
+On the same 20 prelocalized inputs, L40S scoring through pooled marks took 327.63 ms/block for AnomalyDINO-S (16.37 h per roll). For MuSc it took 137.50 ms/block (6.87 h) when all 20 images of a mutual batch required predictions. The latter time cannot be charged to an isolated query unless the other batch outputs are used.
+
+### Equal counts and sensitivity to the comparison cohort
+
+| Method, exactly 344 marks in each capture | Same /344 | Wrong /344 | ΔR (pp) |
+|---|---:|---:|---:|
+| AnomalyDINO-S | 237 | 82 | 45.06 |
+| MuSc, random | 236 | 211 | 7.27 |
+| MuSc, random without historical peers | 237 | 211 | 7.56 |
+| MuSc, same column | 128 | 28 | 29.07 |
+
+Same-column minus random MuSc increased corrected repeatability by 21.80 pp [13.52, 30.30] at equal counts. Both the same-object and wrong-object counts declined. Under fixed guarded cuts their denominators were 914 and 372. Excluding all historically surveyed blocks from every random peer set, including calibration, gave 258 same and 227 wrong of 366, ΔR 8.47 pp [−0.62, 18.13], half/sham 0/0, random/pooled Q2 3.40/4.89 and scratch AUROC 0.593. The original-peer replay on the same hardware gave 262/232 of 372, ΔR 8.06 pp [−1.06, 17.77], 0/0, 3.19/4.75 and 0.593. The paired wrong-object change was −0.34 pp [−1.44, 0.95]. The replays used the same device for changed groups because the cross-device map error exceeded tolerance.
+
+| AnomalyDINO-S smoothing, fixed features and neighbors | Half /170 | Sham /170 |
+|---|---:|---:|
+| Authors' Gaussian, width 4 native pixels | 3 | 3 |
+| Width 4 in resized coordinates | 20 | 14 |
+| No smoothing | 23 | 15 |
+
+### Diagnostic recovery inside the previously graded frame
+
+The counts below refer only to known, previously nominated sites. New detections outside that frame were ungraded. The AnomalyDINO-S feature bank was global and MuSc reused the transductive cohorts. Only Wall-85 thresholds excluded the test fold. These are not strip-held-out model fits and cannot estimate population recall or replace Table V.
+
+| Method | Fresh clear /31, 243 marks | Fresh walls /28, 32 marks/MP | Combined walls /113, 32 marks/MP |
+|---|---:|---:|---:|
+| AnomalyDINO-S | 11 | 1 | 18 |
+| MuSc, random | 0 | 1 | 4 |
+| MuSc, same column | 8 | 2 | 22 |

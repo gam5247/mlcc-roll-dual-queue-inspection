@@ -394,6 +394,28 @@ def test_public_script_with_external_maps_end_to_end(tmp_path):
                            "--json", str(out)], capture_output=True, text=True, timeout=600)
     assert proc.returncode == 0, proc.stderr
     s = json.loads(out.read_text())
-    assert set(s["results"]) == {"D_pub", "DoG", "EXT", "D_pub+EXT"}
+    assert set(s["results"]) == {"D_pub", "DoG", "EXT", "D_pub+EXT", "DoG+EXT"}
     assert s["results"]["EXT"]["calibrated"]["hits"] == 4
+    # Independently form the two empirical tails on the calibration images.
+    cal_keys = s["calibration_image_list"]
+    def raw_dog(key):
+        return dog(cv2.imread(str(root / (key + ".png")), cv2.IMREAD_GRAYSCALE).astype(np.float32))
+
+    dog_tail = TailCalibration(np.concatenate([raw_dog(k).ravel() for k in cal_keys]))
+    ext_tail = TailCalibration(np.concatenate([np.load(maps / (k + ".npy")).ravel() for k in cal_keys]))
+
+    def combined_peaks(key, mask=None):
+        fused = dog_tail.t1(raw_dog(key)).astype(np.float32) + ext_tail.t1(np.load(maps / (key + ".npy"))).astype(np.float32)
+        return image_peaks(fused, mask)
+
+    cal = [combined_peaks(k) for k in cal_keys]
+    good = [combined_peaks(f"test/good/{k:03d}") for k in range(4)]
+    defects = [combined_peaks(f"test/spot/{k:03d}", cv2.imread(str(root / f"ground_truth/spot/{k:03d}_mask.png"), 0))
+               for k in range(4)]
+    expected = evaluate(cal, good, defects)
+    assert {name: result["hits"] for name, result in s["results"]["DoG+EXT"].items()} == {
+        name: result["hits"] for name, result in expected.items()
+    }
+    assert s["results"]["DoG+EXT"]["cap16"]["realized_marks_per_mp"] <= 16
+    assert any(k.startswith("D_pub+EXT - DoG+EXT") for k in s["paired_differences_pp"])
     assert all(k.startswith("D_pub+EXT - ") for k in s["paired_differences_pp"])

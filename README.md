@@ -3,8 +3,7 @@
 Reference implementation for the IEEE Access manuscript
 **"Dual-Queue Same-Scan Inspection With Self-Overlap Qualification for Line-Scanned MLCC Gravure Rolls."**
 
-Gunhyup Kim, Jihwan Park, and Jongpil Jeong, Department of Smart Factory Convergence, Sungkyunkwan University,
-Suwon, Republic of Korea.
+Gunhyup Kim (Department of Systems Management Engineering), Jihwan Park (Department of Intelligent Software), and Jongpil Jeong (Department of Smart Factory Convergence), Sungkyunkwan University, Suwon 16419, Republic of Korea.
 
 Line-scanned gravure rolls carry two kinds of defects that compete for one review budget: small spots on the
 cell walls and larger marks that touch the printed block. The method builds its reference from the scan
@@ -38,11 +37,13 @@ median of three synchronized runs on the same 20 blocks (RTX 5060, batch 1, warm
 that median to one roll scan of 179,927 blocks, excluding decoding and offline calibration. Detection counts are human-confirmed hits at equal workload (K = 243 marks on 1,000 fresh blocks) and calibrated 32 marks/MP
 (Tables S1a, S1c, S2a and S4b).
 
-| Tier | Pixel queue | ms/block | Hours per roll scan | Fresh-31 (K=243 / 32/MP) | Wall-113 | Holdout site-weighted clear | Q1 corrected |
+| Tier | Pixel queue | ms/block | Hours per roll scan | Fresh-31 (K=243 / 32/MP) | Wall-113 (32 marks/MP) | Holdout site-weighted clear | Q1 corrected |
 |---|---|---:|---:|---:|---:|---:|---:|
 | D ‖ LF | D only, nothing trained | 81.7 | 4.1 | 21 / 21 (of 31) | 80 / 113 | 76.0% | 62.0 pp |
 | D+INP ‖ LF | D plus INP-Former trained on normal blocks | 159.1 | 8.0 | 26 / 27 (of 31) | 94 / 113 | 76.0% | 65.0 pp |
 | D+Di ‖ LF | D plus Dinomaly trained on normal blocks | 256.4 | 12.8 | 26 / 26 (of 31) | 96 / 113 | 84.8% | 69.0 pp |
+
+With all models resident on a 48 GB L40S, projected online times were 3.86, 5.13 and 8.92 hours for the three tiers and 9.71 hours for the four-model ensemble. The high-sensitivity tier saved little time in this setting (Table S6d).
 
 With INP-Former trained on four blocks per microbatch, the split recovered 26 of 31 clear touching sites in each of three fits. Including faint sites, the split recovered 58, 57 and 54 of 92 sites. The corresponding sums recovered 48, 50 and 49. Only the first fit had a paired 95% interval entirely above zero. Table S12 reports the three fits with all four model seeds varied together and the repeat-differenced controls.
 
@@ -68,7 +69,7 @@ The set names follow Table III of the manuscript.
 |---|---|
 | `A+B` | tail-score sum: the two calibrated scores are added per pixel and form one queue (Eq. 8) |
 | `A \|\| B` (‖) | dual queue: one review budget split between two separate queues and merged in global quota order (Eq. 9) |
-| r = 8 | unified deployment merge: every method keeps its frozen peak threshold, then pooled 8-px suppression (closed Euclidean ball) across the merged list, with no refill at a fixed cut; used in Figs. 5-7 and Tables S1–S12 |
+| r = 8 | unified deployment merge: every method keeps its frozen peak threshold, then pooled 8-px suppression (closed Euclidean ball) across the merged list, with no refill at a fixed cut; used in Figs. 5-7 and Tables S1–S14 |
 | r = 0 | exact-coordinate merging; reported in the supplement for comparison |
 | Q1 | wrap-around re-fire on re-scan pairs with disjoint repeat donors and a wrong-object control |
 | Q2 | sharp/soft sensor-column mark balance |
@@ -78,7 +79,7 @@ The set names follow Table III of the manuscript.
 ## Repository layout
 
 ```
-SUPPLEMENTARY_RESULTS.md   Tables S1–S12 of the manuscript supplement
+SUPPLEMENTARY_RESULTS.md   Tables S1–S14 of the manuscript supplement
 src/dual_queue/
   registration.py      Eq. (1)        subpixel registration, level scaling, same-column six-repeat bank
   pixel_residual.py    Eqs. (2)-(6)   residual branches, per-site MAD, tail calibration T* and T_1, score D
@@ -92,7 +93,7 @@ examples/
   public_tail_summation.py   Section VI-F check on an MVTec-AD-style folder
 figures/
   figure_data.json and make_fig4-7 scripts: aggregate result plots of the manuscript
-  supplementary_data.json    machine-readable Tables S1–S12
+  supplementary_data.json    machine-readable Tables S1–S14
 tests/
   test_dual_queue.py
 ```
@@ -168,10 +169,7 @@ It also stops when two candidate files match one image. Use `--cal-list` to fix 
 The script reports component hits and realized marks/MP on the normal test images at the calibrated cut
 (32 marks/MP) and under common caps of at most 32 and 16 marks/MP, plus paired differences with a
 within-stratum image bootstrap (1,000 resamples by default, as in Table VIII; `--boot` changes it).
-It reproduces the D_pub, INP, DoG and D_pub+INP columns of Table VIII. P_4x, P_4x+INP and DoG+INP, and
-hence the two paired-difference columns of Table VIII, are not computed; the script reports D_pub+INP minus
-D_pub, DoG and INP instead. INP-Former and PatchCore are not reimplemented here; use their official code to
-export score maps.
+The example computes D_pub and DoG directly. Given native-size external INP maps, it also evaluates INP, D_pub+INP and DoG+INP, including their common-cap counts and the D_pub+INP minus DoG+INP contrast. PatchCore training, the P_4x columns, and the P_4x+INP cap and paired comparison require additional code and maps. The executable layout targets MVTec-style images. With five recorded grid calibrators, it recovers the published D_pub and DoG component counts (154 and 79 of 170); its realized normal rates are 146.50 and 90.64 marks/MP (Table VIII: 146.4 and 91.1). The DoG+INP path has been checked on synthetic external maps. Its published component counts have not been independently reproduced with this example. External maps and manifests for reproducing all published configurations are not bundled.
 
 ## Figures
 
@@ -189,7 +187,7 @@ Figs. 5 and 7 and Fig. 6(a) use the unified r = 8 merge for every method; Fig. 6
 
 ## Supplementary results
 
-[SUPPLEMENTARY_RESULTS.md](SUPPLEMENTARY_RESULTS.md) holds the twelve supplementary tables cited in the manuscript;
+[SUPPLEMENTARY_RESULTS.md](SUPPLEMENTARY_RESULTS.md) holds the fourteen supplementary tables cited in the manuscript;
 [figures/supplementary_data.json](figures/supplementary_data.json) holds the same numbers.
 
 | Table | Content |
@@ -199,13 +197,15 @@ Figs. 5 and 7 and Fig. 6(a) use the unified r = 8 merge for every method; Fig. 6
 | [S3](SUPPLEMENTARY_RESULTS.md#s3-matched-r8-and-k243-pairs) | Matched r = 8 cells and paired equal-workload comparisons at r = 8 and r = 0 |
 | [S4](SUPPLEMENTARY_RESULTS.md#s4-p1-q1-deployment-r8) | P1 contrast ladder, Q1 re-fire and Q2 (including D+Di ‖ LF) at r = 8, archived r = 0 Q1/Q2, per-position control |
 | [S5](SUPPLEMENTARY_RESULTS.md#s5-reader2-sensitivity) | Inter-rater confusion matrices, cross-read and substitution sensitivity |
-| [S6](SUPPLEMENTARY_RESULTS.md#s6-matched-boundary-timing) | Synchronized three-run timing of 13 configurations on the same 20 blocks, hours per roll scan, archived timing boundaries |
+| [S6](SUPPLEMENTARY_RESULTS.md#s6-matched-boundary-timing) | Synchronized three-run timing of 13 configurations on the same 20 blocks, hours per roll scan, archived timing boundaries, and resident L40S scoring with staging control (S6d) |
 | [S7](SUPPLEMENTARY_RESULTS.md#s7-public-tail-summation) | Public-dataset tail summation (Table VIII mirror) |
 | [S8](SUPPLEMENTARY_RESULTS.md#s8-repeat-differenced-and-bank-ablations) | Same-column repeat-differenced learned detectors on Q1 and P1; LF and D bank ablations with per-bank sham and the D+INP distant-column control |
 | [S9](SUPPLEMENTARY_RESULTS.md#s9-mad-and-paired) | MAD support, deployment ranks and paired differences |
 | [S10](SUPPLEMENTARY_RESULTS.md#s10-nomination) | Provenance of the 28 fresh wall sites |
 | [S11](SUPPLEMENTARY_RESULTS.md#s11-failure-modes) | Failure modes and calibration alarm concentration |
 | [S12](SUPPLEMENTARY_RESULTS.md#s12-model-fits-and-q1) | Three-seed replication, guarded re-fire and repeat-differenced controls |
+| [S13](SUPPLEMENTARY_RESULTS.md#s13-design) | Design provenance, overlap and reference training schedules |
+| [S14](SUPPLEMENTARY_RESULTS.md#s14-training-free) | Training-free competitors, peer selection and sensitivity |
 
 Representative crops appear in Fig. S1 of the PDF Supplementary Material and are omitted from the public repository due to proprietary-data restrictions.
 
@@ -214,7 +214,7 @@ Representative crops appear in Fig. S1 of the PDF Supplementary Material and are
 The production roll scans, the design drawing, crops derived from them and models fitted to them are
 proprietary and are not included. The synthetic periodic line-scan generator in `src/dual_queue/synthetic.py`
 exercises every algorithmic step end to end (registration, repeat bank, D, LF, allocation, Q1, Q2 and P1).
-AITEX, LangFabric and MVTec AD are available from their original distributors.
+The strict and guarded production Q1 pipelines and production-roll results require proprietary inputs. Figures 4–7 replot aggregate data. AITEX, LangFabric and MVTec AD are available from their original distributors.
 
 ## Citation
 
@@ -226,7 +226,7 @@ If you use this code, please cite the manuscript (volume and pages will be added
   title   = {Dual-Queue Same-Scan Inspection With Self-Overlap Qualification for Line-Scanned {MLCC} Gravure Rolls},
   journal = {IEEE Access},
   year    = {2026},
-  note    = {Submitted},
+  note    = {Manuscript},
   url     = {https://github.com/gam5247/mlcc-roll-dual-queue-inspection}
 }
 ```
