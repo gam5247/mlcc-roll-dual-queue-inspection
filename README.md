@@ -45,7 +45,7 @@ that median to one roll scan of 179,927 blocks, excluding decoding and offline c
 
 With all models resident on a 48 GB L40S, projected online times were 3.86, 5.13 and 8.92 hours for the three tiers and 9.71 hours for the four-model ensemble. The high-sensitivity tier saved little time in this setting (Table S6d).
 
-With INP-Former trained on four blocks per microbatch, the split recovered 26 of 31 clear touching sites in each of three fits. Including faint sites, the split recovered 58, 57 and 54 of 92 sites. The corresponding sums recovered 48, 50 and 49. Only the first fit had a paired 95% interval entirely above zero. Table S12 reports the three fits with all four model seeds varied together and the repeat-differenced controls.
+With INP-Former trained on four blocks per microbatch, the split recovered 26 of 31 clear touching sites in each of three fits against 21, 21 and 22 for three-way summation (conditional three-fit mean +15.1 pp, 95% CI [2.2, 31.0]; only the first individual fit excluded zero). Including faint sites, the split recovered 58, 57 and 54 of 92 sites against 48, 50 and 49 for summation (conditional three-fit mean +8.0 pp [0.0, 16.5]). Table S12 reports the three fits with all four model seeds varied together, conditional three-fit means for both split-minus-sum and hybrid-minus-ensemble contrasts, and the repeat-differenced controls.
 
 ## Evaluation sets and operators (quick reference)
 
@@ -69,7 +69,7 @@ The set names follow Table III of the manuscript.
 |---|---|
 | `A+B` | tail-score sum: the two calibrated scores are added per pixel and form one queue (Eq. 8) |
 | `A \|\| B` (‖) | dual queue: one review budget split between two separate queues and merged in global quota order (Eq. 9) |
-| r = 8 | unified deployment merge: every method keeps its frozen peak threshold, then pooled 8-px suppression (closed Euclidean ball) across the merged list, with no refill at a fixed cut; used in Figs. 5-7 and Tables S1–S14 |
+| r = 8 | unified deployment merge: every method keeps its frozen peak threshold, then pooled 8-px suppression (closed Euclidean ball) across the merged list, with no refill at a fixed cut; used in Figs. 5-7 (except Fig. 6(b), which uses r = 0) and Tables S1–S14 |
 | r = 0 | exact-coordinate merging; reported in the supplement for comparison |
 | Q1 | wrap-around re-fire on re-scan pairs with disjoint repeat donors and a wrong-object control |
 | Q2 | sharp/soft sensor-column mark balance |

@@ -18,6 +18,8 @@ Method keys: D pixel residual, LF local feature reference, INP INP-Former, P Pat
 | [S10](#s10-nomination) | Provenance of the 28 fresh wall sites |
 | [S11](#s11-failure-modes) | Failure modes and calibration alarm concentration |
 | [S12](#s12-model-fits-and-q1) | Three-seed replication, guarded re-fire and repeat-differenced controls |
+| [S13](#s13-design) | Design provenance, block overlap and comparator schedules |
+| [S14](#s14-training-free) | Training-free competitors on re-scans, transplants and natural scratches |
 
 <a id="s1-table-v-r0-and-ksweep"></a>
 
@@ -1498,22 +1500,39 @@ The thresholds use 760 guarded calibration blocks. The same 707 eligible overlap
 
 ### Split minus sum within each fitted triplet
 
-Each dual queue is paired with the sum of the same three components. Intervals use 20,000 paired percentile resamples of survey blocks within draw strata, including blocks with no verified positives. They condition on the fit and the verified sites. There are 31 clear sites and 92 clear or faint sites.
+Each dual queue is paired with the sum of the same three components. Intervals use 20,000 paired percentile resamples of survey blocks within draw strata, including blocks with no verified positives. They condition on the fit and the verified sites. Fresh clear and clear-or-faint use K = 243 marks (31 and 92 sites); Wall-113 uses the 32 marks/MP cut (113 sites).
 
 | Split method | Endpoint | Triplet | Split / sum hits | Split / sum only | Δ pp | Paired 95% CI (pp) |
 | --- | --- | --- | --- | --- | --- | --- |
-| D+INP ‖ LF | Fresh clear | 1 | 26 / 21 | 5 / 0 | 16.13 | [3.70, 31.03] |
-| D+INP ‖ LF | Fresh clear | 2 | 26 / 21 | 6 / 1 | 16.13 | [0.00, 34.21] |
-| D+INP ‖ LF | Fresh clear | 3 | 26 / 22 | 5 / 1 | 12.90 | [0.00, 30.30] |
-| D+INP ‖ LF | Fresh clear + faint | 1 | 58 / 48 | 13 / 3 | 10.87 | [3.03, 19.10] |
-| D+INP ‖ LF | Fresh clear + faint | 2 | 57 / 50 | 13 / 6 | 7.61 | [-1.01, 16.16] |
-| D+INP ‖ LF | Fresh clear + faint | 3 | 54 / 49 | 14 / 9 | 5.43 | [-5.15, 16.05] |
-| D+Di ‖ LF | Fresh clear | 1 | 26 / 24 | 4 / 2 | 6.45 | [-8.82, 22.73] |
-| D+Di ‖ LF | Fresh clear | 2 | 26 / 24 | 4 / 2 | 6.45 | [-8.82, 22.73] |
-| D+Di ‖ LF | Fresh clear | 3 | 26 / 24 | 4 / 2 | 6.45 | [-8.82, 22.73] |
-| D+Di ‖ LF | Fresh clear + faint | 1 | 57 / 54 | 10 / 7 | 3.26 | [-4.30, 11.11] |
-| D+Di ‖ LF | Fresh clear + faint | 2 | 57 / 53 | 10 / 6 | 4.35 | [-3.00, 11.90] |
-| D+Di ‖ LF | Fresh clear + faint | 3 | 57 / 53 | 9 / 5 | 4.35 | [-2.17, 11.24] |
+| D+INP ‖ LF | Fresh clear | 1 | 26 / 21 | 5 / 0 | +16.13 | [3.70, 31.03] |
+| D+INP ‖ LF | Fresh clear | 2 | 26 / 21 | 6 / 1 | +16.13 | [0.00, 34.21] |
+| D+INP ‖ LF | Fresh clear | 3 | 26 / 22 | 5 / 1 | +12.90 | [0.00, 30.30] |
+| D+INP ‖ LF | Fresh clear + faint | 1 | 58 / 48 | 13 / 3 | +10.87 | [3.03, 19.10] |
+| D+INP ‖ LF | Fresh clear + faint | 2 | 57 / 50 | 13 / 6 | +7.61 | [-1.01, 16.16] |
+| D+INP ‖ LF | Fresh clear + faint | 3 | 54 / 49 | 14 / 9 | +5.43 | [-5.15, 16.05] |
+| D+INP ‖ LF | Wall-113 | 1 | 94 / 96 | 1 / 3 | -1.77 | [-5.56, 1.59] |
+| D+INP ‖ LF | Wall-113 | 2 | 96 / 97 | 2 / 3 | -0.88 | [-4.90, 2.83] |
+| D+INP ‖ LF | Wall-113 | 3 | 92 / 95 | 1 / 4 | -2.65 | [-6.72, 0.91] |
+| D+Di ‖ LF | Fresh clear | 1 | 26 / 24 | 4 / 2 | +6.45 | [-8.82, 22.73] |
+| D+Di ‖ LF | Fresh clear | 2 | 26 / 24 | 4 / 2 | +6.45 | [-8.82, 22.73] |
+| D+Di ‖ LF | Fresh clear | 3 | 26 / 24 | 4 / 2 | +6.45 | [-8.82, 22.73] |
+| D+Di ‖ LF | Fresh clear + faint | 1 | 57 / 54 | 10 / 7 | +3.26 | [-4.30, 11.11] |
+| D+Di ‖ LF | Fresh clear + faint | 2 | 57 / 53 | 10 / 6 | +4.35 | [-3.00, 11.90] |
+| D+Di ‖ LF | Fresh clear + faint | 3 | 57 / 53 | 9 / 5 | +4.35 | [-2.17, 11.24] |
+| D+Di ‖ LF | Wall-113 | 1 | 96 / 98 | 3 / 5 | -1.77 | [-6.61, 3.06] |
+| D+Di ‖ LF | Wall-113 | 2 | 96 / 98 | 2 / 4 | -1.77 | [-6.03, 2.40] |
+| D+Di ‖ LF | Wall-113 | 3 | 96 / 99 | 2 / 5 | -2.65 | [-7.21, 1.79] |
+
+The means and their intervals condition on these three fitted models. The fit range describes variation across fits. The interval measures uncertainty from resampling evaluation blocks.
+
+| Endpoint | Split minus sum | Three-fit mean (pp) | Conditional 95% |
+| --- | --- | --- | --- |
+| Fresh clear | D+INP ‖ LF − D+INP+LF | +15.05 | [2.15, 31.03] |
+| Fresh clear | D+Di ‖ LF − D+Di+LF | +6.45 | [-8.82, 22.73] |
+| Clear or faint | D+INP ‖ LF − D+INP+LF | +7.97 | [0.00, 16.45] |
+| Clear or faint | D+Di ‖ LF − D+Di+LF | +3.99 | [-2.93, 11.24] |
+| Wall-113 | D+INP ‖ LF − D+INP+LF | -1.77 | [-5.06, 1.31] |
+| Wall-113 | D+Di ‖ LF − D+Di+LF | -2.06 | [-6.42, 2.19] |
 
 ### Hybrid minus four-model ensemble
 
