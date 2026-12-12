@@ -1,12 +1,12 @@
 # Supplementary Material (Sections S1–S8)
 
-Companion tables and verification details for the IEEE Access manuscript *Same-Column Referencing and Self-Overlap Qualification for Line-Scan Inspection of MLCC Gravure Rolls* (Gunhyup Kim and Jongpil Jeong). Every aggregate number below was produced from frozen score maps, pre-registered inference outputs, and exported blinded human decisions. Production scans are proprietary and are not part of this repository.
+Companion tables and verification details for the IEEE Access manuscript *Same-Column Referencing and Self-Overlap Qualification for Line-Scan Inspection of MLCC Gravure Rolls* (Gunhyup Kim and Jongpil Jeong). The main repeat-scan test was specified before scoring the held-out groups. Sections S2f, S3e and S4e report follow-up analyses, including previously graded sites on the same roll. Production scans are proprietary and are not part of this repository.
 
 Method keys: D pixel residual, LF local feature reference, INP INP-Former, P PatchCore (threefold input), E EfficientAD-S, Di Dinomaly. In review-budget allocation, U denotes the pixel-scale sum (D+INP or D+Di, Eq. 8), S the unweighted sum (U+LF), B the scale-balanced sum (U/2+LF), R the recalibrated sum (T_1(U)+LF, Eq. 9), and Q the parallel quota split (U ‖ LF, default 1:1, Eq. 10). Unless r = 0 (exact-coordinate merge) is stated, every method uses unified pooled 8-px suppression (r = 8). Fixed cuts are not refilled; equal-workload lists refill from the full ranked stream. Evaluation sets follow Table III of the article (see the quick reference in [README.md](README.md)).
 
 | Section | Content |
 |---|---|
-| [S1](#s1-geometry-reference) | Scan geometry, design provenance, MAD leave-out support, and archived Eq. (5) tail-extrapolation equivalence |
+| [S1](#s1-geometry-reference) | Scan geometry, design provenance, MAD leave-out support, and archived Eq. (6) tail-extrapolation equivalence |
 | [S2](#s2-rescan-intervention) | Confirmatory 192-group re-scan intervention (A0–A5), natural controls, exploratory replay, training-free peers, and extended training (Experiment B) |
 | [S3](#s3-probes-seams) | Paired 17-seam optical disagreement, P1 transplanted contrast ladder and bank ablations, and P2 natural scratch pairs |
 | [S4](#s4-reading-protocol) | Human reading protocol, inter-rater and substitution sensitivity, Fresh-28 provenance, and inverse-probability stratum weighting |
@@ -26,7 +26,7 @@ Locked algorithmic constants were fixed prior to the final evaluation campaigns.
 | Setting | First recorded use | Selection basis and sensitivity |
 |---|---|---|
 | Six vertical neighbors | Three-strip scan (strips 6, 14, and 21) | Three repeats per side; 3 / 6 / 12 comparisons gave 50 / 60 / 57 half-contrast P1 hits (Section S3). |
-| Gaussian width, σ = 3 px | Optical integration on strips 6, 14, and 21 | Area-branch integration scale; Fig. 5(a) independently varies registration jitter. |
+| Gaussian width, σ = 3 px | Optical integration on strips 6, 14, and 21 | Area-branch integration scale. Registration is assessed separately in S3c. |
 | MAD floors, ε_e = 0.6, ε_a = 0.02 | Initial 21-strip pass (179,927 eligible blocks) | Native gray-level residual and gain-scaled optical-equivalent area; no separate optimization split was recorded. |
 | Merge radius, r = 8 px | After Fresh-28 grading, before Fresh-31 export | Matches the 8-px site-matching radius; Section S5 compares r = 0 and r = 8. |
 
@@ -55,7 +55,7 @@ Removing all 1,284 evaluation blocks and their repeat inputs changed Wall-113 re
 | D+Di+LF | 23 / 77 | 23 / 77 | 23 / 77 | 24 / 23 / 23 | 98 / 98 / 98 | 24 / 98–100 |
 | D+LF | 21 / 75 | 21 / 74 | 22 / 74 | 19 / 18 / 18 | 93 / 91 / 92 | 18–19 / 89–91 |
 
-### S1c. Archived Eq. (5) above-maximum tail-extrapolation equivalence
+### S1c. Archived Eq. (6) above-maximum tail-extrapolation equivalence
 
 An archived implementation of the pixel residual score D applied a logarithmic extrapolation above the calibration maximum m = max(C) to each branch before taking the branch maximum: T*(v; C) = T_1/2(v; C) + log(1 + (v − m) / max(m − m', 1e−6)) for v > m, and T*(v; C) = T_1/2(v; C) for v ≤ m, where m' is the next distinct value in C below m. Replacing T* with unextrapolated T_1/2 leaves the final score S_D = T_1(V; C_V), its local maxima, its calibration cutoffs, and every downstream ranking identically unchanged.
 
@@ -65,7 +65,7 @@ Let N = |C_pt| = |C_ar| = 15,579,136 be the number of calibration inner-mask pix
 
 2. **Interior query pixels.** For any query pixel u with R_pt(u) ≤ m_pt and R_ar(u) ≤ m_ar, neither branch triggers the extrapolation term, so V(u) = V_0(u) and T_1(V(u); C_V) = T_1(V_0(u); C_V).
 
-3. **Exceedance query pixels.** For any query pixel u where at least one branch strictly exceeds its calibration maximum (R_pt(u) > m_pt or R_ar(u) > m_ar), that branch has zero calibration entries greater than or equal to it, giving unextrapolated tail −log(0.5 / (N + 1)) > −log(1.5 / (N + 1)) ≥ m_V. Because log(1 + (v − m) / gap) > 0 for v > m, we have V(u) > V_0(u) > m_V. Both V(u) and V_0(u) therefore exceed every element of C_V, yield count zero in Eq. (4), and map under the outer transform to the exact same ceiling T_1(V(u); C_V) = T_1(V_0(u); C_V) = log(N + 1).
+3. **Exceedance query pixels.** For any query pixel u where at least one branch strictly exceeds its calibration maximum (R_pt(u) > m_pt or R_ar(u) > m_ar), that branch has zero calibration entries greater than or equal to it, giving unextrapolated tail −log(0.5 / (N + 1)) > −log(1.5 / (N + 1)) ≥ m_V. Because log(1 + (v − m) / gap) > 0 for v > m, we have V(u) > V_0(u) > m_V. Both V(u) and V_0(u) therefore exceed every element of C_V, yield count zero in Eq. (5), and map under the outer transform to the exact same ceiling T_1(V(u); C_V) = T_1(V_0(u); C_V) = log(N + 1).
 
 Thus S_D(u) is mathematically identical at every pixel under T* and T_1/2. The public reference implementation retains `TailCalibration.tstar` for compatibility with archived unit tests.
 
@@ -86,9 +86,9 @@ The confirmatory re-scan test was locked prior to inference (2026-12-12 UTC, Num
 
 ### S2b. Learned detectors across arms A0–A5 (matched K = 747 and fixed cuts)
 
-**Matched workload (K = 747 marks/pass, 32 marks/MP, r = 8).** Primary wrong-object rate uses the next of eight ordered targets per group; the last column averages all seven nonidentity rotations (10,752 directed pairs).
+**Matched workload (K = 747 marks/pass, 32 marks/MP, r = 8).** Primary different-block rate uses the next of eight ordered targets per group; the last column averages all seven nonidentity rotations (10,752 directed pairs).
 
-| Detector | Arm | Same (%) | Wrong (%) | ΔR (pp) | 192-group 95% CI | 21-strip 95% CI | 7-rot. ΔR (pp) |
+| Detector | Arm | Same (%) | Other (%) | ΔR (pp) | 192-group 95% CI | 21-strip 95% CI | 7-rot. ΔR (pp) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | INP-Former | A0 | 377 (50.47) | 175 (23.43) | 27.04 | [22.70, 31.57] | [22.92, 31.45] | 27.10 |
 | INP-Former | A1 | 403 (53.95) | 147 (19.68) | 34.27 | [29.04, 40.42] | [27.98, 41.19] | 34.58 |
@@ -163,7 +163,7 @@ The confirmatory re-scan test was locked prior to inference (2026-12-12 UTC, Num
 
 **Fixed-cut workloads across arms (r = 8).** Carrying the A4 threshold to A2 inflates first-pass workload to 1,079–3,199 marks across detectors; recalibrating A2 on its own other-column calibration banks (A2c) restores 545–735 marks while retaining 12.37–36.64 pp A4 − A2c gains. Omitted intermediate arms A1 / A3 gave fixed-cut ΔR of 33.29 / 53.74 (INP-Former, 721 / 709 marks), 45.31 / 73.57 (PatchCore, 554 / 647), 52.32 / 70.33 (EfficientAD-S, 776 / 765), and 68.72 / 80.84 pp (Dinomaly, 633 / 642).
 
-| Detector | Arm | Marks (1st / 2nd) | Same (%) | Wrong (%) | ΔR (pp) | 21-strip 95% CI |
+| Detector | Arm | Marks (1st / 2nd) | Same (%) | Other (%) | ΔR (pp) | 21-strip 95% CI |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | INP-Former | A0 (raw) | 704 / 711 | 49.86 | 23.15 | 26.70 | [22.58, 31.23] |
 | INP-Former | A2 (carried cut) | 3199 / 3264 | 61.93 | 39.36 | 22.57 | [20.13, 25.52] |
@@ -228,9 +228,9 @@ Changing only donor identity (A2 other-column, A4 near same-column, A5 far disjo
 | EfficientAD-S | 18.9 / 36.9 | 8.1 / 60.8 | 7.6 / 62.2 | 0.0 / 73.5 | +11.3 | 402 (0.2 / 74.4) |
 | Dinomaly | 19.5 / 50.0 | 9.9 / 63.7 | 10.2 / 63.1 | 0.0 / 75.6 | +12.5 | 304 (0.0 / 74.3) |
 
-**Repeat-differenced learned detectors on exploratory Q1 (707 pairs, 760 guarded calibration blocks, r = 8).** Subtracting the six-repeat pixelwise median raw score field lowered wrong-object re-fire from 13.0–27.1% to 0.0–2.0% across all eight learned configurations. Pairing differenced learned sums with LF gave 74.22 pp for diff(E+Di) ‖ LF (256 marks, 75.39% same, 1.17% wrong; +9.25 [4.63, 14.63] vs D+INP ‖ LF and +5.24 [1.33, 9.72] pp vs D+Di ‖ LF) and 72.64 pp for diff(P+Di) ‖ LF (201 marks, 74.13% same, 1.49% wrong; +7.67 [1.71, 14.08] vs D+INP ‖ LF and +3.66 [−1.75, 9.18] pp vs D+Di ‖ LF, 280-group bootstrap).
+**Repeat-differenced learned detectors on exploratory Q1 (707 pairs, 760 guarded calibration blocks, r = 8).** Subtracting the six-repeat pixelwise median raw score field lowered different-block matching from 13.0–27.1% to 0.0–2.0% across all eight learned configurations. Pairing differenced learned sums with LF gave 74.22 pp for diff(E+Di) ‖ LF (256 marks, 75.39% same, 1.17% on a different block, +9.25 [4.63, 14.63] vs D+INP ‖ LF and +5.24 [1.33, 9.72] pp vs D+Di ‖ LF) and 72.64 pp for diff(P+Di) ‖ LF (201 marks, 74.13% same, 1.49% on a different block, +7.67 [1.71, 14.08] vs D+INP ‖ LF and +3.66 [−1.75, 9.18] pp vs D+Di ‖ LF, 280-group bootstrap).
 
-| Learned detector | Diff. marks | Diff. same (%) | Diff. wrong (%) | Diff. corrected pp | Undiff. marks | Undiff. wrong (%) | Undiff. corrected pp |
+| Learned detector | Diff. marks | Diff. same (%) | Diff. other (%) | Diff. corrected pp | Undiff. marks | Undiff. other (%) | Undiff. corrected pp |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | INP | 303 | 153 (50.5) | 6 (2.0) | 48.5 [42.7, 54.4] | 306 | 60 (19.6) | 33.7 [26.6, 40.6] |
 | P | 302 | 235 (77.8) | 1 (0.3) | 77.5 [72.4, 82.5] | 251 | 68 (27.1) | 49.8 [41.8, 58.7] |
@@ -241,9 +241,9 @@ Changing only donor identity (A2 other-column, A4 near same-column, A5 far disjo
 | E+Di | 311 | 255 (82.0) | 0 (0.0) | 82.0 [77.1, 86.8] | 317 | 43 (13.6) | 61.5 [54.7, 68.6] |
 | INP+E ‖ P+Di | 238 | 181 (76.1) | 0 (0.0) | 76.1 [70.3, 81.3] | 246 | 32 (13.0) | 63.8 [56.7, 71.0] |
 
-**Donor-schedule × MAD-support factorial for D (r = 8) and archived roll-wide standardization control (r = 0).** Crossing shared vs separated donor parity with full-strip vs pass-specific MAD pools on the 760 guarded calibration blocks shows that pass-specific MAD estimation accounts for ~30 pp of D's strict-Q1 reduction (76.6% → 46.4% or 74.5% → 44.2%), whereas donor separation accounts for ~2 pp. Separately, per-position roll-wide standardization of raw learned scores (archived r = 0 protocol, where 1,024 calibration blocks touch only 563 of 765 groups) worsened wrong-object re-fire for INP-Former, PatchCore, and Dinomaly.
+**Donor-schedule × MAD-support factorial for D (r = 8) and archived roll-wide standardization control (r = 0).** Crossing shared vs separated donor parity with full-strip vs pass-specific MAD pools on the 760 guarded calibration blocks shows that pass-specific MAD estimation accounts for ~30 pp of D's strict-Q1 reduction (76.6% → 46.4% or 74.5% → 44.2%), whereas donor separation accounts for ~2 pp. Separately, per-position roll-wide standardization of raw learned scores (archived r = 0 protocol, where 1,024 calibration blocks touch only 563 of 765 groups) worsened different-block matching for INP-Former, PatchCore, and Dinomaly.
 
-| D schedule / MAD (r = 8) | 1,000-pair marks (Same %) | 707 marks | 707 Same (%) | 707 Wrong (%) | 707 ΔR (pp) |
+| D schedule / MAD (r = 8) | 1,000-pair marks (Same %) | 707 marks | 707 Same (%) | 707 Other (%) | 707 ΔR (pp) |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Historical shared/full (1,024) | 301 (84.72%) | 236 | 208 (88.14%) | 0 (0.00%) | 88.14 |
 | Strict separated/pass (760) | 462 (36.80%) | 310 | 137 (44.19%) | 0 (0.00%) | 44.19 |
@@ -252,7 +252,7 @@ Changing only donor identity (A2 other-column, A4 near same-column, A5 far disjo
 | Separated/full | 473 (68.29%) | 329 | 245 (74.47%) | 0 (0.00%) | 74.47 |
 | Separated/pass | 462 (36.80%) | 310 | 137 (44.19%) | 0 (0.00%) | 44.19 |
 
-| Method | Wrong-object % | ΔR pp |
+| Method | Other (%) | ΔR pp |
 |---|---:|---:|
 | INP | 19.7 → 44.4 | 31.3 → 25.8 |
 | P | 28.1 → 40.5 | 46.7 → 19.7 |
@@ -263,7 +263,7 @@ Changing only donor identity (A2 other-column, A4 near same-column, A5 far disjo
 | INP+E | 19.0 → 32.6 | 40.8 → 41.4 |
 | INP+E ‖ P+Di | 14.9 → 18.1 | 58.7 → 49.2 |
 
-**Training-free competitors (AnomalyDINO-S and MuSc).** AnomalyDINO-S used frozen DINOv2-S/14 with exact cosine search over 2,244,608 patch features from 512 normal blocks; MuSc used ViT-L/14 (518-square input, layers 6/12/18/24, local radii 1/3/5, closest 5 of 19 unlabeled peers). Under guarded fixed cuts, same-column MuSc peers lowered wrong-object re-fire from 62.1% to 14.0% (372 vs 914 marks); at equal workload (K = 344/pass), same-column minus random MuSc raised ΔR by +21.80 pp [13.52, 30.30]. Excluding all historically surveyed blocks from random MuSc peers changed wrong-object re-fire by −0.34 pp [−1.44, 0.95] (ΔR 8.47 vs 8.06 pp; K = 344: 237/211, ΔR 7.56 pp). In a post hoc sensitivity check holding AnomalyDINO-S features and neighbors fixed, smoothing at resized coordinates gave 20/14 P1 half/sham hits and removing smoothing gave 23/15 (vs 3/3 under authors' native 4-px smoothing). On 20 prelocalized blocks (L40S), AnomalyDINO-S took 327.63 ms/block (16.37 h/roll) and MuSc 137.50 ms/block (6.87 h/roll, amortized over a 20-image mutual batch). The final column reports diagnostic hits inside the previously graded frame (not strip-held-out fits; ungraded detections outside the frame are excluded).
+**Training-free competitors (AnomalyDINO-S and MuSc).** AnomalyDINO-S used frozen DINOv2-S/14 with exact cosine search over 2,244,608 patch features from 512 unlabeled blocks; MuSc used ViT-L/14 (518-square input, layers 6/12/18/24, local radii 1/3/5, closest 5 of 19 unlabeled peers). Under guarded fixed cuts, same-column MuSc peers lowered different-block matching from 62.1% to 14.0% (372 vs 914 marks); at equal workload (K = 344/pass), same-column minus random MuSc raised ΔR by +21.80 pp [13.52, 30.30]. Excluding all historically surveyed blocks from random MuSc peers changed different-block matching by −0.34 pp [−1.44, 0.95] (ΔR 8.47 vs 8.06 pp; K = 344: 237/211, ΔR 7.56 pp). In a post hoc sensitivity check holding AnomalyDINO-S features and neighbors fixed, smoothing at resized coordinates gave 20/14 P1 half/sham hits and removing smoothing gave 23/15 (vs 3/3 under authors' native 4-px smoothing). On 20 prelocalized blocks (L40S), AnomalyDINO-S took 327.63 ms/block (16.37 h/roll) and MuSc 137.50 ms/block (6.87 h/roll, amortized over a 20-image mutual batch). The final column reports diagnostic hits inside the previously graded frame (not strip-held-out fits; ungraded detections outside the frame are excluded).
 
 | Competitor | Guarded Q1 S/W/M (W%) | Guarded ΔR [95%] | K=344 S/W (ΔR) | P1 H/S | P2 AUROC [95%] | Q2 rand./pool | Diag. Fr31 / W28 / W113 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -275,7 +275,7 @@ Changing only donor identity (A2 other-column, A4 near same-column, A5 far disjo
 
 To test whether shortened global training schedules limit the learned baselines or alter the same-column referencing effect, the global fits (512 training blocks, 64 validation blocks, zero overlap with any evaluation, calibration, Q1, or P1 block) are continued with their original seeds (631 for INP-Former, 647 for Dinomaly and EfficientAD-S) to fixed endpoints of 8,192, 5,000, and 17,500 updates, without early stopping or outcome-based checkpoint selection. Short and extended heads are scored on the same L40S inference device to separate schedule effects from hardware drift. Global Wall-85 + Fresh-28 uses a single global fit and is an internal schedule check distinct from strip-holdout Wall-113.
 
-**Completed extended global fits (INP-Former 8,192; Dinomaly 5,000; EfficientAD-S 17,500).** All three extended global schedules ran on the same 512 training blocks and fixed seeds on L40S (fit times 960.4 s for INP-Former, 248.3 s for Dinomaly, and 571.3 s for EfficientAD-S; zero FP32 retries). Same-device short re-inference matched archived maps closely, isolating schedule effects from hardware drift. Across all three extended models on the 1,536 confirmatory pairs (K = 747 marks/pass, r = 8), raw wrong-object re-fire under A0 remained substantial (20.62%, 16.73%, and 10.04%), while same-column differencing (A4) suppressed wrong-object re-fire to 1.07%, 0.80%, and 0.80% and retained strictly positive 21-strip paired gains over other-column banks (A2), with distant disjoint A5 matching A4 within 0.7 pp. Re-scoring the exploratory single-head fusion policies (U, S, B, R, Q) with extended INP-Former and Dinomaly left the rule ordering unchanged: D+INP ‖ LF held Fresh-31 K = 243 at 26 → 26 (mean recall 83.4% → 83.3%), D+Di ‖ LF held 26 → 26 (81.5% → 81.0%), and scale-balanced B held 23 → 24 (INP) and 24 → 24 (Di, K = 486 at 30 → 30).
+**Completed extended global fits (INP-Former 8,192; Dinomaly 5,000; EfficientAD-S 17,500).** All three extended global schedules ran on the same 512 training blocks and fixed seeds on L40S (fit times 960.4 s for INP-Former, 248.3 s for Dinomaly, and 571.3 s for EfficientAD-S; zero FP32 retries). Same-device short re-inference matched archived maps closely, isolating schedule effects from hardware drift. Across all three extended models on the 1,536 confirmatory pairs (K = 747 marks/pass, r = 8), raw different-block matching under A0 remained substantial (20.62%, 16.73%, and 10.04%), while same-column differencing (A4) suppressed different-block matching to 1.07%, 0.80%, and 0.80% and retained strictly positive 21-strip paired gains over other-column banks (A2), with distant disjoint A5 matching A4 within 0.7 pp. Re-scoring the exploratory single-head fusion policies (U, S, B, R, Q) with extended INP-Former and Dinomaly left the rule ordering unchanged: D+INP ‖ LF held Fresh-31 K = 243 at 26 → 26 (mean recall 83.4% → 83.3%), D+Di ‖ LF held 26 → 26 (81.5% → 81.0%), and scale-balanced B held 23 → 24 (INP) and 24 → 24 (Di, K = 486 at 30 → 30).
 
 | Extended global fit | A0 W% / ΔR | A2 W% / ΔR | A4 W% / ΔR | A5 W% / ΔR | A4 − A2 [strip CI] | A5 − A2 [strip CI] | Long−short A4−A2 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -291,6 +291,31 @@ To test whether shortened global training schedules limit the learned baselines 
 | Dinomaly, extended (5,000, L40S) | 21 (73.7) | 54 (60.9) | 93 / 72 | 35 / 14 (21) | Clear avg +1.0 [−0.9, 3.3]; Wall K=624 0.0 [−3.6, 3.6] |
 | EfficientAD-S, short (4,096, L40S) | 11 (37.2) | 29 (34.0) | 84 / 73 | 22 / 13 (9) | +0.00 pp drift vs archive |
 | EfficientAD-S, extended (17,500, L40S) | 15 (52.7) | 42 (46.6) | 93 / 79 | 43 / 23 (20) | Clear avg +15.5 [5.6, 27.4]; Wall K=624 +5.3 [0.9, 10.4] |
+
+### S2f. List length and matching radius (Fig. 4)
+
+We varied the number of accepted marks after 8-px suppression. For each list length, we recomputed maximum one-to-one matches at 3, 6 and 9 px, using the same 1,536 block pairs. The two count columns give same-block / different-block matches at 6 px. The last three columns give the column-matched minus cross-column change in net repeatability (pp). The 32 marks/MP, 6-px setting reproduces the original comparison. The other settings are exploratory.
+
+| Detector | Marks/MP | K | A2 counts | A4 counts | 3 px | 6 px | 9 px |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| INP-Former | 8 | 186 | 93 / 10 | 106 / 0 | +12.9 | +12.4 | +12.4 |
+| INP-Former | 16 | 373 | 197 / 40 | 221 / 3 | +16.9 | +16.4 | +16.9 |
+| INP-Former | 32 | 747 | 397 / 152 | 412 / 22 | +17.9 | +19.4 | +19.8 |
+| INP-Former | 64 | 1495 | 858 / 452 | 738 / 57 | +15.0 | +18.4 | +19.5 |
+| PatchCore | 8 | 186 | 117 / 24 | 136 / 0 | +23.1 | +23.1 | +25.3 |
+| PatchCore | 16 | 373 | 249 / 91 | 276 / 2 | +30.6 | +31.1 | +31.6 |
+| PatchCore | 32 | 747 | 494 / 207 | 552 / 8 | +32.1 | +34.4 | +34.1 |
+| PatchCore | 64 | 1495 | 999 / 473 | 1085 / 20 | +31.6 | +36.1 | +35.7 |
+| EfficientAD-S | 8 | 186 | 136 / 2 | 139 / 1 | +2.7 | +2.2 | +2.2 |
+| EfficientAD-S | 16 | 373 | 239 / 9 | 258 / 1 | +5.6 | +7.2 | +6.7 |
+| EfficientAD-S | 32 | 747 | 444 / 71 | 511 / 5 | +16.2 | +17.8 | +17.9 |
+| EfficientAD-S | 64 | 1495 | 959 / 301 | 929 / 21 | +14.2 | +16.7 | +17.8 |
+| Dinomaly | 8 | 186 | 142 / 7 | 152 / 2 | +8.1 | +8.1 | +8.6 |
+| Dinomaly | 16 | 373 | 283 / 22 | 299 / 2 | +7.5 | +9.7 | +10.5 |
+| Dinomaly | 32 | 747 | 547 / 72 | 581 / 7 | +11.6 | +13.3 | +13.7 |
+| Dinomaly | 64 | 1495 | 989 / 246 | 1087 / 19 | +18.7 | +21.7 | +23.5 |
+
+At 64 marks/MP, INP-Former lost 120 same-block matches and 395 different-block matches, gaining 275 net matches. EfficientAD-S also lost same-block matches at this workload. Changing the tolerance does not change which marks enter either list.
 
 <a id="s3-probes-seams"></a>
 
@@ -363,7 +388,7 @@ Each pixel-bank variant refits its own empirical tails and 32 marks/MP cutoff on
 
 **LF feature-bank ablation (r = 8).** Touch-28 and Fresh-31 cells show clear hits (realized marks); Q1 uses the 707 exploratory pairs with 760 guarded calibration blocks.
 
-| Bank | Repeats | Touch-28 @32 | Touch-28 Exact 138 | Fresh-31 @32 | Fresh-31 K=243 | Q1 marks | Same | Wrong | Corrected pp |
+| Bank | Repeats | Touch-28 @32 | Touch-28 Exact 138 | Fresh-31 @32 | Fresh-31 K=243 | Q1 marks | Same | Other | Corrected pp |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | base | six same-column repeats, ±1-token search (default) | 21 (332) | 15 (138) | 21 (420) | 15 (243) | 291 | 195 | 6 | 64.9 [59.4, 70.2] |
 | noshift | the same six repeats, no search | 21 (315) | 15 (138) | 19 (364) | 15 (243) | 291 | 195 | 6 | 64.9 [59.4, 70.1] |
@@ -371,7 +396,7 @@ Each pixel-bank variant refits its own empirical tails and 32 marks/MP cutoff on
 | same_other | six repeats about 1,950 px away, same strip | 12 (241) | 8 (138) | 10 (318) | 7 (243) | 202 | 133 | 77 | 27.7 [20.5, 36.3] |
 | cross_other | six repeats about 1,950 px away, other strip | 15 (273) | 9 (138) | 7 (303) | 6 (243) | 251 | 145 | 92 | 21.1 [13.4, 29.5] |
 
-**Repeat-differenced learned detectors on Ladder-170 (matched 256-block calibration, r = 8).** Differencing raised half-contrast sensitivity of every standalone learned detector relative to its matched undifferenced control (e.g., E+Di 55 → 99/170, sham 20 → 35; vs D+Di +2.4 pp [−4.2, 8.8], sham +8.2 pp [1.7, 15.1]), whereas pairing differenced learned sums with LF trailed refitted D+Di ‖ LF at half contrast.
+**Repeat-differenced learned detectors on Ladder-170 (matched 256-block calibration, r = 8).** Half-contrast and sham counts both rose at the fitted thresholds. The number of submitted marks also changed. See S3e for a comparison with list length held fixed.
 
 | Configuration (256-block P1 refit) | Half /170 | Full /170 | Sham /170 | Notes / paired half Δ vs D+Di ‖ LF |
 | --- | ---: | ---: | ---: | --- |
@@ -409,13 +434,40 @@ Forty scratch segments from 33 trajectories lie in the wrap-around zone and all 
 | Unsigned D same-column − unsigned D other-column | +0.144 [0.078, 0.226] | +0.125 [0.044, 0.227] |
 | Unsigned D same-column − raw darkness | −0.085 [−0.170, 0.018] | −0.090 [−0.205, 0.045] |
 
+### S3e. Fixed-length lists on transplanted signals
+
+The 256-block calibration in S3c permits different list lengths. At half contrast the number of raw and column-matched marks was 71 and 130 for INP-Former, 50 and 87 for PatchCore, 98 and 160 for EfficientAD-S, and 119 and 158 for Dinomaly. We replayed these cutoffs and verified the selected site indices before fixing the list length at 82 for every method and each condition.
+
+This analysis uses native score maps from the first global fit. For each of 170 placements, Matched subtracts the median of the six neighboring maps from the scan before transplantation. Cross reassigns these same medians by a cyclic shift of half the number of targets in each strip, rounded down, after sorting by column. Median lateral separation was 1,408 px. Reverse changes the sign of that shift. The same permutation applies at all contrasts. We count a hit within 8 px of a placement after 8-px suppression. Net is half minus sham. The final column divides the difference in net counts by 170 and reports percentage points with paired 95% intervals from 20,000 resamples of the 79 source blocks, keeping both placements of each source spot together.
+
+| Detector | Reference | Full | Half | Sham | Net | Matched minus row (pp) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| INP-Former | Raw | 73 | 20 | 11 | 9 | +8.8 [2.4, 15.8] |
+| INP-Former | Cross | 75 | 35 | 12 | 23 | +0.6 [-3.0, 4.7] |
+| INP-Former | Matched | 75 | 37 | 13 | 24 | Reference |
+| INP-Former | Reverse | 75 | 34 | 10 | 24 | +0.0 [-4.5, 4.1] |
+| PatchCore | Raw | 64 | 9 | 8 | 1 | +0.6 [-5.7, 6.7] |
+| PatchCore | Cross | 73 | 16 | 14 | 2 | +0.0 [-4.5, 4.8] |
+| PatchCore | Matched | 71 | 20 | 18 | 2 | Reference |
+| PatchCore | Reverse | 72 | 12 | 16 | -4 | +3.5 [-1.2, 8.8] |
+| EfficientAD-S | Raw | 80 | 22 | 13 | 9 | +9.4 [3.5, 16.1] |
+| EfficientAD-S | Cross | 80 | 34 | 15 | 19 | +3.5 [0.0, 7.8] |
+| EfficientAD-S | Matched | 80 | 41 | 16 | 25 | Reference |
+| EfficientAD-S | Reverse | 80 | 31 | 15 | 16 | +5.3 [1.7, 9.6] |
+| Dinomaly | Raw | 77 | 31 | 15 | 16 | +4.1 [-1.8, 10.7] |
+| Dinomaly | Cross | 78 | 40 | 19 | 21 | +1.2 [-1.9, 4.6] |
+| Dinomaly | Matched | 78 | 43 | 20 | 23 | Reference |
+| Dinomaly | Reverse | 78 | 39 | 18 | 21 | +1.2 [-1.9, 4.6] |
+
+The primary cross-column comparison and its reverse agreed on the direction of the EfficientAD-S difference. The lower interval endpoint was zero in the primary assignment and positive for the reverse assignment. The two shifts coincide in strips with an even number of targets. Applying the archived empirical score transform to the raw and matched maps at 82 marks left half-contrast and sham counts unchanged. It changed some full-contrast counts through ties. The separate extended-training comparison in S2 uses its own calibration and score ordering.
+
 <a id="s4-reading-protocol"></a>
 
 ## Section S4. Human Reading Protocol, Candidate Strata, and Selection Sensitivity
 
 ### S4a. Candidate frames, sampling strata, and reading sessions
 
-Two blinded human-reading campaigns supply all natural-defect labels. Both readers followed defect definitions set with the industrial partner without detector identities, scores, or sampling strata. Touching candidates appeared as a context crop beside a magnified target crop (codes: 0 normal, 1 clear block-touching defect, 2 faint or ambiguous touching mark, 3 bare metal only). Wall candidates appeared as seven-crop odd-one-out panels shuffling the inspected crop among its six same-column repeats; a positive required both identifying the inspected crop and locating the defect on a wall.
+Two blinded human-reading campaigns supply all natural-defect labels. Readers used the visual criteria below. The display withheld detector identities, scores and sampling strata. Touching candidates appeared as a context crop beside a magnified target crop (codes: 0 normal, 1 clear block-touching defect, 2 faint or ambiguous touching mark, 3 bare metal only). Wall candidates appeared as seven-crop odd-one-out panels shuffling the inspected crop among its six same-column repeats; a positive required both identifying the inspected crop and locating the defect on a wall.
 
 **First sample (284 blocks).** Blocks were stratified by the block scores of five selection detectors. Touching candidates pooled the 32 marks/MP marks of all 16 methods clustered within 8 px (1,166 centers), from which stratified sampling drew 175 centers, yielding Touch-28 (28 clear, 55 clear or faint). Wall-85 confirmed 85 wall defects among 94 historical dark-wall candidates in 79 of those 284 blocks (1 nominated by the prototype residual alone, 68 jointly, and 16 by non-prototype sources only: 9 another detector, 5 rule-only, 2 random-only).
 
@@ -527,6 +579,72 @@ Across the three fresh-block strata (24/24 weight 1.000, 40/147 weight 3.675, 60
 | D ‖ LF | 75.99 | 55.86 | 80 |
 | D+INP ‖ LF | 75.98 | 61.63 | 94 |
 | D+Di ‖ LF | 84.81 | 62.51 | 96 |
+
+### S4e. Reference subtraction on reader-graded sites (Table V)
+
+We ranked all 1,000 targets for each model, fit and reference. Only the 124 blocks selected for reading contribute graded sites. A peak can claim only the nearest unclaimed site within 8 px in its block. We match separately to the 31 clear boundary sites and the 28 confirmed wall spots. Broad denotes the 92 clear or faint boundary sites. The later allocation experiment in S5 uses the original learned maps with D and LF.
+
+We removed all 1,000 targets, training and validation blocks and known repeat captures of these blocks from the reference pool. We then chose six eligible repeats along each track in order of distance, preferring the forward position in a tie. Exclusion changed 60 of the 1,000 reference sets. Cross shifts entire reference sets by half the number of targets in a strip, rounded down, after sorting by column. Median lateral separation was 1,817 px. Global subtracts the pointwise median of the 760 calibration maps used in A1. None of these 760 blocks was a target.
+
+We used the existing global fits in the order given in S5c. Seeds for INP-Former, PatchCore, EfficientAD-S and Dinomaly were (631, 11, 647, 647), (632, 12, 648, 648) and (633, 13, 649, 649). The PatchCore seed controls memory selection. We recomputed scores on the same L40S configuration for all fits and references. A pilot on 32 targets showed small differences from archived RTX 5060 scores. For EfficientAD-S, replay of both additional fits on the CPU agreed with the L40S to within 0.11% of a score standard deviation in mean absolute error. Scores for INP-Former and Dinomaly matched the archived maps on the 32 targets exactly. For PatchCore the correlation exceeded 0.9998 in both additional fits. All reference comparisons here use the L40S rankings.
+
+**Sites found in the first 243 marks.** Each entry gives fit 1 / fit 2 / fit 3. Added and lost count sites found only by the matched or only by the raw list, respectively. Figure 5 uses PatchCore fit 1. In (a) and (b), we chose the lower median rank among sites recovered by Matched but missed by Raw and Cross at 243 marks.
+
+| Detector | Set | Raw | Global | Cross | Matched | Added | Lost |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| INP-Former | Boundary | 11 / 13 / 11 | 12 / 14 / 14 | 12 / 14 / 14 | 13 / 14 / 14 | 2 / 1 / 3 | 0 / 0 / 0 |
+| PatchCore | Boundary | 13 / 14 / 14 | 17 / 18 / 20 | 16 / 16 / 17 | 23 / 20 / 21 | 10 / 7 / 7 | 0 / 1 / 0 |
+| EfficientAD-S | Boundary | 11 / 11 / 10 | 14 / 14 / 15 | 14 / 13 / 15 | 15 / 15 / 16 | 4 / 4 / 6 | 0 / 0 / 0 |
+| Dinomaly | Boundary | 20 / 22 / 21 | 22 / 22 / 22 | 23 / 23 / 23 | 24 / 24 / 24 | 4 / 2 / 3 | 0 / 0 / 0 |
+| INP-Former | Wall | 9 / 8 / 8 | 10 / 10 / 10 | 10 / 11 / 10 | 11 / 12 / 10 | 2 / 4 / 3 | 0 / 0 / 1 |
+| PatchCore | Wall | 4 / 5 / 5 | 6 / 6 / 7 | 6 / 5 / 7 | 11 / 10 / 11 | 7 / 5 / 6 | 0 / 0 / 0 |
+| EfficientAD-S | Wall | 14 / 15 / 15 | 16 / 16 / 18 | 16 / 15 / 17 | 18 / 17 / 18 | 4 / 2 / 3 | 0 / 0 / 0 |
+| Dinomaly | Wall | 15 / 17 / 15 | 20 / 19 / 19 | 18 / 18 / 18 | 20 / 20 / 19 | 5 / 3 / 4 | 0 / 0 / 0 |
+| INP-Former | Broad | 26 / 26 / 21 | 29 / 30 / 28 | 28 / 31 / 27 | 29 / 32 / 29 | 5 / 8 / 11 | 2 / 2 / 3 |
+| PatchCore | Broad | 29 / 30 / 30 | 35 / 38 / 38 | 35 / 35 / 33 | 49 / 46 / 45 | 23 / 20 / 19 | 3 / 4 / 4 |
+| EfficientAD-S | Broad | 29 / 30 / 29 | 36 / 34 / 37 | 35 / 33 / 35 | 36 / 36 / 37 | 8 / 7 / 9 | 1 / 1 / 1 |
+| Dinomaly | Broad | 53 / 55 / 53 | 56 / 55 / 54 | 56 / 55 / 56 | 58 / 59 / 56 | 10 / 8 / 8 | 5 / 4 / 5 |
+
+**Mean recovery across 121–486 marks.** The three fit-specific gains compare Matched with Cross. Remaining columns give mean gains (pp) and pointwise 95% intervals. We averaged over fits within site and resampled whole blocks 20,000 times, preserving the pairing (25 boundary, 26 wall or 63 broad blocks). Intervals condition on the observed sites and lists.
+
+| Detector | Set | vs. Cross by fit | vs. Raw | vs. Global | vs. Cross |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| INP-Former | Boundary | +6.1 / +1.7 / +1.6 | +8.1 [3.8, 12.6] | +3.3 [0.5, 7.0] | +3.1 [0.5, 6.7] |
+| PatchCore | Boundary | +22.3 / +22.2 / +18.7 | +25.5 [14.5, 37.4] | +13.4 [6.0, 21.9] | +21.1 [11.7, 32.1] |
+| EfficientAD-S | Boundary | +4.3 / +4.0 / +3.0 | +12.9 [5.0, 21.2] | +3.1 [0.9, 5.5] | +3.7 [0.7, 6.5] |
+| Dinomaly | Boundary | +5.8 / +5.4 / +5.9 | +4.9 [0.7, 9.8] | +5.9 [2.2, 10.9] | +5.7 [1.3, 12.0] |
+| INP-Former | Wall | +12.3 / +9.3 / +2.4 | +14.1 [7.6, 21.3] | +8.6 [0.8, 16.2] | +8.0 [0.3, 15.5] |
+| PatchCore | Wall | +18.8 / +16.8 / +14.2 | +20.5 [9.6, 32.5] | +15.9 [5.8, 27.4] | +16.6 [6.0, 28.1] |
+| EfficientAD-S | Wall | +7.7 / +5.4 / +6.2 | +12.6 [5.0, 22.4] | +6.1 [2.7, 10.1] | +6.4 [2.7, 11.0] |
+| Dinomaly | Wall | +5.3 / +5.7 / +8.0 | +17.3 [8.4, 26.7] | +4.3 [-2.8, 10.8] | +6.4 [-2.0, 14.3] |
+| INP-Former | Broad | +3.1 / +3.1 / +2.7 | +6.1 [0.4, 11.5] | +2.3 [-1.1, 5.6] | +2.9 [0.2, 5.7] |
+| PatchCore | Broad | +15.8 / +15.8 / +18.2 | +20.3 [12.9, 28.2] | +13.5 [6.0, 21.3] | +16.6 [9.4, 24.4] |
+| EfficientAD-S | Broad | +0.9 / +2.8 / +1.7 | +7.8 [3.2, 12.5] | +0.2 [-5.1, 3.8] | +1.8 [-2.4, 5.4] |
+| Dinomaly | Broad | +2.6 / +1.7 / +1.3 | +3.7 [-2.5, 9.3] | +1.3 [-2.7, 4.7] | +1.9 [-2.4, 5.7] |
+
+**Longer lists.** The first numeric column gives mean counts at 486 marks (Raw / Global / Cross / Matched). Subsequent columns give mean recovery percentages across list lengths for Cross / Matched. Peak suppression remains at 8 px. The final column excludes from both sets the five pairs of sites that coincide within 8 px, leaving 26 boundary marks and 23 wall spots. The scores and lists are unchanged.
+
+| Detector | Set | Mean hits at 486 | 4 px | 8 px | 12 px | Separate sites, 8 px |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| INP-Former | Boundary | 13.0 / 13.7 / 13.7 / 15.3 | 36.9 / 40.6 | 43.4 / 46.5 | 43.4 / 46.5 | 36.3 / 38.2 |
+| PatchCore | Boundary | 17.3 / 20.3 / 19.3 / 27.0 | 46.4 / 64.7 | 51.8 / 72.9 | 51.8 / 72.9 | 58.3 / 79.5 |
+| EfficientAD-S | Boundary | 13.7 / 16.3 / 16.3 / 17.3 | 46.2 / 49.9 | 46.2 / 49.9 | 46.2 / 51.2 | 38.6 / 41.7 |
+| Dinomaly | Boundary | 26.0 / 24.0 / 23.7 / 27.0 | 68.0 / 76.6 | 72.3 / 78.0 | 74.4 / 79.0 | 67.0 / 73.8 |
+| INP-Former | Wall | 10.3 / 11.0 / 11.0 / 15.7 | 37.3 / 45.3 | 37.3 / 45.3 | 37.3 / 45.5 | 28.0 / 35.6 |
+| PatchCore | Wall | 8.0 / 8.7 / 8.7 / 14.0 | 23.9 / 39.6 | 24.2 / 40.8 | 24.2 / 40.8 | 25.5 / 41.2 |
+| EfficientAD-S | Wall | 16.3 / 18.0 / 18.3 / 22.3 | 58.7 / 65.1 | 59.9 / 66.3 | 59.9 / 66.3 | 54.3 / 60.6 |
+| Dinomaly | Wall | 19.0 / 24.7 / 24.7 / 24.0 | 69.7 / 76.0 | 69.7 / 76.0 | 69.7 / 76.0 | 63.1 / 70.8 |
+
+**Sampling.** We repeated the boundary comparison with inverse block-inclusion weights (S4d). Only two clear sites fall in the lowest sampling stratum. The enriched wall sample includes a second selection stage, so we did not apply these weights to wall sites. Entries give mean recovery (%) for Cross / Matched over 121–486 marks. The original pool includes the raw detectors and combinations using them. Only two to five clear sites per detector were nominated exclusively by methods outside that detector's family.
+
+| Detector | Clear | Clear, weighted | Broad | Broad, weighted |
+| --- | ---: | ---: | ---: | ---: |
+| INP-Former | 43.4 / 46.5 | 34.3 / 35.4 | 31.7 / 34.6 | 21.4 / 21.1 |
+| PatchCore | 51.8 / 72.9 | 44.1 / 74.0 | 39.9 / 56.5 | 25.7 / 40.6 |
+| EfficientAD-S | 46.2 / 49.9 | 34.7 / 36.6 | 39.5 / 41.3 | 25.6 / 25.3 |
+| Dinomaly | 72.3 / 78.0 | 63.3 / 68.6 | 62.4 / 64.3 | 45.2 / 46.3 |
+
+**Reference selection, first fit.** Reversing the shift changed mean recovery by at most 3.45 pp. Restoring ordinary neighbors changed it by at most 0.66 pp.
 
 <a id="s5-operating-points"></a>
 

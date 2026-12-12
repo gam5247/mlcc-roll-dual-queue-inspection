@@ -1,4 +1,4 @@
-"""Local feature reference queue LF (Section IV-C, Eq. (6)).
+"""Local feature reference queue LF (Section IV-D, Eq. (7)).
 
 The grayscale block is replicated to three channels and, at threefold input scale with ImageNet
 normalization, layers 2 and 3 of a frozen ImageNet Wide-ResNet-50-2 are average-pooled over 3 x 3 windows
@@ -39,7 +39,7 @@ def _pool_concat_project(l2: torch.Tensor, l3: torch.Tensor, R: torch.Tensor) ->
 
 
 class WideResNetEncoder(torch.nn.Module):
-    """phi(X) of Eq. (6): frozen Wide-ResNet-50-2 layers 2-3 at threefold input scale, 256-D projection."""
+    """phi(X) of Eq. (7): frozen Wide-ResNet-50-2 layers 2-3 at threefold input scale, 256-D projection."""
 
     def __init__(self, input_scale: float = 3.0, proj_dim: int = 256, seed: int = 0, device: str = "cpu",
                  pretrained: bool = True):
@@ -96,11 +96,11 @@ class LightweightEncoder(torch.nn.Module):
 @torch.no_grad()
 def local_feature_scores(encoder: torch.nn.Module, blocks: np.ndarray, banks: np.ndarray, shift: int = 1,
                          batch_size: int = 16, out_shape: Optional[Tuple[int, int]] = None) -> np.ndarray:
-    """Eq. (6) for a batch of blocks.
+    """Eq. (7) for a batch of blocks.
 
     blocks: (B, H, W) registered blocks X_i; banks: (B, 6, H, W) their repeats X_j, j in N_i.
     Returns Lambda_i resized bilinearly (align_corners=False) to native pixels, shape (B, H, W).
-    The +-1-token search uses replicate padding, which is the clip() of Eq. (6).
+    The +-1-token search uses replicate padding, which is the clip() of Eq. (7).
     """
     blocks = np.asarray(blocks, np.float32)
     banks = np.asarray(banks, np.float32)

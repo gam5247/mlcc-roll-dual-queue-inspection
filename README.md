@@ -5,11 +5,9 @@ Reference implementation for the IEEE Access manuscript
 
 Gunhyup Kim (Department of Systems Management Engineering) and Jongpil Jeong (Department of Smart Factory Convergence), Sungkyunkwan University, Suwon 16419, Republic of Korea.
 
-Line-scanned gravure rolls carry defects across two spatial scales that compete for one review budget: small spots on the
-cell walls and larger marks that touch the printed block. Because each line-scan camera element traces one circumferential track,
-a detector can re-fire on every re-scan by locking onto pattern or sensor coordinates. The method references each block to
-subpixel-aligned repeats from its own sensor columns, qualifies the review list on the scan's own overlaps without defect labels,
-and characterizes how summing and splitting one review budget trade recovery across the two defect scales.
+An inspection system can repeatedly flag the same cell corner on different blocks of a gravure roll. We compare each block with six aligned repeats imaged by the same sensor columns. Subtracting their median score map suppresses a response shared across the track.
+
+One scan supplies two checks. At a strip seam, two sets of sensor columns see the same surface. In the part of the scan that extends beyond one turn, we can match a detection to the same physical block or to a different block in the same columns. We use disjoint physical reference blocks on the two passes.
 
 - **Same-column subpixel repeat bank.** Blocks are grouped by strip and sensor column, registered to
   the group's median template by a subpixel translation (Lanczos-4 recrop) and scaled to the group's metal
@@ -21,22 +19,29 @@ and characterizes how summing and splitting one review budget trade recovery acr
   input, 256-D random projection) compared only with the same six repeats, with a ±1-token search.
 - **Same-column score differencing for learned detectors.** Subtracts the pixelwise median of the six same-column donor anomaly maps, reducing responses shared across a track; implementable in 44.8 MiB per strip with a nine-slot streaming ring buffer.
 - **Review-budget allocation (U, S, B, R, Q).** Pixel-scale scores (U = D+INP or D+Di) and feature-scale scores (F from LF) are compared under pixel summation (U), unweighted summation (S = U+LF), scale-balanced summation (B = U/2+LF), recalibrated summation (R = T_1(U)+LF), and parallel quota splitting (Q = U ‖ LF), merged with pooled 8-px suppression (r = 8) in fixed-cut (deployment) and exact-budget (equal workload) modes.
-- **Self-overlap qualification (Q1, Q2) and known-position probes (P1, P2).** Q1 re-fire on wrap-around re-scan pairs with maximum one-to-one 6-px matching, physically disjoint repeat donors, and a wrong-object rotation control (audited in both a 707-pair exploratory sample and a held-out 1,536-pair confirmatory intervention across 192 unused column groups); Q2 sharp/soft sensor-column mark balance; P1 transplanted contrast ladder with isotonic α50; P2 outer-metal-anchored natural scratches.
-- **External periodic-texture boundary check (Section VI-E, Supplement S7).** Column-restricted (dx = 0) vs multidirectional repeats on AITEX, plus archived pixel-scale tail-summation checks (D_pub+INP) on AITEX, LangFabric, and MVTec AD grid.
+- **Repeat scans and independent signal checks.** Q1 compares same-block and different-block matches on repeat scans. Q2 compares the number of marks per unit area across the field of view. P1 tests weak transplanted signals against sham placements. P2 follows natural scratches across the pattern.
+
+- **External periodic-texture boundary check (Section VI-F, Supplement S7).** Column-restricted (dx = 0) vs multidirectional repeats on AITEX, plus archived pixel-scale tail-summation checks (D_pub+INP) on AITEX, LangFabric, and MVTec AD grid.
 
 D and LF need no roll-specific network training: D is built from the scan's own same-column repeats with
 per-site MAD scaling and empirical tail calibration, and LF compares frozen ImageNet features with the same
 repeats. The optional pixel complements (INP-Former and Dinomaly) train on unlabeled blocks.
 
-## Summary of key findings and deployment tiers
+## Results on one production roll
 
-On 17 strip seams with edge references, same-column referencing lowered cross-sensor disagreement at block edges on all 17 seams (median 6.08 → 2.78 gray levels), while slightly rising on flat metal (1.78 → 1.91). In the held-out 192-group confirmatory re-scan intervention (1,536 pairs, K = 747 marks/pass, r = 8), same-column score differencing (A4) raised net repeatability ΔR of four learned detectors by +13.3 to +34.4 pp over other-column banks (A2), with distant disjoint same-column donors (A5) retaining +14.9 to +35.1 pp (every 21-strip 95% CI strictly positive).
+At 747 marks per pass on 1,536 held-out block pairs, the six-block column-matched reference increased net repeatability over a six-block cross-column reference by 13.3 to 34.4 percentage points across four detectors. For PatchCore, 205 of the 747 raw marks also matched a different block. After subtraction, eight did.
+
+We also ranked 1,000 blocks from this roll and checked sites that had already been graded on 124 of them. In the first fit at 243 marks, column-matched PatchCore retained all 13 boundary sites found by its original scores and recovered ten more. For wall spots it retained four and recovered seven more. These counts describe the graded sites, not the total number of flaws on the roll. The two site sets overlap and are scored separately.
+
+## Application to a limited review list
+
+The allocation experiment uses D and LF with the original learned maps. It is separate from the comparison of reference subtraction above.
 
 Across review-budget rules (three-fit means where applicable, unified r = 8; Tables VI–VIII of the manuscript and Sections S5–S6 of the supplement), parallel quotas (Q) bring clear touching marks into short lists, scale-balanced summation (B = U/2+LF) matches Q closely in mean touching recall over K = 121–486 while leading at larger budgets, and pixel summation (U) preserves the deepest ranking for weak wall signals. Resident times are medians of three warm runs on 20 prelocalized blocks (48 GB L40S, batch 1; RTX 5060 staging controls appear in Section S6), extrapolated to 179,927 blocks.
 
 | Tier / Rule | Pixel / Feature setup | L40S ms/block (h/roll) | Boundary hits at K=243 (mean recall over K=121–486) | Wall-113 fix / K=624 | Q1 A4 ΔR (1,536 pairs) |
 |---|---|---:|---:|---:|---:|
-| D ‖ LF (cold start) | D only, nothing trained | 77.1 (3.86) | 21 (70.0%) | 80 / 58 | 47.4 pp |
+| D ‖ LF (cold start) | D and LF, no roll-specific fitting | 77.1 (3.86) | 21 (70.0%) | 80 / 58 | 47.4 pp |
 | INP Q (D+INP ‖ LF) | D+INP and LF, 1:1 split | 102.7 (5.13) | 26.0 (83.8%) | 94.0 / 68.0 | 59.2 pp |
 | INP B (U/2+LF) | Scale-balanced sum | — | 24.0 (82.4%) | 95.0 / 71.0 | 57.3 pp |
 | Di Q (D+Di ‖ LF) | D+Di and LF, 1:1 split | 178.5 (8.92) | 26.0 (81.4%) | 96.0 / 66.0 | 64.9 pp |
@@ -52,7 +57,7 @@ The set names follow Table III of the manuscript.
 | Set | Content |
 |---|---|
 | Seams | 20 seams; 17 with edge references; 438 windows at 16 seams; 2,452 partial blocks at 11 seams; 297 four-reference windows in strips 6, 14, and 21 |
-| Q1, exploratory | 1,000 random re-scan pairs in 573 column groups; 707 pairs in 280 groups with a wrong-object partner |
+| Q1, exploratory | 1,000 random re-scan pairs in 573 column groups; 707 pairs in 280 groups with a different-block partner |
 | Q1, confirmatory | 1,536 re-scan pairs, 8 in each of the other 192 column groups across 21 strips; 760 middle-zone guarded calibration blocks |
 | Calibration | 1,024 random unlabeled blocks, 15.58 MP |
 | Touch-28 | 28 clear block-touching defects (55 clear or faint) among 175 candidate centers sampled from 1,166 on 284 read blocks |
@@ -71,7 +76,7 @@ The set names follow Table III of the manuscript.
 | `A \|\| B` (‖) | Dual queue: one review budget split between two separate queues and merged in global quota order |
 | r = 8 | Unified deployment merge: every method keeps its frozen peak threshold, then pooled 8-px suppression (closed Euclidean ball) across the merged list, with no refill at a fixed cut; used throughout the manuscript and Supplement Sections S1–S8 |
 | r = 0 | Exact-coordinate merging; archived in Supplement Sections S1, S5, and S7 for comparison |
-| Q1 | Wrap-around re-fire on re-scan pairs with physically disjoint repeat donors and a wrong-object rotation control (ΔR = R_same − R_wrong) |
+| Q1 | Same-block minus different-block match rates, with disjoint reference sets on the two passes |
 | Q2 | Sharp/soft sensor-column quintile mark-density ratio (ρ_sharp) |
 | P1 | Transplanted contrast ladder (Ladder-170) with isotonic half-recovery contrast α50 (κ50 in code API) |
 | P2 | Outer-metal-anchored natural scratches (Scratch-473) |
@@ -85,11 +90,12 @@ src/dual_queue/
   pixel_residual.py    residual branches, per-site MAD, empirical tail calibration, score D
   local_feature.py     LF with Wide-ResNet-50-2 (and a fast seeded stand-in for tests)
   allocation.py        tail sum, 9x9 peaks, quota-ordered merge, fixed-cut/exact-budget, matching
-  qualification.py     Q1 matching and wrong-object control, Q2 ratio, P1 ladder and half-recovery contrast
+  qualification.py     Q1 matching and different-block control, Q2 ratio, P1 ladder and half-recovery contrast
   public_eval.py       D_pub, DoG, component hits, calibrated cuts, and realized-rate caps
   synthetic.py         synthetic periodic line-scan roll (no production data)
 examples/
   demo_synthetic_roll.py     end-to-end run of Algorithm 1 and Q1/Q2/P1 on a synthetic roll
+  reproduce_reader_results.py  Table V estimates and Fig. 4 from public counts
   reproduce_table_iv.py       paired strip bootstrap from public counts
   public_tail_summation.py   external dataset check on an MVTec-AD-style folder
 figures/
@@ -114,6 +120,12 @@ Run `python examples/reproduce_table_iv.py` from the repository root with NumPy 
 The script recomputes the three rates for each detector under the raw (A0), other-column (A2), and same-column (A4) conditions. It then resamples 21 whole strips jointly across conditions, with replacement, 10,000 times. Rates use the pooled counts within a draw. The paired percentile intervals are conditional on the fitted models and original lists. For example, PatchCore has 552 same-block and 8 different-block matches under A4, versus 494 and 207 under A2. Its net gain is (58 + 199) / 747 = 34.4 percentage points.
 
 Use `dual_queue.qualification.difference_maps` to apply the six-reference subtraction to registered score maps of your own. The example reproduces the statistical comparison from aggregate counts. Repeating inference on the original roll would require the private images and fitted models.
+
+## Reproduce Table V and Figure 4
+
+Run `python examples/reproduce_reader_results.py` with the Python standard library. The script reconstructs the Table V point estimates by averaging over the three fits. Each fit provides aggregate counts at each of the 366 list lengths in `figures/table_v_curves.csv`. The paired columns count sites shared with the column-matched list. For example, all 13 boundary sites on the raw PatchCore list in fit 1 at length 243 also appear on its column-matched list. The paired intervals in Table V use the private grouping of sites by block. We average each site's outcomes across fits before resampling the graded blocks.
+
+For Figure 4, the script adds the change in same-block matches to the reduction in different-block matches at each density. The source file `figures/figure_4_counts.csv` also includes the 3- and 9-pixel checks reported in Supplement S2f. No roll images, coordinates or per-site grades are included.
 
 ## Quickstart
 
@@ -148,7 +160,7 @@ five blocks hold 46% of the LF marks); the paper reports realized workloads for 
 calibrates on one shared set of blocks; the strict Q1 mode of the paper additionally uses pass-specific MAD
 anchors and a guarded calibration set.
 
-## Public-dataset check (Section VI-E, Supplement S7)
+## Public-dataset check (Section VI-F, Supplement S7)
 
 This check covers pixel-scale tail summation (Eq. 8, D_pub+INP) only. AITEX, LangFabric and MVTec AD grid have
 no sensor-column bank, LF or two-regime site lists, so they do not test the dual-queue split.
@@ -189,9 +201,7 @@ python figures/make_fig7_ladder.py
 ```
 
 These scripts archive the earlier aggregate result plots (`figures/figure_data.json` into `figures/out/`).
-In the current 7-figure manuscript, confirmatory intervention data for Fig. 4 appear in Section S2b of
-`SUPPLEMENTARY_RESULTS.md`, and Figs. 1–3 and 6 contain proprietary production scan crops omitted from
-this public repository.
+For the current article, Fig. 4 uses aggregated counts in Section S2f and Fig. 7 uses the allocation experiment in Section S5. Figures 1–3, 5 and 6 include production data and are omitted from this repository.
 
 ## Supplementary results
 
@@ -199,7 +209,7 @@ this public repository.
 
 | Section | Content |
 |---|---|
-| [S1](SUPPLEMENTARY_RESULTS.md#s1-geometry-reference) | Scan geometry, design provenance, MAD leave-out support, and archived Eq. (5) tail-extrapolation equivalence |
+| [S1](SUPPLEMENTARY_RESULTS.md#s1-geometry-reference) | Scan geometry, design provenance, MAD leave-out support, and archived Eq. (6) tail-extrapolation equivalence |
 | [S2](SUPPLEMENTARY_RESULTS.md#s2-rescan-intervention) | Confirmatory 192-group re-scan intervention (A0–A5), natural controls, exploratory replay, training-free peers, and extended training (Experiment B) |
 | [S3](SUPPLEMENTARY_RESULTS.md#s3-probes-seams) | Paired 17-seam optical disagreement, P1 transplanted contrast ladder and bank ablations, and P2 natural scratch pairs |
 | [S4](SUPPLEMENTARY_RESULTS.md#s4-reading-protocol) | Human reading protocol, inter-rater and substitution sensitivity, Fresh-28 provenance, and inverse-probability stratum weighting |

@@ -1,7 +1,7 @@
 """Self-overlap qualification and known-position probes (Section V, Eqs. (12)-(15)).
 
 Q1  Eq. (12)  R_{1->2} = sum_p m_p / sum_p |M^(1)_p|, m_p = maximum one-to-one matching within 6 px.
-    Eq. (13)  Delta R = R_same - R_wrong, the wrong object being another sampled block of the same strip and
+    Eq. (13)  Delta R = R_same - R_diff, the comparator being another sampled block of the same strip and
               column group (cyclic one-step rotation). In the strict mode the two captures draw disjoint
               repeat donors by the parity of their physical row ordinal and every sampled surface is excluded.
 Q2  Eq. (14)  rho_sharp = (N_s / S_s) / (N_b / S_b) over the sharpest and softest column-group quintiles.
@@ -23,7 +23,7 @@ LADDER = (0.0, 0.25, 0.5, 1.0)
 
 
 def difference_maps(query: np.ndarray, references: np.ndarray) -> np.ndarray:
-    """Eq. (7). Return the signed excess over six aligned detector maps.
+    """Eq. (2). Return the signed excess over six aligned detector maps.
 
     Supply one 2D score map and a stack of six maps of exactly the same size.
     The caller selects physical reference blocks before calling this function.
