@@ -1,6 +1,6 @@
-"""Shared style for the aggregate result figures (Figs. 4-7) of the manuscript.
+"""Archived plots from the earlier review-allocation draft. Figure numbers here are historical.
 
-Run any make_fig*.py from the repository root or from this folder; figures are written to figures/out/.
+Run any make_fig*.py from the repository root or from this folder; figures are written to figures/archive/out/.
 """
 import json
 import os
@@ -78,7 +78,7 @@ def save(fig, name):
     for ext, kw in (("pdf", {}), ("png", {"dpi": 300})):
         fig.savefig(os.path.join(FIG, f"{name}.{ext}"), bbox_inches="tight", pad_inches=0.02, **kw)
     plt.close(fig)
-    print("saved", os.path.join("figures", "out", f"{name}.pdf"))
+    print("saved", os.path.join("figures", "archive", "out", f"{name}.pdf"))
 
 
 def label(ax, s, x=-0.02, y=1.02):

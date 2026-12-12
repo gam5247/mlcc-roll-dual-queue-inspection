@@ -4,6 +4,7 @@ The modules follow the companion IEEE Access manuscript
 "Same-Column Referencing and Self-Overlap Qualification for Line-Scan Inspection of MLCC Gravure Rolls":
 
 * dual_queue.registration   -- Section IV-A, Eq. (1): registration, level scaling, same-column repeat bank.
+* dual_queue.same_column    -- Algorithm 1: matched and reassigned score references, paired scan test.
 * dual_queue.pixel_residual -- Section IV-C, Eqs. (3)-(6): pixel residual queue D and tail calibration.
 * dual_queue.local_feature  -- Section IV-D, Eq. (7): local feature reference queue LF.
 * dual_queue.allocation     -- Section IV-E, Eqs. (8)-(11): tail summation, peaks, dual-queue merge, matching.

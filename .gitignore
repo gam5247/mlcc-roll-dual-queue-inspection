@@ -3,6 +3,7 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 figures/out/
+figures/archive/out/
 *.npy
 *.npz
 *.pt

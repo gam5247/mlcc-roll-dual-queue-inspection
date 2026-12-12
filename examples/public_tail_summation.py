@@ -1,4 +1,4 @@
-"""Public check of tail-score summation (Section VI-F, Table VIII) on an MVTec-AD-style folder.
+"""Public check of tail-score summation (Section VI-F, Supplement S7b) on an MVTec-AD-style folder.
 
 Expected layout (MVTec AD grid as distributed; convert AITEX or LangFabric tiles to the same layout):
 
@@ -11,7 +11,7 @@ For every image the in-image lattice is found by autocorrelation and six lattice
 repeat bank; D_pub and DoG are computed, peaks are cut at 32 marks/MP on the pooled normal calibration images,
 and hits are also reported under common realized-rate caps (at most 32 and 16 marks/MP on the normal test
 images). Paired differences use a within-stratum (defect type) image bootstrap with 1,000 resamples by default,
-as in Table VIII.
+as in Supplement S7b.
 
 External learned score maps (--external-maps, e.g. INP-Former maps exported with the official code) are named
 by the image path relative to <root>/<category>, so train/good/000.png and test/good/000.png never share a file.
@@ -119,7 +119,7 @@ class ExternalMaps:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="Public tail-summation check (Section VI-F, Table VIII)")
+    ap = argparse.ArgumentParser(description="Public tail-summation check (Section VI-F, Supplement S7b)")
     ap.add_argument("--root", required=True)
     ap.add_argument("--category", default="grid")
     ap.add_argument("--n-cal", type=int, default=5, help="normal training images drawn for calibration")
@@ -130,7 +130,7 @@ def main(argv=None) -> int:
     ap.add_argument("--caps", type=float, nargs="*", default=[32.0, 16.0])
     ap.add_argument("--external-maps", default="", help="folder of learned score maps named by relative image "
                     "path (train/good/000.npy or train_good_000.npy); optional")
-    ap.add_argument("--boot", type=int, default=1000, help="bootstrap resamples (Table VIII uses 1,000)")
+    ap.add_argument("--boot", type=int, default=1000, help="bootstrap resamples (Supplement S7b uses 1,000)")
     ap.add_argument("--json", default="")
     a = ap.parse_args(argv)
 

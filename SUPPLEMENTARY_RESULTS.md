@@ -473,6 +473,34 @@ Two blinded human-reading campaigns supply all natural-defect labels. Readers us
 
 **Fresh sample (1,000 random blocks, 15.21 MP).** Drawn outside training, calibration, and prior reading, the 1,000 blocks were ranked by each block's best rank across seven detector scores (D, LF, P, INP, Di, D+INP, D+Di). Stratified reading covered all 24 blocks of the top stratum (weight 1.000), 40 of 147 in the middle stratum (weight 3.675), and 60 of 829 in the remaining stratum (weight 13.817), totaling 124 read blocks. All 345 touching centers pooled from the 16-detector frame on these 124 blocks were read, yielding Fresh-31 (31 clear, 92 clear or faint). For Fresh-28 walls, four initial methods nominated 207 centers and expansion to 18 methods added 166 centers (373 total after 8-px merging); two seeded 30-item blinded draws (enriched by preliminary odd-one-out screening) confirmed 20 and 8 wall sites (28 total).
 
+**How the 60 wall candidates were sampled.** The preliminary screens used GPT-6.2 (A) and Claude Opus 5.5 (B), identified by their execution records. Each panel contained the inspected crop and six physical repeats in shuffled order, with a 41 × 41 px view and a 23 × 23 px central enlargement. The target index was hidden in each panel. The following summarizes the visual instructions.
+
+*Compare the seven crops within 8 px of the center. If one crop shows a distinct local mark, give its column (1 to 7) and classify the mark as a wall spot or notch (w), or another local difference (o). Return 0 if no crop stands out. Ignore overall brightness changes, shifts and features shared by several repeats.*
+
+After restoring the hidden order, a screen counted as positive only if it selected the inspected crop and returned w. The initial B instructions permitted a dark or bright wall spot. For the additional candidates, B was asked to look for a dark spot or notch. A human wall call required a dark local mark. The strata were both screens positive, A alone positive and all remaining cases (including B alone). This asymmetric selection rule affects the composition of the wall sample. The boundary sample used every nomination on the 124 blocks.
+
+Within each pool we drew up to ten candidates per stratum without replacement and filled spare slots from the remaining candidates (seed 65803). The reader saw the shuffled panels in a new order (seed 65804), with the screening results hidden. The last column gives the expected number selected under a simple random draw of 30 from that pool.
+
+| Pool | Screen | Eligible | Read | Human positives | Expected reads |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Initial | Both | 17 | 10 | 8 | 2.46 |
+| Initial | A only | 34 | 10 | 10 | 4.93 |
+| Initial | Remaining | 156 | 10 | 2 | 22.61 |
+| Additional | Both | 1 | 1 | 1 | 0.18 |
+| Additional | A only | 7 | 7 | 7 | 1.27 |
+| Additional | Remaining | 158 | 22 | 0 | 28.55 |
+
+**Sensitivity to screening.** We held the 124 blocks fixed and assigned each mark in score order to the nearest unclaimed center within 8 px among all 373 nominations before consulting grades. This gave the same recovery rates on the 28 graded positives as matching directly to those sites. We then weighted each graded positive by the number eligible divided by the number read in its pool and stratum. The table reports mean recovery across 121–486 marks and three fits, first with equal site weights and then with these sampling weights (%).
+
+| Detector | Raw | Cross | Matched |
+| --- | ---: | ---: | ---: |
+| INP-Former | 31.2 / 30.3 | 37.3 / 46.2 | 45.3 / 48.8 |
+| PatchCore | 20.3 / 12.4 | 24.2 / 20.6 | 40.8 / 30.8 |
+| EfficientAD-S | 53.7 / 55.3 | 59.9 / 62.7 | 66.3 / 66.3 |
+| Dinomaly | 58.7 / 60.1 | 69.7 / 79.1 | 76.0 / 70.7 |
+
+Two confirmed spots among the 156 remaining initial candidates each carry weight 15.6. Together they account for 35.9% of the weighted positive count. Matching columns still ranked the graded spots ahead of raw scores on average for all four detectors. For Dinomaly the comparison against other columns reversed. These ratios address the second draw within the 124 sampled blocks. They cannot estimate the prevalence of wall damage on the roll.
+
 ### S4b. Inter-rater agreement and second-reader substitution sensitivity
 
 The second reader (R2) blindly cross-read 50 touching and 50 wall items sampled for disagreement and control coverage (code 3 was unused). Pooling touch and wall mixes unequal base rates (16% clear touch vs 60% wall for R1), so per-task κ is primary. Intra-rater checks on hidden duplicates gave touch four-class κ = 0.863, touch clear κ = 0.889 (n = 30), and wall κ = 1.000 (n = 10).
@@ -605,22 +633,24 @@ We used the existing global fits in the order given in S5c. Seeds for INP-Former
 | EfficientAD-S | Broad | 29 / 30 / 29 | 36 / 34 / 37 | 35 / 33 / 35 | 36 / 36 / 37 | 8 / 7 / 9 | 1 / 1 / 1 |
 | Dinomaly | Broad | 53 / 55 / 53 | 56 / 55 / 54 | 56 / 55 / 56 | 58 / 59 / 56 | 10 / 8 / 8 | 5 / 4 / 5 |
 
-**Mean recovery across 121–486 marks.** The three fit-specific gains compare Matched with Cross. Remaining columns give mean gains (pp) and pointwise 95% intervals. We averaged over fits within site and resampled whole blocks 20,000 times, preserving the pairing (25 boundary, 26 wall or 63 broad blocks). Intervals condition on the observed sites and lists.
+**Mean recovery across 121–486 marks.** The three fit-specific gains compare Matched with Cross. Remaining columns give mean gains (pp) and pointwise 95% intervals. We averaged over fits within site and resampled whole blocks 20,000 times, preserving the pairing (25 boundary, 26 wall or 63 broad blocks). Intervals condition on the fitted models, observed sites and lists.
+
+**Reproducing the intervals.** For each block we count graded sites and sum the difference in hits over all three fits and 366 list lengths. The public histogram gives the frequency of each pair of counts. We expand these pairs in lexicographic order and resample blocks with replacement (NumPy PCG64, seed 20261212 per contrast). In each draw we divide the net count by the number of sampled sites times 1,098, multiply by 100 and take the 2.5th and 97.5th percentiles across draws.
 
 | Detector | Set | vs. Cross by fit | vs. Raw | vs. Global | vs. Cross |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| INP-Former | Boundary | +6.1 / +1.7 / +1.6 | +8.1 [3.8, 12.6] | +3.3 [0.5, 7.0] | +3.1 [0.5, 6.7] |
-| PatchCore | Boundary | +22.3 / +22.2 / +18.7 | +25.5 [14.5, 37.4] | +13.4 [6.0, 21.9] | +21.1 [11.7, 32.1] |
-| EfficientAD-S | Boundary | +4.3 / +4.0 / +3.0 | +12.9 [5.0, 21.2] | +3.1 [0.9, 5.5] | +3.7 [0.7, 6.5] |
-| Dinomaly | Boundary | +5.8 / +5.4 / +5.9 | +4.9 [0.7, 9.8] | +5.9 [2.2, 10.9] | +5.7 [1.3, 12.0] |
-| INP-Former | Wall | +12.3 / +9.3 / +2.4 | +14.1 [7.6, 21.3] | +8.6 [0.8, 16.2] | +8.0 [0.3, 15.5] |
-| PatchCore | Wall | +18.8 / +16.8 / +14.2 | +20.5 [9.6, 32.5] | +15.9 [5.8, 27.4] | +16.6 [6.0, 28.1] |
-| EfficientAD-S | Wall | +7.7 / +5.4 / +6.2 | +12.6 [5.0, 22.4] | +6.1 [2.7, 10.1] | +6.4 [2.7, 11.0] |
-| Dinomaly | Wall | +5.3 / +5.7 / +8.0 | +17.3 [8.4, 26.7] | +4.3 [-2.8, 10.8] | +6.4 [-2.0, 14.3] |
-| INP-Former | Broad | +3.1 / +3.1 / +2.7 | +6.1 [0.4, 11.5] | +2.3 [-1.1, 5.6] | +2.9 [0.2, 5.7] |
-| PatchCore | Broad | +15.8 / +15.8 / +18.2 | +20.3 [12.9, 28.2] | +13.5 [6.0, 21.3] | +16.6 [9.4, 24.4] |
+| INP-Former | Boundary | +6.1 / +1.7 / +1.6 | +8.1 [3.7, 12.6] | +3.3 [0.5, 7.0] | +3.1 [0.5, 6.7] |
+| PatchCore | Boundary | +22.3 / +22.2 / +18.7 | +25.5 [14.5, 37.6] | +13.4 [5.9, 22.0] | +21.1 [11.7, 32.1] |
+| EfficientAD-S | Boundary | +4.3 / +4.0 / +3.0 | +12.9 [4.7, 21.1] | +3.1 [0.8, 5.4] | +3.7 [0.6, 6.5] |
+| Dinomaly | Boundary | +5.8 / +5.4 / +5.9 | +4.9 [0.7, 9.7] | +5.9 [2.1, 10.9] | +5.7 [1.3, 12.2] |
+| INP-Former | Wall | +12.3 / +9.3 / +2.4 | +14.1 [7.6, 21.1] | +8.6 [0.7, 16.1] | +8.0 [0.2, 15.5] |
+| PatchCore | Wall | +18.8 / +16.8 / +14.2 | +20.5 [9.6, 32.4] | +15.9 [5.8, 27.4] | +16.6 [6.0, 27.9] |
+| EfficientAD-S | Wall | +7.7 / +5.4 / +6.2 | +12.6 [5.0, 22.4] | +6.1 [2.6, 10.2] | +6.4 [2.6, 11.1] |
+| Dinomaly | Wall | +5.3 / +5.7 / +8.0 | +17.3 [8.3, 26.8] | +4.3 [-2.7, 10.9] | +6.4 [-2.1, 14.5] |
+| INP-Former | Broad | +3.1 / +3.1 / +2.7 | +6.1 [0.3, 11.5] | +2.3 [-1.1, 5.6] | +2.9 [0.2, 5.7] |
+| PatchCore | Broad | +15.8 / +15.8 / +18.2 | +20.3 [12.9, 28.3] | +13.5 [6.1, 21.3] | +16.6 [9.4, 24.4] |
 | EfficientAD-S | Broad | +0.9 / +2.8 / +1.7 | +7.8 [3.2, 12.5] | +0.2 [-5.1, 3.8] | +1.8 [-2.4, 5.4] |
-| Dinomaly | Broad | +2.6 / +1.7 / +1.3 | +3.7 [-2.5, 9.3] | +1.3 [-2.7, 4.7] | +1.9 [-2.4, 5.7] |
+| Dinomaly | Broad | +2.6 / +1.7 / +1.3 | +3.7 [-2.6, 9.3] | +1.3 [-2.8, 4.7] | +1.9 [-2.4, 5.8] |
 
 **Longer lists.** The first numeric column gives mean counts at 486 marks (Raw / Global / Cross / Matched). Subsequent columns give mean recovery percentages across list lengths for Cross / Matched. Peak suppression remains at 8 px. The final column excludes from both sets the five pairs of sites that coincide within 8 px, leaving 26 boundary marks and 23 wall spots. The scores and lists are unchanged.
 
@@ -635,7 +665,7 @@ We used the existing global fits in the order given in S5c. Seeds for INP-Former
 | EfficientAD-S | Wall | 16.3 / 18.0 / 18.3 / 22.3 | 58.7 / 65.1 | 59.9 / 66.3 | 59.9 / 66.3 | 54.3 / 60.6 |
 | Dinomaly | Wall | 19.0 / 24.7 / 24.7 / 24.0 | 69.7 / 76.0 | 69.7 / 76.0 | 69.7 / 76.0 | 63.1 / 70.8 |
 
-**Sampling.** We repeated the boundary comparison with inverse block-inclusion weights (S4d). Only two clear sites fall in the lowest sampling stratum. The enriched wall sample includes a second selection stage, so we did not apply these weights to wall sites. Entries give mean recovery (%) for Cross / Matched over 121–486 marks. The original pool includes the raw detectors and combinations using them. Only two to five clear sites per detector were nominated exclusively by methods outside that detector's family.
+**Sampling.** We repeated the boundary comparison with inverse block-inclusion weights (S4d). Only two clear sites fall in the lowest sampling stratum. S4a examines the separate second-stage draw for wall spots. Entries give mean recovery (%) for Cross / Matched over 121–486 marks. The original pool includes the raw detectors and combinations using them. Only two to five clear sites per detector were nominated exclusively by methods outside that detector's family.
 
 | Detector | Clear | Clear, weighted | Broad | Broad, weighted |
 | --- | ---: | ---: | ---: | ---: |
@@ -645,6 +675,52 @@ We used the existing global fits in the order given in S5c. Seeds for INP-Former
 | Dinomaly | 72.3 / 78.0 | 63.3 / 68.6 | 62.4 / 64.3 | 45.2 / 46.3 |
 
 **Reference selection, first fit.** Reversing the shift changed mean recovery by at most 3.45 pp. Restoring ordinary neighbors changed it by at most 0.66 pp.
+
+### S4f. Longer training and suppression of nearby peaks
+
+**Longer training.** We rescored all 1,000 targets and their reference blocks with the extended weights from Table VII. Short and Long share the first fit's seed, training blocks and evaluation geometry. The update counts were 1,024 and 8,192 for INP-Former, 4,096 and 17,500 for EfficientAD-S, and 4,096 and 5,000 for Dinomaly. PatchCore selects a memory bank and has no corresponding update schedule. We retained the same reference assignments, 8-px suppression and human grades.
+
+In both tables each cell gives hits at 243 marks / mean recovery (%) across 121–486 marks. Boundary and Wall have 31 and 28 graded sites, respectively. Each row in the first table refers to one fitted model.
+
+| Detector | Sites | Fit | Raw | Global | Cross | Matched |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| INP-Former | Boundary | Short | 11 / 33.9 | 12 / 39.9 | 12 / 40.3 | 13 / 46.4 |
+| INP-Former | Boundary | Long | 14 / 47.2 | 15 / 47.5 | 15 / 47.4 | 17 / 54.6 |
+| INP-Former | Wall | Short | 9 / 30.7 | 10 / 36.9 | 10 / 37.1 | 11 / 49.3 |
+| INP-Former | Wall | Long | 12 / 42.9 | 13 / 49.3 | 13 / 47.4 | 18 / 65.1 |
+| EfficientAD-S | Boundary | Short | 11 / 37.2 | 14 / 45.7 | 14 / 45.1 | 15 / 49.4 |
+| EfficientAD-S | Boundary | Long | 15 / 52.7 | 17 / 54.6 | 16 / 55.4 | 17 / 58.1 |
+| EfficientAD-S | Wall | Short | 14 / 52.2 | 16 / 59.9 | 16 / 59.3 | 18 / 67.0 |
+| EfficientAD-S | Wall | Long | 17 / 60.7 | 17 / 64.2 | 17 / 63.5 | 19 / 68.7 |
+| Dinomaly | Boundary | Short | 20 / 72.6 | 22 / 72.6 | 23 / 72.5 | 24 / 78.4 |
+| Dinomaly | Boundary | Long | 21 / 73.7 | 23 / 72.6 | 23 / 72.8 | 24 / 78.2 |
+| Dinomaly | Wall | Short | 15 / 57.8 | 20 / 73.1 | 18 / 71.3 | 20 / 76.6 |
+| Dinomaly | Wall | Long | 16 / 59.3 | 20 / 72.7 | 18 / 71.0 | 20 / 76.0 |
+
+Longer training improved raw boundary counts for all three models. The additional boundary hits with matched references over raw scores fell from four to two for EfficientAD-S and from four to three for Dinomaly, and rose from two to three for INP-Former.
+
+**Removing the 8-px suppression rule.** We kept the 9 × 9 peak window and the 8-px distance for matching reader sites fixed. At r = 0 we merged only exact duplicate marks, while at r = 8 we also skipped neighbors within 8 px. These rows average the original three fits of Table V.
+
+| Detector | Sites | r (px) | Raw | Global | Cross | Matched |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| INP-Former | Boundary | 0 | 11.7 / 38.3 | 13.3 / 43.2 | 13.3 / 43.4 | 13.7 / 46.5 |
+| INP-Former | Boundary | 8 | 11.7 / 38.4 | 13.3 / 43.2 | 13.3 / 43.4 | 13.7 / 46.5 |
+| INP-Former | Wall | 0 | 8.0 / 31.0 | 10.0 / 36.7 | 10.3 / 37.3 | 11.0 / 45.1 |
+| INP-Former | Wall | 8 | 8.3 / 31.2 | 10.0 / 36.7 | 10.3 / 37.3 | 11.0 / 45.3 |
+| PatchCore | Boundary | 0 | 13.0 / 46.0 | 18.3 / 58.1 | 15.0 / 50.8 | 21.3 / 72.4 |
+| PatchCore | Boundary | 8 | 13.7 / 47.3 | 18.3 / 59.5 | 16.3 / 51.8 | 21.3 / 72.9 |
+| PatchCore | Wall | 0 | 4.7 / 18.9 | 6.0 / 23.8 | 5.0 / 22.9 | 10.0 / 39.7 |
+| PatchCore | Wall | 8 | 4.7 / 20.3 | 6.3 / 24.8 | 6.0 / 24.2 | 10.7 / 40.8 |
+| EfficientAD-S | Boundary | 0 | 10.7 / 36.9 | 14.3 / 46.7 | 14.0 / 46.1 | 15.3 / 49.9 |
+| EfficientAD-S | Boundary | 8 | 10.7 / 37.0 | 14.3 / 46.8 | 14.0 / 46.2 | 15.3 / 49.9 |
+| EfficientAD-S | Wall | 0 | 14.7 / 53.7 | 16.7 / 60.2 | 16.0 / 59.8 | 17.7 / 66.2 |
+| EfficientAD-S | Wall | 8 | 14.7 / 53.7 | 16.7 / 60.2 | 16.0 / 59.9 | 17.7 / 66.3 |
+| Dinomaly | Boundary | 0 | 20.7 / 72.4 | 22.0 / 72.0 | 23.0 / 72.1 | 24.0 / 77.9 |
+| Dinomaly | Boundary | 8 | 21.0 / 73.1 | 22.0 / 72.2 | 23.0 / 72.3 | 24.0 / 78.0 |
+| Dinomaly | Wall | 0 | 15.3 / 58.2 | 19.3 / 71.2 | 18.0 / 69.1 | 19.7 / 75.8 |
+| Dinomaly | Wall | 8 | 15.7 / 58.7 | 19.3 / 71.7 | 18.0 / 69.7 | 19.7 / 76.0 |
+
+At 243 marks with exact merging, each of the three fits of each detector found more graded sites with matched references than with raw scores. The gains ranged from one to ten boundary sites and two to six wall sites. With 8-px suppression the corresponding ranges were one to ten and two to seven. Cross and Matched tied in some fits.
 
 <a id="s5-operating-points"></a>
 
@@ -807,6 +883,27 @@ Each cell below gives realized marks / clear touching / clear-or-faint touching 
 | D ‖ LF | 19 | 23 | 52 | 67 | 464 | 14 | 38 | 23 | 65 | 21 | 289 | 20 | 80 |
 | D+INP ‖ LF | 22 | 24 | 72 | 80 | 481 | 15 | 49 | 24 | 78 | 27 | 375 | 26 | 95 |
 | D+Di ‖ LF | 20 | 26 | 62 | 77 | 466 | 13 | 39 | 26 | 77 | 27 | 370 | 25 | 96 |
+
+**Effect of peak suppression on Table VI at the same list lengths.** Each cell gives exact-coordinate merging / 8-px suppression. Boundary hits use 243 marks. The mean covers 121–486 marks. Wall hits use 486 marks on the 1,000 blocks, with another 36, 52 and 50 in the three held-out folds for Wall-113. All site matches retain an 8-px tolerance. Learned rows average three fits.
+
+| Rule | Boundary hits | Mean (%) | Fresh-28 hits | Wall-113 hits |
+| --- | ---: | ---: | ---: | ---: |
+| D | 11.0 / 11.0 | 37.8 / 38.0 | 17.0 / 17.0 | 70.0 / 71.0 |
+| LF | 15.0 / 15.0 | 56.9 / 57.3 | 11.0 / 11.0 | 26.0 / 26.0 |
+| D ‖ LF | 20.0 / 21.0 | 69.3 / 70.0 | 17.0 / 18.0 | 56.0 / 58.0 |
+| INP+E ‖ P+Di | 23.0 / 23.0 | 73.9 / 76.0 | 15.7 / 16.3 | 60.3 / 69.3 |
+| INP U | 15.7 / 15.7 | 50.9 / 50.3 | 19.3 / 19.3 | 85.7 / 86.0 |
+| INP S | 21.7 / 21.3 | 72.3 / 72.0 | 18.7 / 18.7 | 79.7 / 80.0 |
+| INP B | 23.7 / 24.0 | 82.0 / 82.4 | 19.0 / 19.0 | 71.0 / 71.0 |
+| INP R | 23.7 / 23.3 | 77.9 / 77.3 | 19.3 / 19.3 | 71.3 / 72.0 |
+| INP Q | 26.0 / 26.0 | 83.4 / 83.8 | 18.7 / 19.7 | 65.3 / 68.0 |
+| Di U | 19.0 / 19.3 | 62.4 / 62.1 | 23.3 / 23.3 | 84.7 / 86.7 |
+| Di S | 23.7 / 24.0 | 78.3 / 78.6 | 21.3 / 21.7 | 78.7 / 79.7 |
+| Di B | 24.0 / 24.7 | 81.2 / 81.6 | 20.0 / 20.0 | 66.0 / 68.3 |
+| Di R | 24.0 / 24.0 | 78.7 / 79.1 | 20.0 / 20.0 | 61.3 / 63.3 |
+| Di Q | 25.0 / 26.0 | 81.5 / 81.4 | 20.0 / 22.3 | 59.0 / 66.0 |
+
+The quota split recovered more boundary marks than the unweighted sum under either merge rule in both families. On Wall-113 it recovered fewer spots. Exact merging permits several nearby peaks to occupy review slots, particularly when separate lists contribute peaks at slightly different positions.
 
 ### S5c. Three-seed replication and paired split-minus-sum / hybrid-minus-ensemble intervals
 

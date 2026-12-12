@@ -87,6 +87,7 @@ The set names follow Table III of the manuscript.
 SUPPLEMENTARY_RESULTS.md   Sections S1–S8 of the manuscript supplement
 src/dual_queue/
   registration.py      subpixel registration, level scaling, same-column six-repeat bank
+  same_column.py       Algorithm 1, including both reference controls and the substitute-block test
   pixel_residual.py    residual branches, per-site MAD, empirical tail calibration, score D
   local_feature.py     LF with Wide-ResNet-50-2 (and a fast seeded stand-in for tests)
   allocation.py        tail sum, 9x9 peaks, quota-ordered merge, fixed-cut/exact-budget, matching
@@ -94,12 +95,14 @@ src/dual_queue/
   public_eval.py       D_pub, DoG, component hits, calibrated cuts, and realized-rate caps
   synthetic.py         synthetic periodic line-scan roll (no production data)
 examples/
-  demo_synthetic_roll.py     end-to-end run of Algorithm 1 and Q1/Q2/P1 on a synthetic roll
-  reproduce_reader_results.py  Table V estimates and Fig. 4 from public counts
+  demo_synthetic_roll.py     pixel and feature branches and overlap checks on a synthetic roll
+  reproduce_reader_results.py  Table V estimates and paired intervals, plus Fig. 4
   reproduce_table_iv.py       paired strip bootstrap from public counts
   public_tail_summation.py   external dataset check on an MVTec-AD-style folder
 figures/
-  figure_data.json, supplementary_data.json, and archived plotting scripts
+  table_iv_counts.csv, table_v_curves.csv, table_v_block_histogram.csv
+  figure_4_counts.csv, make_figure_4.py
+  archive/                 historical plots and tables (online repository only)
 tests/
   test_dual_queue.py
 ```
@@ -119,11 +122,30 @@ Run `python examples/reproduce_table_iv.py` from the repository root with NumPy 
 
 The script recomputes the three rates for each detector under the raw (A0), other-column (A2), and same-column (A4) conditions. It then resamples 21 whole strips jointly across conditions, with replacement, 10,000 times. Rates use the pooled counts within a draw. The paired percentile intervals are conditional on the fitted models and original lists. For example, PatchCore has 552 same-block and 8 different-block matches under A4, versus 494 and 207 under A2. Its net gain is (58 + 199) / 747 = 34.4 percentage points.
 
-Use `dual_queue.qualification.difference_maps` to apply the six-reference subtraction to registered score maps of your own. The example reproduces the statistical comparison from aggregate counts. Repeating inference on the original roll would require the private images and fitted models.
+## Run the comparison on registered score maps
+
+For a single target, `dual_queue.qualification.difference_maps(query, bank)` subtracts the pixelwise median of six aligned score maps. For two passes, `dual_queue.same_column` implements Algorithm 1 and the two Table IV controls. It takes fixed, registered score maps. It does not require a particular detector or any defect labels.
+
+```python
+from dual_queue.same_column import plan_references, inspect_scores
+
+# The same physical block has the same key on passes 0 and 1.
+# keys are (strip, column_group, original_row_ordinal) tuples.
+plan = plan_references(targets=target_keys, eligible=eligible_keys)
+result = inspect_scores(plan, lambda side, key: scores[side, key], mask=inner, k=747)
+for arm, row in result.items():
+    print(arm, row["R_same"], row["R_wrong"], row["delta_R"])
+```
+
+Assign row ordinals before filtering. Use a distinct key for each physical block. Include only blocks observed on both passes. Provide at least two groups per strip, an equal number of targets per group (at least two), and at least six eligible non-targets of each parity per group. The planner excludes all targets. The first pass draws from odd rows and the second from even rows. For A2 it shifts whole banks by half the group count within a strip. A4 retains the bank from the original track. A0 uses raw scores.
+
+Choose a list length that all three arms can fill on each pass. The paper used 747 marks for 1,536 pairs. The default suppression and matching distances are 8 and 6 pixels, respectively. `R_wrong` is the different-block match fraction. `first` and `second` contain score, index into `plan.targets`, row and column. The original detector weights and production scans remain private.
 
 ## Reproduce Table V and Figure 4
 
-Run `python examples/reproduce_reader_results.py` with the Python standard library. The script reconstructs the Table V point estimates by averaging over the three fits. Each fit provides aggregate counts at each of the 366 list lengths in `figures/table_v_curves.csv`. The paired columns count sites shared with the column-matched list. For example, all 13 boundary sites on the raw PatchCore list in fit 1 at length 243 also appear on its column-matched list. The paired intervals in Table V use the private grouping of sites by block. We average each site's outcomes across fits before resampling the graded blocks.
+Run `python examples/reproduce_reader_results.py` with NumPy installed. The script reconstructs the Table V point estimates by averaging three fits. Each fit provides counts at 366 list lengths in `figures/table_v_curves.csv`. For example, all 13 boundary sites on the original PatchCore list at length 243 in fit 1 also appeared on its column-matched list.
+
+The script independently recovers the paired 95% intervals from `figures/table_v_block_histogram.csv`. Each row counts blocks with the same number of graded sites and the same total difference in hits across the 366 list lengths and three fits. For each comparison the script expands the frequencies in lexicographic order, samples whole blocks with replacement 20,000 times (NumPy PCG64, seed 20261212), and takes the 2.5th and 97.5th percentiles. This preserves the three fits together on each block. The script checks the resulting point estimates against the independent list counts. The intervals describe the sites graded by readers, conditional on the fitted models and lists.
 
 For Figure 4, the script adds the change in same-block matches to the reduction in different-block matches at each density. The source file `figures/figure_4_counts.csv` also includes the 3- and 9-pixel checks reported in Supplement S2f. No roll images, coordinates or per-site grades are included.
 
@@ -194,14 +216,12 @@ The example computes D_pub and DoG directly. Given native-size external INP maps
 ## Figures
 
 ```bash
-python figures/make_fig4_bank_ablation.py
-python figures/make_fig5_operating.py
-python figures/make_fig6_qualification.py
-python figures/make_fig7_ladder.py
+python figures/make_figure_4.py
 ```
 
-These scripts archive the earlier aggregate result plots (`figures/figure_data.json` into `figures/out/`).
-For the current article, Fig. 4 uses aggregated counts in Section S2f and Fig. 7 uses the allocation experiment in Section S5. Figures 1–3, 5 and 6 include production data and are omitted from this repository.
+Fig. 4 uses the counts from Section S2f. Fig. 7 shows the allocation experiment in Section S5. Figures 1–3, 5 and 6 contain production data and are omitted here. In the online repository the historical scripts and tables under `figures/archive/` use the numbering of an earlier draft. They are excluded from the submission ZIP.
+
+The MIT copyright notice covers the software. The author list for the article appears in the manuscript.
 
 ## Supplementary results
 
