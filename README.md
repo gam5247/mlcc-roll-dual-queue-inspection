@@ -17,9 +17,10 @@ From this directory, with NumPy installed, run
 python examples/reproduce_table_iv.py
 python examples/reproduce_block_rank.py
 python examples/reproduce_reader_results.py
+python examples/reproduce_candidate_panel.py
 ```
 
-The first script compares recurrence on original and substitute blocks (Table IV). The second asks whether unmodified scores from another detector identify the original block (Fig. 5) and recomputes the predicted-line comparison (Table VI). The third reproduces the workload and reader-site results (Fig. 4 and Table V). These scripts use anonymous aggregates. They do not download weights or read production images.
+The first script compares recurrence on original and substitute blocks (Table IV). The second asks whether unmodified scores from another detector identify the original block (Fig. 5) and recomputes the predicted-line comparison (Table VI). The third reproduces the workload and reader-site results (Fig. 4 and Table V(b)). The fourth recomputes mean AP and counts among previously reviewed candidates (S4g) from per-fit aggregates. They do not download weights or read production images.
 
 To analyze another pair of registered scans, start with [the paired test](src/dual_queue/same_column.py) and [the block comparison](src/dual_queue/block_rank.py). The repository name refers to the earlier two-queue experiment now documented in Supplement S5.
 
@@ -63,7 +64,7 @@ Choose a list length that all three arms can fill on each pass. The paper used 7
 
 Run `python examples/reproduce_table_iv.py` from the repository root with NumPy installed. This takes no image data, trained models or GPU. The script reads `figures/table_iv_counts.csv`. Each row gives a model, reference arm, anonymous strip index, number of first-pass marks, and two match counts. The same mark can match both the original and the substitute block.
 
-The script recomputes the three rates for each detector under the raw (A0), roll-wide (A1), other-column (A2), matched (A4) and pooled-track references. It then resamples 21 whole strips jointly across conditions, with replacement, 10,000 times. Rates use the pooled counts within a draw. The paired percentile intervals are conditional on the fitted models and original lists. For example, PatchCore has 552 same-block and 8 different-block matches under A4, versus 494 and 207 under A2. Its net gain is (58 + 199) / 747 = 34.4 percentage points.
+The script also reconstructs the simultaneous intervals across eight contrasts in S2b using `reference_totals.csv`. It recomputes the three rates for each detector under the raw (A0), roll-wide (A1), other-column (A2), matched (A4) and pooled-track references. It then resamples 21 whole strips jointly across conditions, with replacement, 10,000 times. Rates use the pooled counts within a draw. The paired percentile intervals are conditional on the fitted models and original lists. For example, PatchCore has 552 same-block and 8 different-block matches under A4, versus 494 and 207 under A2. Its net gain is (58 + 199) / 747 = 34.4 percentage points.
 
 ## Reproduce Figure 5 and Table VI
 
@@ -73,15 +74,17 @@ For your own registered test maps, call `dual_queue.block_rank.block_rank(plan.t
 
 For Table VI the 451 selected paths derive from the visible line ends outside the engraving. `path_histogram.csv` lists the frequencies of joint trajectory totals in half units. For each method and metric the script expands 321 trajectories in file order, resamples complete trajectories together across the three arms, and divides the summed totals by twice the number of sampled segments. The first comparator is a win over a parallel line. At fixed budgets each segment contributes its central hit indicator minus the average of the two parallel indicators. `path_counts.csv` gives the underlying win or line-hit counts. `path_background.csv` gives the reference-only position check. None of the predicted interior lines carries a human defect grade.
 
-## Reproduce Table V and Figure 4
+## Reproduce Table V(b) and Figure 4
 
-Run `python examples/reproduce_reader_results.py` with NumPy installed. The script reconstructs the Table V point estimates by averaging three fits. Each fit provides counts at 366 list lengths in `figures/table_v_curves.csv`. For example, all 13 boundary sites on the original PatchCore list at length 243 in fit 1 also appeared on its column-matched list.
+Run `python examples/reproduce_reader_results.py` with NumPy installed. The script reconstructs the Table V(b) point estimates by averaging three fits. Each fit provides counts at 366 list lengths in `figures/table_v_curves.csv`. For example, all 13 boundary sites on the original PatchCore list at length 243 in fit 1 also appeared on its column-matched list.
 
 The script independently recovers the paired 95% intervals from `figures/table_v_block_histogram.csv`. Each row counts blocks with the same number of graded sites and the same total difference in hits across the 366 list lengths and three fits. For each comparison the script expands the frequencies in lexicographic order, samples whole blocks with replacement 20,000 times (NumPy PCG64, seed 20261212), and takes the 2.5th and 97.5th percentiles. This preserves the three fits together on each block. The script checks the resulting point estimates against the independent list counts. The intervals describe the sites graded by readers, conditional on the fitted models and lists.
 
 For Figure 4, the script adds the change in same-block matches to the reduction in different-block matches at each density. The source file `figures/figure_4_counts.csv` also includes the 3- and 9-pixel checks reported in Supplement S2f. No roll images, coordinates or per-site grades are included.
 
-## The fixed reader panel (Supplement S4g)
+## Reproduce Table V(a) from the fixed reader panel (Supplement S4g)
+
+Run `python examples/reproduce_candidate_panel.py` to display the panel counts, recompute the changes in mean AP and read the archived confidence intervals.
 
 All 345 previously nominated boundary candidates on the sampled blocks received grades. To score each detector, we required a nomination by a method using neither that detector nor the same-column pixel or local feature controls. Co-nominations were allowed. The resulting sets vary by detector. Each comparison keeps the locations fixed and uses the maximum within a disk of radius 8 pixels. Weighted AP uses the inverse block sampling fractions in S4g. R-precision uses the unweighted number of clear sites as the list length. For example, among 215 PatchCore candidates, 25 had clear boundary contact. The first 25 under the matched reference included 14, 13 and 15 such sites in the three fits. The corresponding counts before subtraction were 8, 10 and 10.
 
@@ -244,7 +247,8 @@ src/dual_queue/
   synthetic.py         synthetic periodic line-scan roll (no production data)
 examples/
   demo_synthetic_roll.py     pixel and feature branches and overlap checks on a synthetic roll
-  reproduce_reader_results.py  Table V estimates and paired intervals, plus Fig. 4
+  reproduce_reader_results.py  Table V(b) estimates and paired intervals, plus Fig. 4
+  reproduce_candidate_panel.py  S4g fit means and counts on the fixed panels
   reproduce_block_rank.py     Fig. 5, Table VI and shared-reference sensitivity
   reproduce_table_iv.py       paired strip bootstrap from public counts
   public_tail_summation.py   external dataset check on an MVTec-AD-style folder

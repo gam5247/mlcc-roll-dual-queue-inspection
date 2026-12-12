@@ -124,7 +124,7 @@ The confirmatory re-scan test was locked prior to inference (2026-12-12 UTC, Num
 | EfficientAD-S | +8.97 [3.96, 13.70] | −8.84 [−14.18, −2.22] | +17.80 [6.93, 27.22] |
 | Dinomaly | +4.55 [0.36, 8.27] | −8.70 [−15.22, −3.28] | +13.25 [6.36, 19.38] |
 
-**Paired reference effects.** Symmetric parity effects average the original and parity-swapped assignments without doubling effective sample size. The last column reports the leave-one-strip-out range across the 21 strips and the count of strips with positive contrast. Simultaneous 95% intervals across the four detectors (critical factor 2.624) for primary A4 − A2 remain strictly positive: INP-Former [12.07, 26.75], PatchCore [22.64, 46.17], EfficientAD-S [4.28, 31.33], and Dinomaly [4.52, 21.99] pp.
+**Paired reference effects.** Symmetric parity effects average the original and parity-swapped assignments without doubling effective sample size. The last column reports the leave-one-strip-out range across the 21 strips and the count of strips with positive contrast. As a sensitivity check, we computed simultaneous 95% intervals for eight contrasts (A4 and A5 versus A2 for each of four detectors). We centered each strip draw at its observed contrast and divided by its bootstrap standard deviation. The 95th percentile of the maximum absolute standardized difference was 2.624. The intervals use the observed estimate plus or minus this factor times its bootstrap standard deviation. For A4 minus A2 they were INP-Former [12.07, 26.75], PatchCore [22.64, 46.17], EfficientAD-S [4.28, 31.33], and Dinomaly [4.52, 21.99] pp.
 
 | Detector | Contrast | ΔR (pp) | 192-group 95% CI | 21-strip 95% CI | 7-rot. ΔR [strip CI] | Leave-1-strip range (pos.) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
@@ -721,7 +721,7 @@ Across the three fresh-block strata (24/24 weight 1.000, 40/147 weight 3.675, 60
 | D+INP ‖ LF | 75.98 | 61.63 | 94 |
 | D+Di ‖ LF | 84.81 | 62.51 | 96 |
 
-### S4e. Reference subtraction on reader-graded sites (Table V)
+### S4e. Reference subtraction on reader-graded sites (Table V(b))
 
 We ranked all 1,000 targets for each model, fit and reference. Only the 124 blocks selected for reading contribute graded sites. A peak can claim only the nearest unclaimed site within 8 px in its block. We match separately to the 31 clear boundary sites and the 28 confirmed wall spots. Broad denotes the 92 clear or faint boundary sites. The later allocation experiment in S5 uses the original learned maps with D and LF.
 
@@ -835,7 +835,7 @@ Longer training improved raw boundary counts for all three models. The additiona
 
 At 243 marks with exact merging, each of the three fits of each detector found more graded sites with matched references than with raw scores. The gains ranged from one to ten boundary sites and two to six wall sites. With 8-px suppression the corresponding ranges were one to ten and two to seven. Cross and Matched tied in some fits.
 
-### S4g. Reordering a fixed set of human-graded boundary candidates
+### S4g. Reordering a fixed set of human-graded boundary candidates (Table V(a))
 
 This exploratory comparison keeps the reviewed locations fixed. All 345 boundary candidates on the 124 sampled blocks received a human grade. The 345 sites occurred on 103 blocks. Of these sites, 31 showed clear contact, 61 faint or ambiguous contact, eight a mark confined to bare metal and 245 no local mark. Only clear contact counts as positive in the main comparison. We excluded the wall panel because only a sample of the wall candidates received grades.
 

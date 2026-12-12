@@ -103,24 +103,39 @@ def path_contrasts():
             yield name, metric, 100*z[:,1:].sum(0)/451, compare(z[:,[0,3]],z[:,[0,2]],w)[0]
 
 
+def estimate(row):
+    x, y, d, lo, hi = row
+    return f"{x:.1f}% / {y:.1f}% | {d:+.1f} pp [{lo:.1f}, {hi:.1f}]"
+
+
 def main():
     high = strip_rows("workload_rows.csv", ("model","arm","K"), ("n","same","other"))
     w = bootstrap(21)
-    print("Original-block matches, 1495 marks, observed percentages and changes")
+    print("Original-block matches at 1,495 marks | matched / comparator | difference [95% CI]")
     for name in MODELS:
         for ref in ("A0","A2"):
-            print(name, ref, np.round(compare(high[name,"A4","1495"], high[name,ref,"1495"], w)[0], 2))
-    print("Fig. 5 and S2. Matched / cross-column / change [95% strip interval]")
+            print(f"{name} vs {ref} |",estimate(compare(high[name,"A4","1495"], high[name,ref,"1495"], w)[0]))
+    print("\nFig. 5 and S2g | matched / cross-column | difference [95% strip CI]")
+    labels = {"rank":"original first", "control":"first at spatial controls",
+              "pair":"pairwise wins", "phase":"closest phase wins",
+              "reverse":"original first with passes reversed"}
     for name, entry in figure_data().items():
-        for key in ["rank", "control", "pair", "phase", "reverse"]:
-            print(name, key, np.round(entry[key], 2))
-        print(name, "first place by list size", np.round(entry["budgets"], 2))
+        print(name)
+        for key, label in labels.items():
+            print(f"  {label} | {estimate(entry[key])}")
+        print(f"  first, matched / raw | {estimate(entry['raw'])}")
+        for k, row in zip((186,373,747,1495),entry["budgets"]):
+            print(f"  first at {k} marks | {estimate(row)}")
+    print("\nReference overlap (S2g) and pooled template (Table IV)")
     for name, shared, pooled in donor_contrasts():
-        print(name, "same: shared vs disjoint", np.round(shared, 2))
-        print(name, "gap: six vs all eligible", np.round(pooled, 2))
-    print("Table VI and S3. Raw, cross, matched, change from cross [95% trajectory interval]")
+        print(name,"original, shared / disjoint |",estimate(shared))
+        print(name,"net, six / pooled (pp) |",estimate(pooled).replace("%",""))
+    print("\nTable VI and S3f | raw / cross / matched | matched minus cross [95% trajectory CI]")
     for name, metric, rates, diff in path_contrasts():
-        print(name, metric, np.round(np.r_[rates, diff[2:]], 2))
+        label="line wins" if metric=="pair" else f"net hits at {metric} marks/MP"
+        units="%" if metric=="pair" else " pp"
+        columns=" / ".join(f"{x:.1f}{units}" for x in rates)
+        print(f"{name} {label} | {columns} | {diff[2]:+.1f} pp [{diff[3]:.1f}, {diff[4]:.1f}]")
 
 
 if __name__ == "__main__":

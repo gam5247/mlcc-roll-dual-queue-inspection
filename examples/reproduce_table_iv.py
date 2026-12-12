@@ -35,17 +35,40 @@ def rates(counts):
     return np.column_stack([same, other, same - other]) * (100.0 / n[:, None])
 
 
-def compare(counts, baseline="A2"):
+def resamples():
     rng = np.random.default_rng(20261212)
     # The original analysis sampled column groups first, then strips on the
     # same random stream. Advance that stream to reproduce the strip draws.
     rng.multinomial(192, np.full(192, 1 / 192), size=10000)
-    draws = rng.multinomial(21, np.full(21, 1 / 21), size=10000)
+    return rng.multinomial(21, np.full(21, 1 / 21), size=10000)
+
+
+def compare(counts, baseline="A2"):
+    draws = resamples()
     for name, arms in counts.items():
         point = {arm: rates(arms[arm].sum(0, keepdims=True))[0] for arm in ARMS}
         samples = {arm: rates(draws @ arms[arm]) for arm in (baseline, "A4")}
         change = samples["A4"] - samples[baseline]
         yield name, point, point["A4"] - point[baseline], np.percentile(change, [2.5, 97.5], axis=0)
+
+
+def simultaneous():
+    """Supplement S2b. Near and distant references vs reassignment for all four models."""
+    data = read_counts(DATA.with_name("reference_totals.csv"))
+    w = resamples()
+    keys, estimates, samples = [], [], []
+    for model, arms in data.items():
+        for arm in ("A4", "A5"):
+            keys.append((model,arm))
+            estimates.append(rates(arms[arm].sum(0,keepdims=True))[0,2] -
+                             rates(arms["A2"].sum(0,keepdims=True))[0,2])
+            samples.append(rates(w @ arms[arm])[:,2] - rates(w @ arms["A2"])[:,2])
+    centered = np.column_stack(samples) - estimates
+    sd = centered.std(axis=0,ddof=1)
+    critical = np.percentile(np.max(np.abs(centered/sd),axis=1),95)
+    print(f"Simultaneous sensitivity, eight contrasts, multiplier {critical:.3f}")
+    for (model,arm),v,s in zip(keys,estimates,sd):
+        print(f"{model} {arm} - A2, net pp: {v:.2f} [{v-s*critical:.2f}, {v+s*critical:.2f}]")
 
 
 if __name__ == "__main__":
@@ -61,3 +84,4 @@ if __name__ == "__main__":
     for ref in ("A0", "A1", "Pool"):
         for name, _, change, interval in compare(counts,ref):
             print(name, ref, " ".join(f"{change[j]:+.1f} [{interval[0,j]:.1f}, {interval[1,j]:.1f}]" for j in (0,2)))
+    simultaneous()
