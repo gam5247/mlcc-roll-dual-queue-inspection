@@ -348,7 +348,7 @@ Each seam with an edge reference supplies paired views of the same surface throu
 
 ### S3b. P1 transplanted contrast ladder (Ladder-170, 32 marks/MP, r = 8)
 
-The 85 Wall-85 donors supply two placements into other strips each (170 targets from 79 source blocks), extracted against other-column repeats. Sham transplants the homologous patch from each donor's first repeat (no confirmed defect) and measures a cross-column floor rather than a specificity ranking. α50 is the contrast at which an isotonic fit reaches 85/170 targets (95% source-block bootstrap CI). Hit columns use r = 8; r = 0 differed only at full contrast for Di (156) and D+INP ‖ LF (160).
+The 85 Wall-85 donors supply two placements into other strips each (170 targets from 79 source blocks), extracted against other-column repeats. For each sham we extracted the profile at the same position on the first neighboring repeat and added it at its original amplitude. Net hits compare the half-contrast wall spot with that unscaled neighboring profile on the same target. α50 is the contrast at which an isotonic fit reaches 85/170 targets (95% source-block bootstrap CI). Hit columns use r = 8; r = 0 differed only at full contrast for Di (156) and D+INP ‖ LF (160).
 
 | Method | α=0 | 0.25 | 0.5 | 1 | Sham r0/r8 | α50 r0→r8 | α50 r8 95% CI |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -981,8 +981,8 @@ Each learned baseline received 512 unverified normal training blocks and 64 vali
 
 | Device and scoring boundary | Method | Naive (ms/block) | Cached (ms/block) |
 |---|---|---:|---:|
-| L40S, pixels to list | diff(P+Di) ‖ LF | 817.4 | 158.1 |
-| L40S, pixels to list | diff(E+Di) ‖ LF | 940.2 | 180.2 |
+| L40S, registration through final list | diff(P+Di) ‖ LF | 817.4 | 158.1 |
+| L40S, registration through final list | diff(E+Di) ‖ LF | 940.2 | 180.2 |
 | RTX 5060, registered inputs, standalone | diff(P+Di) | 1340.4 | 200.9 |
 
 ### S6c. Nine-slot streaming ring buffer verification
