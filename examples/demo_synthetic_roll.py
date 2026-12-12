@@ -4,11 +4,11 @@ Example of the pixel and feature branches (Sections IV and V).
 For the learned-map comparison in Algorithm 1 see dual_queue.same_column.
   1. render a synthetic strip with column-group optics, wrap-around and seeded wall spots and touching marks;
   2. register blocks per column group, scale them to L_c and build the six-repeat same-column bank (Eq. (1));
-  3. compute D (Eqs. (3)-(6)) and LF (Eq. (7)) with calibration on random unlabeled blocks;
-  4. build review lists at a fixed budget: D, LF, the tail sum D+LF (Eq. (8) form) and D || LF with exact
-     (r = 0) and pooled 8-px (r = 8) merging (Eq. (10)), in fixed-cut and exact-budget modes;
+  3. compute D (Eqs. (7)-(10)) and LF (Eq. (11)) with calibration on random unlabeled blocks;
+  4. build review lists at a fixed budget: D, LF, the tail sum D+LF (Supplement S5a) and D || LF with exact
+     (r = 0) and pooled 8-px (r = 8) merging (Supplement S5a), in fixed-cut and exact-budget modes;
   5. compare recurrence on original and substitute blocks with disjoint repeat donors
-     (Eqs. (12)-(13)), Q2 column balance (Eq. (14)) and a P1 transplanted contrast ladder (Eq. (15));
+     (Eqs. (4)-(5)), Q2 column balance (Supplement S5d) and a P1 transplanted contrast ladder (Eq. (6));
   6. repeat D with a bank taken from other sensor-column groups.
 
 Default runs use a lightweight seeded random encoder for LF so the demo finishes in seconds on a CPU;
@@ -144,7 +144,7 @@ def run(seed: int = 0, budget: float = 64.0, use_wrn: bool = False, verbose: boo
     ev = [i for i in res_ids if i not in cal_set]
     s_cal, s_ev = len(cal) * n_inner / 1e6, len(ev) * n_inner / 1e6
 
-    # ---------------------------------------- D (Eqs. (1)-(6)) and LF (Eq. (7))
+    # ---------------------------------------- D (Eqs. (1) and (7)-(10)) and LF (Eq. (11))
     pq = PixelQueue(X, L, recs, inner)
     Dmap = pq.fit(res_ids, [banks[i] for i in res_ids], cal)
     enc = WideResNetEncoder() if use_wrn else LightweightEncoder()

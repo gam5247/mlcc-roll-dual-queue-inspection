@@ -1,11 +1,11 @@
-"""Pixel residual queue D (Section IV-C, Eqs. (1) and (3)-(6)).
+"""Pixel residual queue D (Section IV-A and Appendix A, Eqs. (1) and (7)-(10)).
 
 Eq. (1)  e_i = X_i - med_{j in N_i} X_j                                   (signed residual)
-Eq. (3)  a_i = (2 pi sigma^2 / L_c) (G_sigma * e_i),  R_pt = |e_i| / s_ec,  R_ar = |a_i| / s_ac
-Eq. (4)  s_zc(u) = max(eps_z, 1.4826 MAD_{k in c} z_k(u)),  eps_e = 0.6, eps_a = 0.02
-Eq. (5)  T_gamma(v; C) = -log[(#{c' in C : c' >= v} + gamma) / (|C| + 1)]
+Eq. (7)  a_i = (2 pi sigma^2 / L_c) (G_sigma * e_i),  R_pt = |e_i| / s_ec,  R_ar = |a_i| / s_ac
+Eq. (8)  s_zc(u) = max(eps_z, 1.4826 MAD_{k in c} z_k(u)),  eps_e = 0.6, eps_a = 0.02
+Eq. (9)  T_gamma(v; C) = -log[(#{c' in C : c' >= v} + gamma) / (|C| + 1)]
 Supplement S1: T* = T_{1/2} plus log[1 + (v - m) / max(m - m', 1e-6)] above the calibration maximum m
-Eq. (6)  V_i = max(T_1/2(R_pt; C_pt), T_1/2(R_ar; C_ar)), D_i = T_1(V_i; C_V)
+Eq. (10)  V_i = max(T_1/2(R_pt; C_pt), T_1/2(R_ar; C_ar)), D_i = T_1(V_i; C_V)
 The legacy function U() computes the extrapolated intermediate in S1. Its final D scores are equivalent.
 
 G_sigma is a unit-sum 25 x 25 Gaussian with sigma = 3 px and reflect-101 padding. No parameter is learned.
@@ -30,14 +30,14 @@ def signed_residual(x: np.ndarray, bank: np.ndarray) -> np.ndarray:
 
 
 def area_residual(e: np.ndarray, L_c: float, sigma: float = AREA_SIGMA, ksize: int = AREA_KSIZE) -> np.ndarray:
-    """Eq. (3), area branch: optical-equivalent area a_i in units of L_c (signed)."""
+    """Eq. (7), area branch: optical-equivalent area a_i in units of L_c (signed)."""
     g = cv2.GaussianBlur(np.ascontiguousarray(e, np.float32), (ksize, ksize), sigma,
                          borderType=cv2.BORDER_REFLECT_101)
     return (2.0 * np.pi * sigma ** 2 / float(L_c)) * g
 
 
 def site_scale(z_stack: np.ndarray, floor: float) -> np.ndarray:
-    """Eq. (4): per-site floored MAD over the valid residual blocks of one column group.
+    """Eq. (8): per-site floored MAD over the valid residual blocks of one column group.
 
     z_stack has shape (n_blocks, H, W); the MAD is taken about the site median across blocks.
     """
@@ -79,7 +79,7 @@ class TailCalibration:
         return (self.n - rank).reshape(v.shape)
 
     def tail(self, v: np.ndarray, gamma: float) -> np.ndarray:
-        """Eq. (5): T_gamma(v; C)."""
+        """Eq. (9): T_gamma(v; C)."""
         return -np.log((self.count_ge(v) + float(gamma)) / (self.n + 1.0))
 
     def t1(self, v: np.ndarray) -> np.ndarray:
@@ -113,12 +113,12 @@ class PixelResidualScorer:
         return e, area_residual(e, L_c, self.sigma, self.ksize)
 
     def group_scales(self, e_stack: np.ndarray, a_stack: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
-        """Eq. (4) for both branches of one column group."""
+        """Eq. (8) for both branches of one column group."""
         return site_scale(e_stack, self.eps_e), site_scale(a_stack, self.eps_a)
 
     @staticmethod
     def branches(e: np.ndarray, a: np.ndarray, s_e: np.ndarray, s_a: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
-        """Eq. (3): point and area branch ratios."""
+        """Eq. (7): point and area branch ratios."""
         return np.abs(e) / s_e, np.abs(a) / s_a
 
     # ---------------------------------------------------------------- calibration
@@ -135,7 +135,7 @@ class PixelResidualScorer:
         return np.maximum(self.C_pt.tstar(R_pt), self.C_ar.tstar(R_ar))
 
     def score(self, R_pt: np.ndarray, R_ar: np.ndarray, mask: Optional[np.ndarray] = None) -> np.ndarray:
-        """Eq. (6) via the equivalent extrapolated intermediate in Supplement S1.
+        """Eq. (10) via the equivalent extrapolated intermediate in Supplement S1.
 
         With a mask (broadcast over leading block axes) only the masked pixels are scored; the others are set
         to 0, the lowest possible tail score, so that peaks are never taken outside the inspected area.

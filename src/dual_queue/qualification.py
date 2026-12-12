@@ -1,11 +1,11 @@
-"""Self-overlap qualification and known-position probes (Section V, Eqs. (12)-(15)).
+"""Self-overlap qualification and known-position probes (Section V, Eqs. (4)-(6) and Supplement S5d).
 
-Q1  Eq. (12)  R_{1->2} = sum_p m_p / sum_p |M^(1)_p|, m_p = maximum one-to-one matching within 6 px.
-    Eq. (13)  Delta R = R_same - R_diff, the comparator being another sampled block of the same strip and
+Q1  Eq. (4)  R_{1->2} = sum_p m_p / sum_p |M^(1)_p|, m_p = maximum one-to-one matching within 6 px.
+    Eq. (5)  Delta R = R_same - R_diff, the comparator being another sampled block of the same strip and
               column group (cyclic one-step rotation). In the strict mode the two captures draw disjoint
               repeat donors by the parity of their physical row ordinal and every sampled surface is excluded.
-Q2  Eq. (14)  rho_sharp = (N_s / S_s) / (N_b / S_b) over the sharpest and softest column-group quintiles.
-P1  Eq. (15)  X^(kappa) = X + kappa s, kappa in {0, 1/4, 1/2, 1}; kappa_50 from an isotonic fit.
+Q2  Supplement S5d  rho_sharp = (N_s / S_s) / (N_b / S_b) over the sharpest and softest column-group quintiles.
+P1  Eq. (6)  X^(kappa) = X + kappa s, kappa in {0, 1/4, 1/2, 1}; kappa_50 from an isotonic fit.
 """
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ def max_matching(p: np.ndarray, q: np.ndarray, radius: float = REFIRE_RADIUS) ->
 
 def refire_rate(first: Sequence[np.ndarray], second: Sequence[np.ndarray],
                 radius: float = REFIRE_RADIUS) -> Tuple[float, int, int]:
-    """Eq. (12): pooled forward re-fire rate. Pairs without first-capture marks enter neither sum.
+    """Eq. (4): pooled forward re-fire rate. Pairs without first-capture marks enter neither sum.
 
     Returns (rate, sum of m_p, sum of |M^(1)_p|).
     """
@@ -86,7 +86,7 @@ def wrong_object_partners(pair_keys: Sequence[Hashable], strata: Sequence[Hashab
 
 def delta_r(first: Sequence[np.ndarray], second: Sequence[np.ndarray], partners: Sequence[Optional[int]],
             radius: float = REFIRE_RADIUS) -> Dict[str, float]:
-    """Eq. (13) on the pairs that have a wrong-object partner."""
+    """Eq. (5) on the pairs that have a wrong-object partner."""
     keep = [k for k, p in enumerate(partners) if p is not None]
     same, _, _ = refire_rate([first[k] for k in keep], [second[k] for k in keep], radius)
     wrong, _, _ = refire_rate([first[k] for k in keep], [second[partners[k]] for k in keep], radius)
@@ -116,7 +116,7 @@ def edge_gradient_energy(block: np.ndarray, top_fraction: float = 0.1) -> float:
 
 def rho_sharp(group_energy: Mapping[Hashable, float], group_marks: Mapping[Hashable, int],
               group_area_mp: Mapping[Hashable, float], quantile: float = 0.2) -> Dict[str, float]:
-    """Eq. (14): mark density of the sharpest relative to the softest column-group quintile.
+    """Supplement S5d: mark density of the sharpest relative to the softest column-group quintile.
 
     Groups are ranked by their (median) edge-gradient energy. The ratio measures how review workload
     concentrates across sensor tracks; it is neither a false-alarm rate nor evidence of optical causation.
@@ -134,7 +134,7 @@ def rho_sharp(group_energy: Mapping[Hashable, float], group_marks: Mapping[Hasha
 
 # ------------------------------------------------------------------------------------------------------- P1
 def transplant(x: np.ndarray, signal: np.ndarray, kappa: float) -> np.ndarray:
-    """Eq. (15): X^(kappa) = X + kappa s on the 8-bit crop, stored as rounded and clipped fixed point."""
+    """Eq. (6): X^(kappa) = X + kappa s on the 8-bit crop, stored as rounded and clipped fixed point."""
     return np.clip(np.rint(np.asarray(x, np.float64) + kappa * np.asarray(signal, np.float64)), 0, 255).astype(np.float32)
 
 

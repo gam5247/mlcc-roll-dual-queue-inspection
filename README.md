@@ -9,103 +9,27 @@ An inspection system can repeatedly flag the same cell corner on different block
 
 One scan supplies two checks. At a strip seam, two sets of sensor columns see the same surface. In the part of the scan that extends beyond one turn, we can match a detection to the same physical block or to a different block in the same columns. We use disjoint physical reference blocks on the two passes.
 
-- **Same-column subpixel repeat bank.** Blocks are grouped by strip and sensor column, registered to
-  the group's median template by a subpixel translation (Lanczos-4 recrop) and scaled to the group's metal
-  level. Six circumferential repeats imaged by the same sensor columns form the reference, so column-specific
-  gain, offset, blur, and edge phase largely cancel.
-- **Pixel residual D.** Point and optical-equivalent area branches of the signed residual,
-  per-site MAD scaling, and empirical tail calibration (T_1/2 and T_1). Nothing is learned.
-- **Local feature reference LF.** Frozen Wide-ResNet-50-2 features (layers 2–3, threefold
-  input, 256-D random projection) compared only with the same six repeats, with a ±1-token search.
-- **Same-column score differencing for learned detectors.** Subtracts the pixelwise median of the six same-column donor anomaly maps, reducing responses shared across a track; implementable in 44.8 MiB per strip with a nine-slot streaming ring buffer.
-- **Review-budget allocation (U, S, B, R, Q).** Pixel-scale scores (U = D+INP or D+Di) and feature-scale scores (F from LF) are compared under pixel summation (U), unweighted summation (S = U+LF), scale-balanced summation (B = U/2+LF), recalibrated summation (R = T_1(U)+LF), and parallel quota splitting (Q = U ‖ LF), merged with pooled 8-px suppression (r = 8) in fixed-cut (deployment) and exact-budget (equal workload) modes.
-- **Repeat scans and independent signal checks.** Q1 compares same-block and different-block matches on repeat scans. Q2 compares the number of marks per unit area across the field of view. P1 tests weak transplanted signals against sham placements. P2 follows natural scratches across the pattern.
+## Reproduce the main comparisons
 
-- **External periodic-texture boundary check (Section VI-F, Supplement S7).** Column-restricted (dx = 0) vs multidirectional repeats on AITEX, plus archived pixel-scale tail-summation checks (D_pub+INP) on AITEX, LangFabric, and MVTec AD grid.
+From this directory, with NumPy installed, run
 
-D and LF need no roll-specific network training: D is built from the scan's own same-column repeats with
-per-site MAD scaling and empirical tail calibration, and LF compares frozen ImageNet features with the same
-repeats. The optional pixel complements (INP-Former and Dinomaly) train on unlabeled blocks.
+```bash
+python examples/reproduce_table_iv.py
+python examples/reproduce_block_rank.py
+python examples/reproduce_reader_results.py
+```
+
+The first script compares recurrence on original and substitute blocks (Table IV). The second asks whether unmodified scores from another detector identify the original block (Fig. 5) and recomputes the predicted-line comparison (Table VI). The third reproduces the workload and reader-site results (Fig. 4 and Table V). These scripts use anonymous aggregates. They do not download weights or read production images.
+
+To analyze another pair of registered scans, start with [the paired test](src/dual_queue/same_column.py) and [the block comparison](src/dual_queue/block_rank.py). The repository name refers to the earlier two-queue experiment now documented in Supplement S5.
 
 ## Results on one production roll
 
 At 747 marks per pass on 1,536 held-out block pairs, the six-block column-matched reference increased net repeatability over a six-block cross-column reference by 13.3 to 34.4 percentage points across four detectors. For PatchCore, 205 of the 747 raw marks also matched a different block. After subtraction, eight did.
 
+In a follow-up, two other detectors scored these locations on the second pass using their unmodified maps. For locations from PatchCore, the original block ranked first among eight in 39.6% of comparisons with raw selection, 39.3% with cross-column selection and 66.4% with matched selection. The test measures block identity. A stable engraving variation can also be identifiable.
+
 We also ranked 1,000 blocks from this roll and checked sites that had already been graded on 124 of them. In the first fit at 243 marks, column-matched PatchCore retained all 13 boundary sites found by its original scores and recovered ten more. For wall spots it retained four and recovered seven more. These counts describe the graded sites, not the total number of flaws on the roll. The two site sets overlap and are scored separately.
-
-## Application to a limited review list
-
-The allocation experiment uses D and LF with the original learned maps. It is separate from the comparison of reference subtraction above.
-
-Across review-budget rules (three-fit means where applicable, unified r = 8; Tables VI–VIII of the manuscript and Sections S5–S6 of the supplement), parallel quotas (Q) bring clear touching marks into short lists, scale-balanced summation (B = U/2+LF) matches Q closely in mean touching recall over K = 121–486 while leading at larger budgets, and pixel summation (U) preserves the deepest ranking for weak wall signals. Resident times are medians of three warm runs on 20 prelocalized blocks (48 GB L40S, batch 1; RTX 5060 staging controls appear in Section S6), extrapolated to 179,927 blocks.
-
-| Tier / Rule | Pixel / Feature setup | L40S ms/block (h/roll) | Boundary hits at K=243 (mean recall over K=121–486) | Wall-113 fix / K=624 | Q1 A4 ΔR (1,536 pairs) |
-|---|---|---:|---:|---:|---:|
-| D ‖ LF (cold start) | D and LF, no roll-specific fitting | 77.1 (3.86) | 21 (70.0%) | 80 / 58 | 47.4 pp |
-| INP Q (D+INP ‖ LF) | D+INP and LF, 1:1 split | 102.7 (5.13) | 26.0 (83.8%) | 94.0 / 68.0 | 59.2 pp |
-| INP B (U/2+LF) | Scale-balanced sum | — | 24.0 (82.4%) | 95.0 / 71.0 | 57.3 pp |
-| Di Q (D+Di ‖ LF) | D+Di and LF, 1:1 split | 178.5 (8.92) | 26.0 (81.4%) | 96.0 / 66.0 | 64.9 pp |
-| Di B (U/2+LF) | Scale-balanced sum | — | 24.7 (81.6%) | 94.7 / 68.3 | 65.5 pp |
-| INP+E ‖ P+Di | Four-model ensemble | 194.3 (9.71) | 23.0 (76.0%) | 87.7 / 69.3 | — (exploratory sample only) |
-
-On an 8 GB RTX 5060, resident median full-pipeline times were 81.7 ms/block (4.1 h) for D ‖ LF, 159.1 ms/block (8.0 h) for D+INP ‖ LF, and 256.4 ms/block (12.8 h) for D+Di ‖ LF, versus 663.0 ms/block staged for the four-model ensemble (Section S6). With a nine-slot streaming ring buffer per column group, same-column differencing of two float32 learned maps requires 44.8 MiB for the largest 42-group strip (vs 20.40 GiB full-roll cache), matching the full cache bit for bit on both archived 20-query series.
-
-## Evaluation sets and operators (quick reference)
-
-The set names follow Table III of the manuscript.
-
-| Set | Content |
-|---|---|
-| Seams | 20 seams; 17 with edge references; 438 windows at 16 seams; 2,452 partial blocks at 11 seams; 297 four-reference windows in strips 6, 14, and 21 |
-| Q1, exploratory | 1,000 random re-scan pairs in 573 column groups; 707 pairs in 280 groups with a different-block partner |
-| Q1, confirmatory | 1,536 re-scan pairs, 8 in each of the other 192 column groups across 21 strips; 760 middle-zone guarded calibration blocks |
-| Calibration | 1,024 random unlabeled blocks, 15.58 MP |
-| Touch-28 | 28 clear block-touching defects (55 clear or faint) among 175 candidate centers sampled from 1,166 on 284 read blocks |
-| Wall-85 | 85 wall defects confirmed among 94 historical wall candidates, in 79 of the 284 blocks |
-| Holdout | 3 folds of 7 test strips; cuts from 716, 670, and 662 calibration blocks of the other 14 strips |
-| Fresh-31 | 31 clear block-touching defects (92 clear or faint) among all 345 candidate centers on 124 stratified read blocks of 1,000 fresh random blocks (15.21 MP) |
-| Fresh-28 | 28 wall defects confirmed in two blinded 30-item draws over 373 wall candidates on the same 124 fresh blocks (enriched stratified sample, not a random census) |
-| Wall-113 | Holdout Wall-85 and Fresh-28 (Wall-85 scored in strip holdout, Fresh-28 with full-roll cuts) |
-| Ladder-170 | Wall-85 signals extracted against other-column repeats and transplanted into two other strips each at four contrasts, with a sham control |
-| Scratch-473 | 473 segments of 336 outer-metal-anchored scratch trajectories; 40 segments (33 trajectories) re-checked in the wrap-around zone |
-
-| Term | Meaning |
-|---|---|
-| `U`, `S`, `B`, `R`, `Q` | Review-budget rules: U = pixel sum (D+INP or D+Di), S = unweighted sum (U+LF), B = scale-balanced sum (U/2+LF), R = recalibrated sum (T_1(U)+LF), Q = parallel quota split (U ‖ LF) |
-| `A+B` | Tail-score sum: calibrated scores are added per pixel and form one queue |
-| `A \|\| B` (‖) | Dual queue: one review budget split between two separate queues and merged in global quota order |
-| r = 8 | Unified deployment merge: every method keeps its frozen peak threshold, then pooled 8-px suppression (closed Euclidean ball) across the merged list, with no refill at a fixed cut; used throughout the manuscript and Supplement Sections S1–S8 |
-| r = 0 | Exact-coordinate merging; archived in Supplement Sections S1, S5, and S7 for comparison |
-| Q1 | Same-block minus different-block match rates, with disjoint reference sets on the two passes |
-| Q2 | Sharp/soft sensor-column quintile mark-density ratio (ρ_sharp) |
-| P1 | Transplanted contrast ladder (Ladder-170) with isotonic half-recovery contrast α50 (κ50 in code API) |
-| P2 | Outer-metal-anchored natural scratches (Scratch-473) |
-
-## Repository layout
-
-```
-SUPPLEMENTARY_RESULTS.md   Sections S1–S8 of the manuscript supplement
-src/dual_queue/
-  registration.py      subpixel registration, level scaling, same-column six-repeat bank
-  same_column.py       Algorithm 1, including both reference controls and the substitute-block test
-  pixel_residual.py    residual branches, per-site MAD, empirical tail calibration, score D
-  local_feature.py     LF with Wide-ResNet-50-2 (and a fast seeded stand-in for tests)
-  allocation.py        tail sum, 9x9 peaks, quota-ordered merge, fixed-cut/exact-budget, matching
-  qualification.py     Q1 matching and different-block control, Q2 ratio, P1 ladder and half-recovery contrast
-  public_eval.py       D_pub, DoG, component hits, calibrated cuts, and realized-rate caps
-  synthetic.py         synthetic periodic line-scan roll (no production data)
-examples/
-  demo_synthetic_roll.py     pixel and feature branches and overlap checks on a synthetic roll
-  reproduce_reader_results.py  Table V estimates and paired intervals, plus Fig. 4
-  reproduce_table_iv.py       paired strip bootstrap from public counts
-  public_tail_summation.py   external dataset check on an MVTec-AD-style folder
-figures/
-  table_iv_counts.csv, table_v_curves.csv, table_v_block_histogram.csv
-  figure_4_counts.csv, make_figure_4.py
-  archive/                 historical plots and tables (online repository only)
-tests/
-  test_dual_queue.py
-```
 
 ## Installation
 
@@ -115,12 +39,6 @@ Python 3.10 or newer.
 pip install -r requirements.txt
 pip install -e .        # optional; the examples and tests also run from the source tree
 ```
-
-## Reproduce Table IV
-
-Run `python examples/reproduce_table_iv.py` from the repository root with NumPy installed. This takes no image data, trained models or GPU. The script reads `figures/table_iv_counts.csv`. Each row gives a model, reference arm, anonymous strip index, number of first-pass marks, and two match counts. The same mark can match both the original and the substitute block.
-
-The script recomputes the three rates for each detector under the raw (A0), other-column (A2), and same-column (A4) conditions. It then resamples 21 whole strips jointly across conditions, with replacement, 10,000 times. Rates use the pooled counts within a draw. The paired percentile intervals are conditional on the fitted models and original lists. For example, PatchCore has 552 same-block and 8 different-block matches under A4, versus 494 and 207 under A2. Its net gain is (58 + 199) / 747 = 34.4 percentage points.
 
 ## Run the comparison on registered score maps
 
@@ -141,6 +59,20 @@ Assign row ordinals before filtering. Use a distinct key for each physical block
 
 Choose a list length that all three arms can fill on each pass. The paper used 747 marks for 1,536 pairs. The default suppression and matching distances are 8 and 6 pixels, respectively. `R_wrong` is the different-block match fraction. `first` and `second` contain score, index into `plan.targets`, row and column. The original detector weights and production scans remain private.
 
+## Reproduce Table IV
+
+Run `python examples/reproduce_table_iv.py` from the repository root with NumPy installed. This takes no image data, trained models or GPU. The script reads `figures/table_iv_counts.csv`. Each row gives a model, reference arm, anonymous strip index, number of first-pass marks, and two match counts. The same mark can match both the original and the substitute block.
+
+The script recomputes the three rates for each detector under the raw (A0), roll-wide (A1), other-column (A2), matched (A4) and pooled-track references. It then resamples 21 whole strips jointly across conditions, with replacement, 10,000 times. Rates use the pooled counts within a draw. The paired percentile intervals are conditional on the fitted models and original lists. For example, PatchCore has 552 same-block and 8 different-block matches under A4, versus 494 and 207 under A2. Its net gain is (58 + 199) / 747 = 34.4 percentage points.
+
+## Reproduce Figure 5 and Table VI
+
+Run `python examples/reproduce_block_rank.py` with NumPy installed. Run `python figures/make_figure_5.py` with Matplotlib to generate the vector plot. The script computes the credit for ranking first, including fractional ties. The two observers are averaged *after* each ranks the eight blocks. In `block_rank.csv`, pass 1 means that the first pass supplies the locations and the second supplies the scores. Columns ending in `_ctrl` use other positions of similar edge strength. Each strip row contains sums of credits and the number of marks. `rank_by_strip.csv` supplies the same test at each list length. The supplementary checks use seed 20261213 except for the comparison against the pooled template, which reuses the Table IV draws. `reference_totals.csv` includes the two pairings of the four fixed lists and the per-track pooled template.
+
+For your own registered test maps, call `dual_queue.block_rank.block_rank(plan.targets, marks, read_second, mask, radius=6)`. Use the first-pass peaks returned by `same_column` and a function mapping a physical block key to a second-pass map from another detector. Each row gives first-place credit and pairwise wins. No personnel, production identifiers or raw score maps are in the examples.
+
+For Table VI the 451 selected paths derive from the visible line ends outside the engraving. `path_histogram.csv` lists the frequencies of joint trajectory totals in half units. For each method and metric the script expands 321 trajectories in file order, resamples complete trajectories together across the three arms, and divides the summed totals by twice the number of sampled segments. The first comparator is a win over a parallel line. At fixed budgets each segment contributes its central hit indicator minus the average of the two parallel indicators. `path_counts.csv` gives the underlying win or line-hit counts. `path_background.csv` gives the reference-only position check. None of the predicted interior lines carries a human defect grade.
+
 ## Reproduce Table V and Figure 4
 
 Run `python examples/reproduce_reader_results.py` with NumPy installed. The script reconstructs the Table V point estimates by averaging three fits. Each fit provides counts at 366 list lengths in `figures/table_v_curves.csv`. For example, all 13 boundary sites on the original PatchCore list at length 243 in fit 1 also appeared on its column-matched list.
@@ -149,7 +81,41 @@ The script independently recovers the paired 95% intervals from `figures/table_v
 
 For Figure 4, the script adds the change in same-block matches to the reduction in different-block matches at each density. The source file `figures/figure_4_counts.csv` also includes the 3- and 9-pixel checks reported in Supplement S2f. No roll images, coordinates or per-site grades are included.
 
-## Quickstart
+## The fixed reader panel (Supplement S4g)
+
+All 345 previously nominated boundary candidates on the sampled blocks received grades. To score each detector, we required a nomination by a method using neither that detector nor the same-column pixel or local feature controls. Co-nominations were allowed. The resulting sets vary by detector. Each comparison keeps the locations fixed and uses the maximum within a disk of radius 8 pixels. Weighted AP uses the inverse block sampling fractions in S4g. R-precision uses the unweighted number of clear sites as the list length. For example, among 215 PatchCore candidates, 25 had clear boundary contact. The first 25 under the matched reference included 14, 13 and 15 such sites in the three fits. The corresponding counts before subtraction were 8, 10 and 10.
+
+`figures/boundary_metrics.csv` gives per-fit aggregates. The filtered panel is called `other`, the unrestricted panel `full`; the remaining names denote sensitivity checks. Rows with fit 0 rank by nomination count. `figures/boundary_intervals.csv` reports paired changes, resampling blocks or strips. To score other graded panels, use `average_precision` and `r_precision` in [candidates.py](src/dual_queue/candidates.py). Both functions return fractions. The aggregate files report percentages. They omit grades, locations, and individual scores, so the intervals cannot be rerun from those files alone.
+
+## Figures
+
+```bash
+python figures/make_figure_4.py
+python figures/make_figure_5.py
+```
+
+Figures 4 and 5 use the strip totals and list counts in Sections S2f–g. Figures 1–3, 6 and 7 contain production images or measurements and are omitted here. In the online repository the historical scripts and tables under `figures/archive/` use the numbering of an earlier draft. They are excluded from the submission ZIP.
+
+## Other experiments and controls
+
+- **Same-column subpixel repeat bank.** Blocks are grouped by strip and sensor column, registered to
+  the group's median template by a subpixel translation (Lanczos-4 recrop) and scaled to the group's metal
+  level. Six circumferential repeats imaged by the same sensor columns form the reference, which can reduce responses shared by blocks on one track.
+- **Pixel residual D.** Point and optical-equivalent area branches of the signed residual,
+  per-site MAD scaling, and empirical tail calibration (T_1/2 and T_1).
+- **Local feature reference LF.** Frozen Wide-ResNet-50-2 features (layers 2–3, threefold
+  input, 256-D random projection) compared only with the same six repeats, with a ±1-token search.
+- **Same-column score differencing for learned detectors.** Subtracts the pixelwise median of the six same-column donor anomaly maps, reducing responses shared across a track; implementable in 44.8 MiB per strip with a nine-slot streaming ring buffer.
+- **Review-budget allocation (U, S, B, R, Q).** Pixel-scale scores (U = D+INP or D+Di) and feature-scale scores (F from LF) are compared under pixel summation (U), unweighted summation (S = U+LF), scale-balanced summation (B = U/2+LF), recalibrated summation (R = T_1(U)+LF), and parallel quota splitting (Q = U ‖ LF), merged with pooled 8-px suppression (r = 8) in fixed-cut (deployment) and exact-budget (equal workload) modes.
+- **Repeat scans and independent signal checks.** Q1 compares same-block and different-block matches on repeat scans. Q2 compares the number of marks per unit area across the field of view. P1 tests weak transplanted signals against sham placements. P2 follows natural scratches across the pattern.
+
+- **External periodic-texture boundary check (Section VI-F, Supplement S7).** Column-restricted (dx = 0) vs multidirectional repeats on AITEX, plus archived pixel-scale tail-summation checks (D_pub+INP) on AITEX, LangFabric, and MVTec AD grid.
+
+D and LF need no roll-specific network training: D is built from the scan's own same-column repeats with
+per-site MAD scaling and empirical tail calibration, and LF compares frozen ImageNet features with the same
+repeats. The optional pixel complements (INP-Former and Dinomaly) train on unlabeled blocks.
+
+## Synthetic example
 
 ```bash
 python examples/demo_synthetic_roll.py            # synthetic roll, lightweight LF encoder, CPU, a few seconds
@@ -184,7 +150,7 @@ anchors and a guarded calibration set.
 
 ## Public-dataset check (Section VI-F, Supplement S7)
 
-This check covers pixel-scale tail summation (Eq. 8, D_pub+INP) only. AITEX, LangFabric and MVTec AD grid have
+This check covers pixel-scale tail summation (Supplement S5a, D_pub+INP) only. AITEX, LangFabric and MVTec AD grid have
 no sensor-column bank, LF or two-regime site lists, so they do not test the dual-queue split.
 
 Download the data from the original distributors and keep their licenses:
@@ -196,7 +162,7 @@ MVTec AD already has the expected layout; convert AITEX and LangFabric tiles to 
 
 ```bash
 python examples/public_tail_summation.py --root /data/mvtec_ad --category grid --n-cal 5
-# add a learned pixel score (e.g. INP-Former maps) to test Eq. (8):
+# add a learned pixel score (e.g. INP-Former maps) to test the pixel sum in Supplement S5a:
 python examples/public_tail_summation.py --root /data/mvtec_ad --category grid --external-maps /maps/inp_grid
 ```
 
@@ -213,15 +179,85 @@ The script reports component hits and realized marks/MP on the normal test image
 within-stratum image bootstrap (1,000 resamples by default, as in Supplement S7; `--boot` changes it).
 The example computes D_pub and DoG directly. Given native-size external INP maps, it also evaluates INP, D_pub+INP and DoG+INP, including their common-cap counts and the D_pub+INP minus DoG+INP contrast. PatchCore training, the P_4x columns, and the P_4x+INP cap and paired comparison require additional code and maps. The executable layout targets MVTec-style images. With five recorded grid calibrators, it recovers the published D_pub and DoG component counts (154 and 79 of 170); its realized normal rates are 146.50 and 90.64 marks/MP (Supplement S7: 146.4 and 91.1). The DoG+INP path has been checked on synthetic external maps. Its published component counts have not been independently reproduced with this example. External maps and manifests for reproducing all published configurations are not bundled.
 
-## Figures
+## Supplement S5. Allocating slots across two spatial scales
 
-```bash
-python figures/make_figure_4.py
+The allocation experiment uses D and LF with the original learned maps. It is separate from the comparison of reference subtraction above.
+
+Across review-budget rules (three-fit means where applicable, unified r = 8; Sections S5–S6 of the supplement), parallel quotas (Q) bring clear touching marks into short lists, scale-balanced summation (B = U/2+LF) matches Q closely in mean touching recall over K = 121–486 while leading at larger budgets, and pixel summation (U) preserves the deepest ranking for weak wall signals. Resident times are medians of three warm runs on 20 prelocalized blocks (48 GB L40S, batch 1; RTX 5060 staging controls appear in Section S6), extrapolated to 179,927 blocks.
+
+| Tier / Rule | Pixel / Feature setup | L40S ms/block (h/roll) | Boundary hits at K=243 (mean recall over K=121–486) | Wall-113 fix / K=624 | Q1 A4 ΔR (1,536 pairs) |
+|---|---|---:|---:|---:|---:|
+| D ‖ LF (cold start) | D and LF, no roll-specific fitting | 77.1 (3.86) | 21 (70.0%) | 80 / 58 | 47.4 pp |
+| INP Q (D+INP ‖ LF) | D+INP and LF, 1:1 split | 102.7 (5.13) | 26.0 (83.8%) | 94.0 / 68.0 | 59.2 pp |
+| INP B (U/2+LF) | Scale-balanced sum | — | 24.0 (82.4%) | 95.0 / 71.0 | 57.3 pp |
+| Di Q (D+Di ‖ LF) | D+Di and LF, 1:1 split | 178.5 (8.92) | 26.0 (81.4%) | 96.0 / 66.0 | 64.9 pp |
+| Di B (U/2+LF) | Scale-balanced sum | — | 24.7 (81.6%) | 94.7 / 68.3 | 65.5 pp |
+| INP+E ‖ P+Di | Four-model ensemble | 194.3 (9.71) | 23.0 (76.0%) | 87.7 / 69.3 | — (exploratory sample only) |
+
+On an 8 GB RTX 5060, resident median full-pipeline times were 81.7 ms/block (4.1 h) for D ‖ LF, 159.1 ms/block (8.0 h) for D+INP ‖ LF, and 256.4 ms/block (12.8 h) for D+Di ‖ LF, versus 663.0 ms/block staged for the four-model ensemble (Section S6). With a nine-slot streaming ring buffer per column group, same-column differencing of two float32 learned maps requires 44.8 MiB for the largest 42-group strip (vs 20.40 GiB full-roll cache), matching the full cache bit for bit on both archived 20-query series.
+
+## Evaluation sets and operators (quick reference)
+
+Table III summarizes the main samples. The list below also includes the earlier allocation experiments in Supplement S5.
+
+| Set | Content |
+|---|---|
+| Seams | 20 seams; 17 with edge references; 438 windows at 16 seams; 2,452 partial blocks at 11 seams; 297 four-reference windows in strips 6, 14, and 21 |
+| Q1, exploratory | 1,000 random re-scan pairs in 573 column groups; 707 pairs in 280 groups with a different-block partner |
+| Q1, confirmatory | 1,536 re-scan pairs, 8 in each of the other 192 column groups across 21 strips; 760 middle-zone guarded calibration blocks |
+| Calibration | 1,024 random unlabeled blocks, 15.58 MP |
+| Touch-28 | 28 clear block-touching defects (55 clear or faint) among 175 candidate centers sampled from 1,166 on 284 read blocks |
+| Wall-85 | 85 wall defects confirmed among 94 historical wall candidates, in 79 of the 284 blocks |
+| Holdout | 3 folds of 7 test strips; cuts from 716, 670, and 662 calibration blocks of the other 14 strips |
+| Fresh-31 | 31 clear block-touching defects (92 clear or faint) among all 345 candidate centers on 124 stratified read blocks of 1,000 fresh random blocks (15.21 MP) |
+| Fresh-28 | 28 wall defects confirmed in two blinded 30-item draws over 373 wall candidates on the same 124 fresh blocks (enriched stratified sample, not a random census) |
+| Wall-113 | Holdout Wall-85 and Fresh-28 (Wall-85 scored in strip holdout, Fresh-28 with full-roll cuts) |
+| Ladder-170 | Wall-85 signals extracted against other-column repeats and transplanted into two other strips each at four contrasts, with a sham control |
+| Scratch-473 | 473 segments of 336 outer-metal-anchored scratch trajectories; 40 segments (33 trajectories) re-checked in the wrap-around zone |
+
+| Term | Meaning |
+|---|---|
+| `U`, `S`, `B`, `R`, `Q` | Review-budget rules: U = pixel sum (D+INP or D+Di), S = unweighted sum (U+LF), B = scale-balanced sum (U/2+LF), R = recalibrated sum (T_1(U)+LF), Q = parallel quota split (U ‖ LF) |
+| `A+B` | Tail-score sum: calibrated scores are added per pixel and form one queue |
+| `A \|\| B` (‖) | Dual queue: one review budget split between two separate queues and merged in global quota order |
+| r = 8 | Unified deployment merge: every method keeps its frozen peak threshold, then pooled 8-px suppression (closed Euclidean ball) across the merged list, with no refill at a fixed cut; used throughout the manuscript and Supplement Sections S1–S8 |
+| r = 0 | Exact-coordinate merging; archived in Supplement Sections S1, S5, and S7 for comparison |
+| Q1 | Same-block minus different-block match rates, with disjoint reference sets on the two passes |
+| Q2 | Sharp/soft sensor-column quintile mark-density ratio (ρ_sharp) |
+| P1 | Transplanted contrast ladder (Ladder-170) with isotonic half-recovery contrast α50 (κ50 in code API) |
+| P2 | Outer-metal-anchored natural scratches (Scratch-473) |
+
+## Repository layout
+
 ```
-
-Fig. 4 uses the counts from Section S2f. Fig. 7 shows the allocation experiment in Section S5. Figures 1–3, 5 and 6 contain production data and are omitted here. In the online repository the historical scripts and tables under `figures/archive/` use the numbering of an earlier draft. They are excluded from the submission ZIP.
-
-The MIT copyright notice covers the software. The author list for the article appears in the manuscript.
+SUPPLEMENTARY_RESULTS.md   Sections S1–S8 of the manuscript supplement
+src/dual_queue/
+  candidates.py        AP and precision conditional on a fixed candidate set
+  block_rank.py            score marks at corresponding locations across a track
+  registration.py      subpixel registration, level scaling, same-column six-repeat bank
+  same_column.py       Algorithm 1, including both reference controls and the substitute-block test
+  pixel_residual.py    residual branches, per-site MAD, empirical tail calibration, score D
+  local_feature.py     LF with Wide-ResNet-50-2 (and a fast seeded stand-in for tests)
+  allocation.py        tail sum, 9x9 peaks, quota-ordered merge, fixed-cut/exact-budget, matching
+  qualification.py     Q1 matching and different-block control, Q2 ratio, P1 ladder and half-recovery contrast
+  public_eval.py       D_pub, DoG, component hits, calibrated cuts, and realized-rate caps
+  synthetic.py         synthetic periodic line-scan roll (no production data)
+examples/
+  demo_synthetic_roll.py     pixel and feature branches and overlap checks on a synthetic roll
+  reproduce_reader_results.py  Table V estimates and paired intervals, plus Fig. 4
+  reproduce_block_rank.py     Fig. 5, Table VI and shared-reference sensitivity
+  reproduce_table_iv.py       paired strip bootstrap from public counts
+  public_tail_summation.py   external dataset check on an MVTec-AD-style folder
+figures/
+  table_iv_counts.csv, table_v_curves.csv, table_v_block_histogram.csv
+  figure_4_counts.csv, make_figure_4.py
+  block_rank.csv, rank_by_strip.csv, reference_totals.csv, make_figure_5.py
+  workload_rows.csv, boundary_metrics.csv, boundary_intervals.csv
+  path_histogram.csv, path_counts.csv, path_background.csv
+  archive/                 historical plots and tables (online repository only)
+tests/
+  test_dual_queue.py, test_block_rank.py, test_candidate_rank.py
+```
 
 ## Supplementary results
 
@@ -229,7 +265,7 @@ The MIT copyright notice covers the software. The author list for the article ap
 
 | Section | Content |
 |---|---|
-| [S1](SUPPLEMENTARY_RESULTS.md#s1-geometry-reference) | Scan geometry, design provenance, MAD leave-out support, and archived Eq. (6) tail-extrapolation equivalence |
+| [S1](SUPPLEMENTARY_RESULTS.md#s1-geometry-reference) | Scan geometry, design provenance, MAD leave-out support, and archived Eq. (10) tail-extrapolation equivalence |
 | [S2](SUPPLEMENTARY_RESULTS.md#s2-rescan-intervention) | Confirmatory 192-group re-scan intervention (A0–A5), natural controls, exploratory replay, training-free peers, and extended training (Experiment B) |
 | [S3](SUPPLEMENTARY_RESULTS.md#s3-probes-seams) | Paired 17-seam optical disagreement, P1 transplanted contrast ladder and bank ablations, and P2 natural scratch pairs |
 | [S4](SUPPLEMENTARY_RESULTS.md#s4-reading-protocol) | Human reading protocol, inter-rater and substitution sensitivity, Fresh-28 provenance, and inverse-probability stratum weighting |
@@ -265,4 +301,6 @@ If you use this code, please cite the manuscript (volume and pages will be added
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+The MIT copyright notice covers the software. The author list for the article appears in the manuscript.
 

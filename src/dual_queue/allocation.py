@@ -1,6 +1,6 @@
-"""Tail summation, peak extraction and fixed-budget dual-queue allocation (Section IV-E, Eqs. (8)-(10)).
+"""Tail summation, peak extraction and fixed-budget dual-queue allocation (Section IV-D and Supplement S5a).
 
-Eq. (8)  S^pix_i = D_i + T_1(I_i; C_I)        (tail summation of two pixel-scale scores)
+Supplement S5a  S^pix_i = D_i + T_1(I_i; C_I)        (tail summation of two pixel-scale scores)
 
 Marks are 9 x 9 local maxima of a score map on the inner mask, with one first row-major pixel per 8-connected
 equal-valued plateau; within a queue they are ordered by descending score, then block, row and column.
@@ -9,7 +9,7 @@ Fixed-cut mode: theta_j is the calibration peak of M_j at zero-based index floor
 descending calibration peak list; queue j submits its evaluation peaks strictly above theta_j, and nothing
 when w_j = 0. The review list is
 
-Eq. (10)  Q_cut(B; w, r) = Merge_r(P(M_1, theta_1), P(M_2, theta_2); w)
+Supplement S5a  Q_cut(B; w, r) = Merge_r(P(M_1, theta_1), P(M_2, theta_2); w)
 
 where Merge_r draws candidates in global quota order: each step takes the next candidate from the
 nonexhausted queue j with w_j > 0 that minimizes ((a_j + 1) / w_j, j), a_j being the marks already accepted
@@ -33,7 +33,7 @@ MATCH_RADIUS = 8.0
 
 
 def tail_sum(D: np.ndarray, I: np.ndarray, C_I: TailCalibration) -> np.ndarray:
-    """Eq. (8): S^pix = D + T_1(I; C_I). Also used for D + T_1(Lambda; C_Lambda) in a three-way sum."""
+    """Supplement S5a: S^pix = D + T_1(I; C_I). Also used for D + T_1(Lambda; C_Lambda) in a three-way sum."""
     return (np.asarray(D, np.float64) + C_I.t1(I)).astype(np.float32)
 
 
@@ -95,7 +95,7 @@ def submit(peaks: np.ndarray, theta: Optional[float]) -> np.ndarray:
 
 def merge_queues(lists: Sequence[np.ndarray], weights: Sequence[float], radius: float = 0.0,
                  max_marks: Optional[int] = None) -> Tuple[np.ndarray, List[int], int]:
-    """Merge_r of Eq. (10) in global quota order.
+    """Merge_r of Supplement S5a in global quota order.
 
     lists: descending peak tables (value, block, y, x), one per queue. radius 0 rejects a candidate only at an
     already listed (block, row, column); radius > 0 rejects a candidate within that Euclidean distance of any
@@ -135,7 +135,7 @@ def merge_queues(lists: Sequence[np.ndarray], weights: Sequence[float], radius: 
 
 def fixed_cut_queue(eval_peaks: Sequence[np.ndarray], cal_peaks: Sequence[np.ndarray], weights: Sequence[float],
                     budget: float, s_cal_mp: float, radius: float = 0.0) -> Tuple[np.ndarray, List[Optional[float]]]:
-    """Fixed-cut (deployment) mode of Eq. (10). Returns the review list and the cuts theta_j."""
+    """Fixed-cut (deployment) mode of Supplement S5a. Returns the review list and the cuts theta_j."""
     thetas = [fixed_cut_threshold(c, w, budget, s_cal_mp) for c, w in zip(cal_peaks, weights)]
     lists = [submit(p, t) for p, t in zip(eval_peaks, thetas)]
     marks, _, _ = merge_queues(lists, weights, radius)

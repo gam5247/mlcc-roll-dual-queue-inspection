@@ -76,7 +76,7 @@ def test_d_score_sum_and_mask():
     assert np.allclose(Dm[:, mask], D[:, mask], atol=1e-6) and np.all(Dm[:, ~mask] == 0)
     C_I = TailCalibration(rng.exponential(size=1000))
     S = tail_sum(D[0], R[0], C_I)
-    assert np.allclose(S, D[0] + C_I.t1(R[0]), atol=1e-5)    # Eq. (8)
+    assert np.allclose(S, D[0] + C_I.t1(R[0]), atol=1e-5)    # Supplement S5a
 
 
 # ------------------------------------------------------------------------------------- residual branches (1)-(3)

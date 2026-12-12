@@ -25,7 +25,7 @@ unique. It is never read for good images because train/good/000.png and test/goo
 good_000.npy; a run that finds only such a file stops with an error instead of silently reusing one map. If
 more than one candidate file exists for an image the script also stops. Each map must have the image's height
 and width. The learned score is calibrated on the same calibration images (T_1) and summed with D_pub or the calibrated DoG in tail
-units (Eq. (8)).
+units (Supplement S5a).
 
 The script computes D_pub and DoG directly. With external INP maps it evaluates EXT, D_pub+EXT and
 DoG+EXT, including their calibrated and common-cap results and the paired difference between the two

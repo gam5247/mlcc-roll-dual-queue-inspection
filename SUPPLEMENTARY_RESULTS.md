@@ -1,12 +1,12 @@
 # Supplementary Material (Sections S1–S8)
 
-Companion tables and verification details for the IEEE Access manuscript *Same-Column Referencing and Self-Overlap Qualification for Line-Scan Inspection of MLCC Gravure Rolls* (Gunhyup Kim and Jongpil Jeong). The main repeat-scan test was specified before scoring the held-out groups. Sections S2f, S3e and S4e report follow-up analyses, including previously graded sites on the same roll. Production scans are proprietary and are not part of this repository.
+Companion tables and verification details for the IEEE Access manuscript *Same-Column Referencing and Self-Overlap Qualification for Line-Scan Inspection of MLCC Gravure Rolls* (Gunhyup Kim and Jongpil Jeong). The main repeat-scan test was specified before scoring the held-out groups. Sections S2f–g, S3e–f and S4e–g report follow-up analyses, including previously graded sites on the same roll. Production scans are proprietary and are not part of this repository.
 
-Method keys: D pixel residual, LF local feature reference, INP INP-Former, P PatchCore (threefold input), E EfficientAD-S, Di Dinomaly. In review-budget allocation, U denotes the pixel-scale sum (D+INP or D+Di, Eq. 8), S the unweighted sum (U+LF), B the scale-balanced sum (U/2+LF), R the recalibrated sum (T_1(U)+LF, Eq. 9), and Q the parallel quota split (U ‖ LF, default 1:1, Eq. 10). Unless r = 0 (exact-coordinate merge) is stated, every method uses unified pooled 8-px suppression (r = 8). Fixed cuts are not refilled; equal-workload lists refill from the full ranked stream. Evaluation sets follow Table III of the article (see the quick reference in [README.md](README.md)).
+Method keys: D pixel residual, LF local feature reference, INP INP-Former, P PatchCore (threefold input), E EfficientAD-S, Di Dinomaly. In review-budget allocation, U denotes the pixel-scale sum (D+INP or D+Di, Section S5a), S the unweighted sum (U+LF), B the scale-balanced sum (U/2+LF), R the recalibrated sum (T_1(U)+LF), and Q the parallel quota split (U ‖ LF, default 1:1). Unless r = 0 (exact-coordinate merge) is stated, every method uses unified pooled 8-px suppression (r = 8). Fixed cuts are not refilled; equal-workload lists refill from the full ranked stream. Table III in the article summarizes the main samples (see the quick reference in [README.md](README.md)).
 
 | Section | Content |
 |---|---|
-| [S1](#s1-geometry-reference) | Scan geometry, design provenance, MAD leave-out support, and archived Eq. (6) tail-extrapolation equivalence |
+| [S1](#s1-geometry-reference) | Scan geometry, design provenance, MAD leave-out support, and archived Eq. (10) tail-extrapolation equivalence |
 | [S2](#s2-rescan-intervention) | Confirmatory 192-group re-scan intervention (A0–A5), natural controls, exploratory replay, training-free peers, and extended training (Experiment B) |
 | [S3](#s3-probes-seams) | Paired 17-seam optical disagreement, P1 transplanted contrast ladder and bank ablations, and P2 natural scratch pairs |
 | [S4](#s4-reading-protocol) | Human reading protocol, inter-rater and substitution sensitivity, Fresh-28 provenance, and inverse-probability stratum weighting |
@@ -55,7 +55,7 @@ Removing all 1,284 evaluation blocks and their repeat inputs changed Wall-113 re
 | D+Di+LF | 23 / 77 | 23 / 77 | 23 / 77 | 24 / 23 / 23 | 98 / 98 / 98 | 24 / 98–100 |
 | D+LF | 21 / 75 | 21 / 74 | 22 / 74 | 19 / 18 / 18 | 93 / 91 / 92 | 18–19 / 89–91 |
 
-### S1c. Archived Eq. (6) above-maximum tail-extrapolation equivalence
+### S1c. Archived Eq. (10) above-maximum tail-extrapolation equivalence
 
 An archived implementation of the pixel residual score D applied a logarithmic extrapolation above the calibration maximum m = max(C) to each branch before taking the branch maximum: T*(v; C) = T_1/2(v; C) + log(1 + (v − m) / max(m − m', 1e−6)) for v > m, and T*(v; C) = T_1/2(v; C) for v ≤ m, where m' is the next distinct value in C below m. Replacing T* with unextrapolated T_1/2 leaves the final score S_D = T_1(V; C_V), its local maxima, its calibration cutoffs, and every downstream ranking identically unchanged.
 
@@ -65,7 +65,7 @@ Let N = |C_pt| = |C_ar| = 15,579,136 be the number of calibration inner-mask pix
 
 2. **Interior query pixels.** For any query pixel u with R_pt(u) ≤ m_pt and R_ar(u) ≤ m_ar, neither branch triggers the extrapolation term, so V(u) = V_0(u) and T_1(V(u); C_V) = T_1(V_0(u); C_V).
 
-3. **Exceedance query pixels.** For any query pixel u where at least one branch strictly exceeds its calibration maximum (R_pt(u) > m_pt or R_ar(u) > m_ar), that branch has zero calibration entries greater than or equal to it, giving unextrapolated tail −log(0.5 / (N + 1)) > −log(1.5 / (N + 1)) ≥ m_V. Because log(1 + (v − m) / gap) > 0 for v > m, we have V(u) > V_0(u) > m_V. Both V(u) and V_0(u) therefore exceed every element of C_V, yield count zero in Eq. (5), and map under the outer transform to the exact same ceiling T_1(V(u); C_V) = T_1(V_0(u); C_V) = log(N + 1).
+3. **Exceedance query pixels.** For any query pixel u where at least one branch strictly exceeds its calibration maximum (R_pt(u) > m_pt or R_ar(u) > m_ar), that branch has zero calibration entries greater than or equal to it, giving unextrapolated tail −log(0.5 / (N + 1)) > −log(1.5 / (N + 1)) ≥ m_V. Because log(1 + (v − m) / gap) > 0 for v > m, we have V(u) > V_0(u) > m_V. Both V(u) and V_0(u) therefore exceed every element of C_V, yield count zero in Eq. (9), and map under the outer transform to the exact same ceiling T_1(V(u); C_V) = T_1(V_0(u); C_V) = log(N + 1).
 
 Thus S_D(u) is mathematically identical at every pixel under T* and T_1/2. The public reference implementation retains `TailCalibration.tstar` for compatibility with archived unit tests.
 
@@ -317,6 +317,79 @@ We varied the number of accepted marks after 8-px suppression. For each list len
 
 At 64 marks/MP, INP-Former lost 120 same-block matches and 395 different-block matches, gaining 275 net matches. EfficientAD-S also lost same-block matches at this workload. Changing the tolerance does not change which marks enter either list.
 
+**Same-block changes at 64 marks/MP (Fig. 4).** We resampled the 21 strips in 10,000 draws (seed 20261213). The table separates the two reference comparisons at 1,495 marks. Intervals condition on the lists.
+
+| Detector | A4 minus A0 (pp) | A4 minus A2 (pp) |
+| --- | ---: | ---: |
+| INP-Former | -7.0 [-10.8, -3.2] | -8.0 [-11.7, -3.1] |
+| PatchCore | -0.3 [-3.9, 4.5] | +5.8 [2.7, 9.0] |
+| EfficientAD-S | +3.1 [-0.6, 6.7] | -2.0 [-5.0, 0.5] |
+| Dinomaly | +1.9 [-1.7, 5.3] | +6.6 [3.3, 9.7] |
+
+### S2g. Identifying the block on the other pass and testing reference reuse
+
+These follow-up checks use the same 192 groups as Table IV. We resampled the same 21 strips jointly across conditions 10,000 times with seed 20261213, except that the comparison with the pooled reference uses the original Table IV draws. We kept the ranked lists fixed and formed ratios from the totals in each draw. Intervals below are pointwise percentile intervals. Each selecting detector contributes 747 marks unless specified otherwise.
+
+**Unmodified second-pass maps (Fig. 5).** For each first-pass mark, we kept the track and within-block location fixed. A second detector supplied the maximum raw score within the intersection of the inner mask and a closed 6-px disk on each of the eight second-pass targets. Each target compared with seven alternatives. A first-place tie across t blocks earns 1/t credit. Pairwise wins count ties as one half. For INP-Former and Dinomaly selections the two scoring detectors were PatchCore and EfficientAD-S. For PatchCore and EfficientAD-S selections they were INP-Former and Dinomaly. We averaged credits after ranking with each detector separately. They share training data, and the two transformer models also share a backbone family.
+
+| Selecting detector | First, A0 (%) | A2 (%) | A4 (%) | A4 minus A2 (pp) | Reverse (pp) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| INP-Former | 29.4 | 34.2 | 52.9 | +18.7 [14.2, 22.9] | +15.1 [9.1, 20.4] |
+| PatchCore | 39.6 | 39.3 | 66.4 | +27.1 [15.4, 33.2] | +26.0 [14.3, 32.4] |
+| EfficientAD-S | 40.4 | 55.8 | 74.4 | +18.7 [7.0, 27.7] | +18.2 [5.5, 28.3] |
+| Dinomaly | 52.7 | 62.6 | 77.6 | +15.0 [8.3, 20.9] | +13.9 [7.2, 20.2] |
+
+Reverse exchanges the roles of the two passes. For the spatial control, we drew 16 other positions without replacement on each selected block, more than 12 px from the mark and in the same decile of edge strength. We used the gradient magnitude of the mean of 760 calibration crops. Control positions matched the local edge strength, without undergoing peak selection. The last column subtracts the change at control positions from the change at selected positions.
+
+| Selecting detector | Control A2 (%) | Control A4 (%) | Difference of changes (pp) |
+| --- | ---: | ---: | ---: |
+| INP-Former | 12.9 | 14.3 | +17.3 [13.2, 21.1] |
+| PatchCore | 13.9 | 14.6 | +26.5 [15.6, 32.0] |
+| EfficientAD-S | 14.6 | 15.5 | +17.8 [6.6, 26.6] |
+| Dinomaly | 14.2 | 14.7 | +14.6 [8.2, 20.0] |
+
+Pairwise columns compare the original block with each alternative. The last column restricts each comparison to the alternative with the closest sampling phase. Distance is Euclidean on the two fractional center coordinates, wrapping each at one pixel.
+
+| Selecting detector | Pair A2 (%) | Pair A4 (%) | A4 minus A2 (pp) | Closest phase (pp) |
+| --- | ---: | ---: | ---: | ---: |
+| INP-Former | 65.8 | 78.4 | +12.6 [9.4, 15.4] | +11.6 [8.8, 14.1] |
+| PatchCore | 68.2 | 87.1 | +18.8 [11.0, 23.1] | +18.1 [9.3, 23.4] |
+| EfficientAD-S | 77.7 | 91.3 | +13.6 [5.5, 19.8] | +13.7 [6.1, 19.5] |
+| Dinomaly | 83.5 | 92.6 | +9.1 [4.9, 13.0] | +7.6 [3.2, 11.8] |
+
+**Scoring detectors separately.** Each row uses one detector to select locations and a different one to score the second image. The two directions exchange the same views.
+
+| Selected by | Scored by | First, A2 (%) | First, A4 (%) | Change (pp) | Reverse (pp) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Dinomaly | EfficientAD-S | 60.2 | 74.6 | 14.3 | 12.2 |
+| Dinomaly | PatchCore | 64.9 | 80.6 | 15.7 | 15.7 |
+| EfficientAD-S | Dinomaly | 59.4 | 79.0 | 19.5 | 19.4 |
+| EfficientAD-S | INP-Former | 52.1 | 69.9 | 17.8 | 17.0 |
+| INP-Former | EfficientAD-S | 34.0 | 53.3 | 19.3 | 16.3 |
+| INP-Former | PatchCore | 34.4 | 52.6 | 18.2 | 13.9 |
+| PatchCore | Dinomaly | 47.8 | 84.3 | 36.5 | 36.0 |
+| PatchCore | INP-Former | 30.8 | 48.5 | 17.7 | 15.9 |
+
+**List length.** First-place percentages for A2 / A4 at the four budgets in Fig. 4. Each list is a prefix of the ranking for its own condition.
+
+| Selecting detector | 186 | 373 | 747 | 1,495 |
+| --- | ---: | ---: | ---: | ---: |
+| INP-Former | 55.1 / 66.4 | 45.0 / 58.7 | 34.2 / 52.9 | 27.5 / 45.2 |
+| PatchCore | 54.0 / 77.7 | 45.2 / 72.9 | 39.3 / 66.4 | 34.8 / 59.2 |
+| EfficientAD-S | 85.5 / 90.9 | 71.7 / 83.5 | 55.8 / 74.4 | 45.1 / 61.0 |
+| Dinomaly | 85.8 / 89.2 | 76.4 / 85.3 | 62.6 / 77.6 | 49.0 / 66.5 |
+
+**Holding the four lists fixed.** Each pass produced one list with odd reference ordinals and one with even ordinals. Pairing odd with odd and even with even reused the same physical references across passes. Odd with even and even with odd kept them disjoint. We summed matches over the two pairings per condition and divided by 1,494. For the final column we kept the ordinary disjoint split, comparing six references per target against one fixed median per track and pass computed from all 7–12 eligible blocks. All targets were excluded from both reference sets.
+
+| Detector | Shared same (%) | Disjoint same (%) | Same change (pp) | Six minus pooled, ΔR (pp) |
+| --- | ---: | ---: | ---: | ---: |
+| INP-Former | 55.2 | 54.6 | +0.7 [0.2, 1.2] | -0.1 [-1.9, 1.4] |
+| PatchCore | 76.3 | 74.3 | +2.0 [1.0, 2.9] | -1.2 [-3.8, 1.4] |
+| EfficientAD-S | 69.6 | 68.5 | +1.1 [0.2, 1.9] | -2.0 [-4.4, 0.6] |
+| Dinomaly | 78.3 | 77.9 | +0.4 [0.1, 0.7] | +0.0 [-1.2, 1.3] |
+
+The released strip totals reproduce these estimates. Block identity can reflect ordinary differences in engraving, position or illumination as well as damage.
+
 <a id="s3-probes-seams"></a>
 
 ## Section S3. Signal Probes, Contrast Ladder, and Natural Scratch Pairs
@@ -461,6 +534,46 @@ This analysis uses native score maps from the first global fit. For each of 170 
 
 The primary cross-column comparison and its reverse agreed on the direction of the EfficientAD-S difference. The lower interval endpoint was zero in the primary assignment and positive for the reverse assignment. The two shifts coincide in strips with an even number of targets. Applying the archived empirical score transform to the raw and matched maps at 82 marks left half-contrast and sham counts unchanged. It changed some full-contrast counts through ties. The separate extended-training comparison in S2 uses its own calibration and score ordering.
 
+### S3f. Predicted interior paths and review peaks (Table VI)
+
+This exploratory test starts from the same 473 paths as S3d. The end points on bare metal determine a straight segment. We sampled that segment and its two parallels at offsets of 14 px on either side at one-pixel intervals in the mosaic, converting each point to registered block coordinates. We retained the longest common run of at least 12 positions with room for a disk of radius 6 px at all three positions. Twenty-one segments had no common support. One more lacked a matched comparison. The remaining 451 segments in 451 blocks from 20 strips covered 321 trajectories. The median usable length was 26 positions (range 23–41). These segments include part of the S3d sample.
+
+The four learned detectors used the first fit. To compare signed darkness we negated the intensity, so that large scores indicate darker lines. The matched reference for each block used its six closest eligible repeats within six pitches. Training and validation blocks, path targets and their known second views were excluded from the reference pool. For the cross-column comparison we rotated the same sets of six by half the number of targets in the strip, rounded down, in order of lateral position. Every reassigned set came from a different track.
+
+We took the mean of bilinearly interpolated scores along each line. Each central line was compared with both parallels on the same block (902 comparisons, half credit for ties). The last two columns show exploratory differences in two strata of the absolute line angle, each in percentage points. The angle split uses the original path coordinates.
+
+| Score | Raw wins | Cross wins | Matched wins | Matched minus cross (pp) | <22.5 deg (163) | >=22.5 deg (288) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| INP-Former | 204 | 486 | 515 | +3.2 [-1.3, 7.8] | 1.8 | 4.0 |
+| PatchCore | 99 | 514 | 545 | +3.4 [-0.5, 7.4] | 3.1 | 3.6 |
+| EfficientAD-S | 546 | 493 | 504 | +1.2 [-3.7, 6.2] | 1.5 | 1.0 |
+| Dinomaly | 231 | 560 | 587 | +3.0 [-0.6, 6.6] | 3.7 | 2.6 |
+| Darkness | 206 | 584 | 655 | +7.9 [4.0, 11.7] | 9.8 | 6.8 |
+
+**Reference-only check.** Several raw scores favored the parallels. To check the role of position, we repeated the comparison on the median of the six matched reference maps at exactly the same three lines, excluding the target. The predicted position won 13.1% for INP-Former, 6.0% for PatchCore, 56.8% for EfficientAD-S, 7.6% for Dinomaly, 22.8% for Darkness. The strongly uneven raw response therefore also occurs at the same positions on other blocks.
+
+**Peaks near each line.** Counts give central / first parallel / second parallel. Each line receives at most one hit if a selected peak falls within 6 px of a sampled point. Lists cover these 451 blocks only. For each segment we subtracted the mean of the two parallel indicators from the central indicator. The last column compares that difference for matched versus cross-column references in percentage points. Intervals here and in Table VI resample 321 complete trajectories in 10,000 draws (seed 20261213) using the released frequency table in file order.
+
+| Score | Marks | Raw | Cross | Matched | Net change (pp) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| INP-Former | 54 | 2 / 0 / 0 | 5 / 0 / 0 | 4 / 1 / 0 | -0.3 [-1.2, 0.5] |
+| INP-Former | 109 | 5 / 0 / 0 | 8 / 2 / 0 | 6 / 2 / 1 | -0.6 [-1.3, 0.0] |
+| INP-Former | 219 | 7 / 2 / 0 | 10 / 4 / 3 | 11 / 6 / 5 | -0.2 [-1.5, 1.0] |
+| PatchCore | 54 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0.0 (constant) |
+| PatchCore | 109 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0.0 (constant) |
+| PatchCore | 219 | 1 / 0 / 0 | 3 / 0 / 1 | 0 / 1 / 1 | -0.8 [-1.7, 0.0] |
+| EfficientAD-S | 54 | 2 / 0 / 0 | 3 / 0 / 1 | 3 / 0 / 1 | +0.0 [0.0, 0.0] |
+| EfficientAD-S | 109 | 3 / 0 / 1 | 6 / 1 / 4 | 7 / 1 / 2 | +0.4 [-0.6, 1.5] |
+| EfficientAD-S | 219 | 6 / 0 / 2 | 9 / 2 / 7 | 11 / 2 / 5 | +0.7 [-0.3, 1.8] |
+| Dinomaly | 54 | 2 / 1 / 0 | 2 / 1 / 0 | 2 / 1 / 0 | +0.0 [0.0, 0.0] |
+| Dinomaly | 109 | 2 / 1 / 1 | 4 / 1 / 1 | 4 / 1 / 1 | +0.0 [0.0, 0.0] |
+| Dinomaly | 219 | 4 / 1 / 1 | 8 / 3 / 1 | 8 / 4 / 1 | -0.1 [-0.5, 0.2] |
+| Darkness | 54 | 3 / 0 / 0 | 4 / 0 / 2 | 2 / 0 / 1 | -0.3 [-1.1, 0.4] |
+| Darkness | 109 | 11 / 0 / 0 | 5 / 1 / 3 | 6 / 1 / 2 | +0.3 [-0.5, 1.3] |
+| Darkness | 219 | 19 / 0 / 0 | 8 / 3 / 3 | 9 / 4 / 4 | +0.0 [-1.4, 1.5] |
+
+These are geometric comparisons conditional on the endpoint search. The local win fraction differs from the pooled AUROC in S3d, which compares line scores across segments in a second image. A peak on an ungraded path does not establish a defect.
+
 <a id="s4-reading-protocol"></a>
 
 ## Section S4. Human Reading Protocol, Candidate Strata, and Selection Sensitivity
@@ -566,7 +679,7 @@ Cells partition the 28 confirmed fresh wall sites by nominating source (Joint / 
 
 ### S4d. Inverse-probability stratum weighting sensitivity
 
-Across the three fresh-block strata (24/24 weight 1.000, 40/147 weight 3.675, 60/829 weight 13.817), the 31 confirmed clear sites distribute as 18 (top), 11 (middle), and 2 (lowest stratum; sum of weights 86.06, so the two lowest-stratum sites carry 32.1% of the Horvitz-Thompson weight; for the 92 clear-or-faint sites the stratum counts are 37, 35, and 20, total weight 441.96). Weighting clear-site outcomes by inverse block inclusion probability leaves INP-Former Q − S positive (+15.1 → +12.9 pp at K = 243) but reverses Dinomaly Q − S (+6.5 → −6.4 pp at K = 243) because Dinomaly S, B, and R recover one of the two heavily weighted lowest-stratum sites in all three fits whereas Q does not recover it by K = 243. The unweighted counts in Table VI therefore describe recovery on the surveyed sites rather than a roll-wide census.
+Across the three fresh-block strata (24/24 weight 1.000, 40/147 weight 3.675, 60/829 weight 13.817), the 31 confirmed clear sites distribute as 18 (top), 11 (middle), and 2 (lowest stratum; sum of weights 86.06, so the two lowest-stratum sites carry 32.1% of the Horvitz-Thompson weight; for the 92 clear-or-faint sites the stratum counts are 37, 35, and 20, total weight 441.96). Weighting clear-site outcomes by inverse block inclusion probability leaves INP-Former Q − S positive (+15.1 → +12.9 pp at K = 243) but reverses Dinomaly Q − S (+6.5 → −6.4 pp at K = 243) because Dinomaly S, B, and R recover one of the two heavily weighted lowest-stratum sites in all three fits whereas Q does not recover it by K = 243. The unweighted counts in Section S5a therefore describe recovery on the surveyed sites rather than a roll-wide census.
 
 | Family and rule (3-fit mean) | K=243 unwt. (%) | K=243 IPW (%) | Mean unwt. (%) | Mean IPW (%) | Lowest-stratum hits (K=243) |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -722,13 +835,72 @@ Longer training improved raw boundary counts for all three models. The additiona
 
 At 243 marks with exact merging, each of the three fits of each detector found more graded sites with matched references than with raw scores. The gains ranged from one to ten boundary sites and two to six wall sites. With 8-px suppression the corresponding ranges were one to ten and two to seven. Cross and Matched tied in some fits.
 
+### S4g. Reordering a fixed set of human-graded boundary candidates
+
+This exploratory comparison keeps the reviewed locations fixed. All 345 boundary candidates on the 124 sampled blocks received a human grade. The 345 sites occurred on 103 blocks. Of these sites, 31 showed clear contact, 61 faint or ambiguous contact, eight a mark confined to bare metal and 245 no local mark. Only clear contact counts as positive in the main comparison. We excluded the wall panel because only a sample of the wall candidates received grades.
+
+**Nominations.** To evaluate a detector we required at least one nomination from a method containing neither that detector nor D or LF. For example, an INP-Former nomination sufficed to include a site in the PatchCore comparison. A nomination by PatchCore alone did not. Multiple methods could nominate the same site. The original sample of blocks and the locations of the merged centers still reflect the full set of methods. Each row compares scores on its own fixed panel. Cross-row differences do not compare detectors on a common sample.
+
+**Scoring.** For each fit, we took the highest score within 8 px of each graded center under each of the four reference choices. We ranked the candidates in descending order. We gave each candidate its block's inverse sampling weight (1, 147/40 or 829/60). At each distinct score threshold we multiplied weighted precision by the increment in weighted recall and summed these products for non-interpolated average precision (AP). Equal scores enter together. We averaged AP across three fits. The weighted proportion of clear sites and all AP values are percentages.
+
+| Detector | Clear / total | Weighted clear (%) | Raw | Global | Cross | Matched | Matched minus cross (pp) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| INP-Former | 28 / 185 | 7.1 | 22.5 | 27.2 | 27.6 | 31.4 | +3.9 [-0.6, 9.1] |
+| PatchCore | 25 / 215 | 4.7 | 28.4 | 33.5 | 30.7 | 50.9 | +20.3 [6.9, 33.9] |
+| EfficientAD-S | 28 / 194 | 6.8 | 18.4 | 19.0 | 19.8 | 24.5 | +4.7 [0.9, 10.2] |
+| Dinomaly | 26 / 208 | 4.7 | 25.8 | 28.6 | 27.9 | 33.5 | +5.6 [-0.8, 12.7] |
+
+We resampled 24, 40 and 60 blocks with replacement within the three strata, retaining all candidates and fits of each drawn block. We used 10,000 paired draws (seed 20261213). The pointwise percentile intervals describe variation within this sample, conditional on the candidate frame and fitted models. As a separate check, we resampled all strips represented in each panel, preserving the block weights. We used the observed rather than the population number of strips in this check.
+
+| Detector | Matched minus raw | Matched minus global | Matched minus cross, strip draws |
+| --- | ---: | ---: | ---: |
+| INP-Former | +8.9 [3.6, 16.6] | +4.3 [-0.0, 9.9] | +3.9 [-0.0, 8.6] |
+| PatchCore | +22.6 [9.2, 35.4] | +17.4 [5.5, 29.6] | +20.3 [6.1, 33.7] |
+| EfficientAD-S | +6.2 [1.1, 14.5] | +5.5 [0.6, 13.1] | +4.7 [0.5, 9.3] |
+| Dinomaly | +7.7 [-1.5, 17.1] | +4.9 [-0.5, 12.1] | +5.6 [-0.2, 13.6] |
+
+**Unweighted comparisons.** The last three columns give precision at R, where R is the observed number of clear sites on that panel. We split the remaining slots uniformly among tied candidates at the cutoff. For PatchCore the 25 slots contained 8, 10 and 10 clear sites with raw scores, 9, 9 and 8 with cross-column references and 14, 13 and 15 with matched references. The 25 sites set the list length for this descriptive comparison only.
+
+| Detector | Raw AP | Global AP | Cross AP | Matched AP | Raw at R | Cross at R | Matched at R |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| INP-Former | 31.8 | 35.6 | 35.7 | 40.9 | 36.9 | 42.9 | 46.4 |
+| PatchCore | 41.4 | 46.6 | 45.0 | 58.8 | 37.3 | 34.7 | 56.0 |
+| EfficientAD-S | 29.3 | 31.2 | 30.1 | 34.2 | 29.8 | 27.4 | 31.0 |
+| Dinomaly | 37.9 | 38.6 | 37.6 | 42.2 | 38.5 | 37.2 | 39.7 |
+
+**Sensitivity.** Each pair reports weighted AP for cross-column / matched subtraction. The first two columns change the scoring radius. Broad includes faint contact. No metal omits bare-metal-only sites. The final column uses the same 345 candidates for all four detectors, with no restriction on the nominating method.
+
+| Detector | 4 px | 12 px | Broad | No metal | All 345 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| INP-Former | 28.8 / 33.0 | 26.8 / 30.7 | 48.2 / 55.7 | 27.6 / 31.5 | 19.9 / 22.8 |
+| PatchCore | 34.0 / 51.4 | 28.9 / 50.9 | 50.0 / 72.5 | 30.7 / 50.9 | 26.8 / 43.3 |
+| EfficientAD-S | 19.9 / 24.0 | 19.0 / 23.8 | 51.9 / 60.2 | 19.9 / 24.6 | 14.1 / 17.8 |
+| Dinomaly | 30.4 / 34.9 | 27.3 / 33.0 | 63.1 / 64.9 | 28.0 / 33.5 | 24.6 / 29.3 |
+
+**Agreement among nominating methods.** An alternative is to rank by the number of methods that nominated a site. Eligible counts include only the methods allowed to qualify the candidate for this detector. All counts include all 16 methods, including those using the evaluated detector or a column reference. We count each method once per center. On the 345-site panel the full vote had weighted AP of 23.8%.
+
+| Detector | Eligible vote AP | All-method vote AP | Matched AP |
+| --- | ---: | ---: | ---: |
+| INP-Former | 16.8 | 28.5 | 31.4 |
+| PatchCore | 26.3 | 28.8 | 50.9 |
+| EfficientAD-S | 15.1 | 28.4 | 24.5 |
+| Dinomaly | 11.5 | 32.8 | 33.5 |
+
+The full vote ranked clear sites ahead of the matched EfficientAD-S scores. This comparison concerns the review order within the graded candidate panels. It gives no grade to newly selected locations outside them.
+
 <a id="s5-operating-points"></a>
 
 ## Section S5. Complete 16-Method Operating Points and Four-Rule Allocation Tables
 
 ### S5a. Four-rule review-budget allocation (U, S, B, R, Q) at unified r = 8
 
-All learned families average three replicated fits (Triplets 1–3) across the same verified sites; P1 uses the archived first fit only. Mean recall averages all 366 integer review budgets K = 121–486 (8–32 marks/MP) by Eq. (11). Matched Wall-113 combines 36, 52, and 50 marks in the three strip-holdout folds with 486 fresh marks (K = 624). Matched P1 admits 82 marks separately per transplant condition; matched Q1 uses 344 marks/pass on the 707 exploratory pairs.
+**How the lists were built.** The scale comparison uses the original learned map I alongside the two same-column scores D and LF. The pixel score U adds the calibrated learned score T_1(I) to D. The training-free version uses D alone. Write F = T_1(LF) for the feature score. S ranks U + F, B ranks U/2 + F, and R ranks T_1(U) + F. The two tails in U give the pixel scale more weight in S. B halves that weight and R recalibrates the sum. For Q, we rank U and the underlying feature distance separately. The distance breaks ties beyond the largest calibration value.
+
+For each queue j of positive weight w, its fixed cutoff is the calibration peak at zero-based index floor(w × density × calibration area in MP). Only peaks strictly above that cutoff are eligible. At each merge step we choose the available queue with the smallest (a+1)/w, where a counts its accepted marks. Ties favor the first queue. By default each queue receives half the weight. We discard candidates within 8 px of an accepted mark on the same block. At a fixed workload we omit the cutoffs and continue until the required count. Single-score lists use the same rule with weight one.
+
+**Allocation trade-off.** At 243 marks, Q found 26 of 31 clear boundary sites in each fit for both hybrid families. For INP-Former, mean recovery over 121–486 marks increased by 11.8 pp [1.1, 25.5] relative to S. For Dinomaly the corresponding change was 2.8 pp [−6.7, 14.1]. At 624 marks on Wall-113 the split reduced mean hits from 80.0 to 68.0 for INP-Former and from 79.7 to 66.0 for Dinomaly. The lowest-score stratum supplied two clear boundary sites among the graded cases. Inverse selection weights reversed the Dinomaly Q-minus-S difference at 243 marks from +6.5 to −6.4 pp. The comparison concerns the graded sample.
+
+All learned families average three replicated fits (Triplets 1–3) across the same verified sites; P1 uses the archived first fit only. Mean recall averages all 366 integer review budgets K = 121–486 (8–32 marks/MP) by Eq. (3). Matched Wall-113 combines 36, 52, and 50 marks in the three strip-holdout folds with 486 fresh marks (K = 624). Matched P1 admits 82 marks separately per transplant condition; matched Q1 uses 344 marks/pass on the 707 exploratory pairs.
 
 | Configuration | Fresh-31 (121/243/486) | Mean % (Cl/Br/W28) | Wall-113 fix (marks) | Wall-113 K=624 | P1 fix H/S (net) | P1 K=82 H/S (net) | Q1 fix / K=344 ΔR |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -884,7 +1056,7 @@ Each cell below gives realized marks / clear touching / clear-or-faint touching 
 | D+INP ‖ LF | 22 | 24 | 72 | 80 | 481 | 15 | 49 | 24 | 78 | 27 | 375 | 26 | 95 |
 | D+Di ‖ LF | 20 | 26 | 62 | 77 | 466 | 13 | 39 | 26 | 77 | 27 | 370 | 25 | 96 |
 
-**Effect of peak suppression on Table VI at the same list lengths.** Each cell gives exact-coordinate merging / 8-px suppression. Boundary hits use 243 marks. The mean covers 121–486 marks. Wall hits use 486 marks on the 1,000 blocks, with another 36, 52 and 50 in the three held-out folds for Wall-113. All site matches retain an 8-px tolerance. Learned rows average three fits.
+**Effect of peak suppression on the allocation rules at the same list lengths.** Each cell gives exact-coordinate merging / 8-px suppression. Boundary hits use 243 marks. The mean covers 121–486 marks. Wall hits use 486 marks on the 1,000 blocks, with another 36, 52 and 50 in the three held-out folds for Wall-113. All site matches retain an 8-px tolerance. Learned rows average three fits.
 
 | Rule | Boundary hits | Mean (%) | Fresh-28 hits | Wall-113 hits |
 | --- | ---: | ---: | ---: | ---: |
@@ -991,7 +1163,7 @@ The three triplets pair PatchCore, EfficientAD-S, INP-Former, and Dinomaly as P1
 
 ### S5d. Q2 sensor-column mark balance across all configurations (r = 8)
 
-Q2 measures mark density in the sharpest vs softest sensor-column quintiles (153 groups each; lateral edge spread 1.15 vs 1.30 px) at the fixed 32 marks/MP cut on 1,000 random blocks (196 sharp, 186 soft) and 3,257 pooled unique block keys (641 sharp, 648 soft). Intervals use 2,000 independent block draws within each quintile. Q2 is a field workload check and cannot separate optical sensitivity from track-to-track surface differences.
+Q2 divides marks per unit area in the sharpest fifth by marks per unit area in the softest fifth. It uses the median edge-gradient energy of each track to form sensor-column quintiles (153 groups each; lateral edge spread 1.15 vs 1.30 px) at the fixed 32 marks/MP cut on 1,000 random blocks (196 sharp, 186 soft) and 3,257 pooled unique block keys (641 sharp, 648 soft). Intervals use 2,000 independent block draws within each quintile. Q2 is a field workload check and cannot separate optical sensitivity from track-to-track surface differences.
 
 | Method | Random marks (/MP) | Rand. sharp/soft | Random ρ_sharp [95% CI] | Pooled marks (/MP) | Pool sharp/soft | Pooled ρ_sharp [95% CI] |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

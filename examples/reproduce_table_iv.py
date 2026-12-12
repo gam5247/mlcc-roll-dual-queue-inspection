@@ -9,7 +9,7 @@ import csv
 import numpy as np
 
 DATA = Path(__file__).resolve().parents[1] / "figures" / "table_iv_counts.csv"
-ARMS = ("A0", "A2", "A4")
+ARMS = ("A0", "A1", "A2", "A4", "Pool")
 
 
 def read_counts(path=DATA):
@@ -35,7 +35,7 @@ def rates(counts):
     return np.column_stack([same, other, same - other]) * (100.0 / n[:, None])
 
 
-def compare(counts):
+def compare(counts, baseline="A2"):
     rng = np.random.default_rng(20261212)
     # The original analysis sampled column groups first, then strips on the
     # same random stream. Advance that stream to reproduce the strip draws.
@@ -43,16 +43,21 @@ def compare(counts):
     draws = rng.multinomial(21, np.full(21, 1 / 21), size=10000)
     for name, arms in counts.items():
         point = {arm: rates(arms[arm].sum(0, keepdims=True))[0] for arm in ARMS}
-        samples = {arm: rates(draws @ arms[arm]) for arm in ("A2", "A4")}
-        change = samples["A4"] - samples["A2"]
-        yield name, point, point["A4"] - point["A2"], np.percentile(change, [2.5, 97.5], axis=0)
+        samples = {arm: rates(draws @ arms[arm]) for arm in (baseline, "A4")}
+        change = samples["A4"] - samples[baseline]
+        yield name, point, point["A4"] - point[baseline], np.percentile(change, [2.5, 97.5], axis=0)
 
 
 if __name__ == "__main__":
     print("Same (%), other (%), net (pp). Paired changes in pp [95% strip interval].")
-    for name, point, change, interval in compare(read_counts()):
+    counts = read_counts()
+    for name, point, change, interval in compare(counts):
         print(name)
         for arm in ARMS:
             print(f"  {arm}      " + "  ".join(f"{x:5.1f}" for x in point[arm]))
         print("  A4 - A2 " + "  ".join(
             f"{x:+.1f} [{lo:.1f}, {hi:.1f}]" for x, lo, hi in zip(change, *interval)))
+    print("Additional comparisons: original-block and net change, in percentage points")
+    for ref in ("A0", "A1", "Pool"):
+        for name, _, change, interval in compare(counts,ref):
+            print(name, ref, " ".join(f"{change[j]:+.1f} [{interval[0,j]:.1f}, {interval[1,j]:.1f}]" for j in (0,2)))
