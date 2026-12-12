@@ -3,11 +3,11 @@
 Steps (Algorithm 1 and Section V of the manuscript):
   1. render a synthetic strip with column-group optics, wrap-around and seeded wall spots and touching marks;
   2. register blocks per column group, scale them to L_c and build the six-repeat same-column bank (Eq. (1));
-  3. compute D (Eqs. (2)-(6)) and LF (Eq. (7)) with calibration on random unlabeled blocks;
+  3. compute D (Eqs. (2)-(5)) and LF (Eq. (6)) with calibration on random unlabeled blocks;
   4. build review lists at a fixed budget: D, LF, the tail sum D+LF (Eq. (8) form) and D || LF with exact
-     (r = 0) and pooled 8-px (r = 8) merging (Eq. (9)), in fixed-cut and exact-budget modes;
+     (r = 0) and pooled 8-px (r = 8) merging (Eq. (10)), in fixed-cut and exact-budget modes;
   5. qualify each list on the scan itself: Q1 re-fire with disjoint repeat donors and a wrong-object control
-     (Eqs. (10)-(11)), Q2 column balance (Eq. (12)) and a P1 transplanted contrast ladder (Eq. (13));
+     (Eqs. (12)-(13)), Q2 column balance (Eq. (14)) and a P1 transplanted contrast ladder (Eq. (15));
   6. repeat D with a bank taken from other sensor-column groups to show why the bank must share the columns.
 
 Default runs use a lightweight seeded random encoder for LF so the demo finishes in seconds on a CPU;

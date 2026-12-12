@@ -1,11 +1,12 @@
-"""Pixel residual queue D (Section IV-B, Eqs. (1)-(6)).
+"""Pixel residual queue D (Section IV-B, Eqs. (1)-(5)).
 
 Eq. (1)  e_i = X_i - med_{j in N_i} X_j                                   (signed residual)
 Eq. (2)  a_i = (2 pi sigma^2 / L_c) (G_sigma * e_i),  R_pt = |e_i| / s_ec,  R_ar = |a_i| / s_ac
 Eq. (3)  s_zc(u) = max(eps_z, 1.4826 MAD_{k in c} z_k(u)),  eps_e = 0.6, eps_a = 0.02
 Eq. (4)  T_gamma(v; C) = -log[(#{c' in C : c' >= v} + gamma) / (|C| + 1)]
-Eq. (5)  T* = T_{1/2} plus log[1 + (v - m) / max(m - m', 1e-6)] above the calibration maximum m
-Eq. (6)  U_i = max(T*(R_pt; C_pt), T*(R_ar; C_ar)),  D_i = T_1(U_i; C_U)
+Supplement S1: T* = T_{1/2} plus log[1 + (v - m) / max(m - m', 1e-6)] above the calibration maximum m
+Eq. (5)  V_i = max(T_1/2(R_pt; C_pt), T_1/2(R_ar; C_ar)), D_i = T_1(V_i; C_V)
+The legacy function U() computes the extrapolated intermediate in S1. Its final D scores are equivalent.
 
 G_sigma is a unit-sum 25 x 25 Gaussian with sigma = 3 px and reflect-101 padding. No parameter is learned.
 """
@@ -86,7 +87,7 @@ class TailCalibration:
         return self.tail(v, 1.0)
 
     def tstar(self, v: np.ndarray) -> np.ndarray:
-        """Eq. (5): T* = T_{1/2} that keeps increasing beyond the calibration maximum."""
+        """Supplement S1: T* = T_{1/2} that keeps increasing beyond the calibration maximum."""
         v = np.asarray(v, np.float64)
         s = self.tail(v, 0.5)
         above = v > self.m
@@ -97,7 +98,7 @@ class TailCalibration:
 
 
 class PixelResidualScorer:
-    """Computes R_pt, R_ar, U and D for registered blocks (Eqs. (1)-(6))."""
+    """Computes R_pt, R_ar, U and D for registered blocks (Eqs. (1)-(5))."""
 
     def __init__(self, eps_e: float = EPS_E, eps_a: float = EPS_A, sigma: float = AREA_SIGMA,
                  ksize: int = AREA_KSIZE):
@@ -134,7 +135,7 @@ class PixelResidualScorer:
         return np.maximum(self.C_pt.tstar(R_pt), self.C_ar.tstar(R_ar))
 
     def score(self, R_pt: np.ndarray, R_ar: np.ndarray, mask: Optional[np.ndarray] = None) -> np.ndarray:
-        """Eq. (6): D_i = T_1(U_i; C_U).
+        """Eq. (5) via the equivalent extrapolated intermediate in Supplement S1.
 
         With a mask (broadcast over leading block axes) only the masked pixels are scored; the others are set
         to 0, the lowest possible tail score, so that peaks are never taken outside the inspected area.

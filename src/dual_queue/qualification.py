@@ -1,11 +1,11 @@
-"""Self-overlap qualification and known-position probes (Section V, Eqs. (10)-(13)).
+"""Self-overlap qualification and known-position probes (Section V, Eqs. (12)-(15)).
 
-Q1  Eq. (10)  R_{1->2} = sum_p m_p / sum_p |M^(1)_p|, m_p = maximum one-to-one matching within 6 px.
-    Eq. (11)  Delta R = R_same - R_wrong, the wrong object being another sampled block of the same strip and
+Q1  Eq. (12)  R_{1->2} = sum_p m_p / sum_p |M^(1)_p|, m_p = maximum one-to-one matching within 6 px.
+    Eq. (13)  Delta R = R_same - R_wrong, the wrong object being another sampled block of the same strip and
               column group (cyclic one-step rotation). In the strict mode the two captures draw disjoint
               repeat donors by the parity of their physical row ordinal and every sampled surface is excluded.
-Q2  Eq. (12)  rho_sharp = (N_s / S_s) / (N_b / S_b) over the sharpest and softest column-group quintiles.
-P1  Eq. (13)  X^(kappa) = X + kappa s, kappa in {0, 1/4, 1/2, 1}; kappa_50 from an isotonic fit.
+Q2  Eq. (14)  rho_sharp = (N_s / S_s) / (N_b / S_b) over the sharpest and softest column-group quintiles.
+P1  Eq. (15)  X^(kappa) = X + kappa s, kappa in {0, 1/4, 1/2, 1}; kappa_50 from an isotonic fit.
 """
 from __future__ import annotations
 
@@ -20,6 +20,20 @@ from .registration import BlockRecord
 
 REFIRE_RADIUS = 6.0
 LADDER = (0.0, 0.25, 0.5, 1.0)
+
+
+def difference_maps(query: np.ndarray, references: np.ndarray) -> np.ndarray:
+    """Eq. (7). Return the signed excess over six aligned detector maps.
+
+    Supply one 2D score map and a stack of six maps of exactly the same size.
+    The caller selects physical reference blocks before calling this function.
+    For Q1 use separate donors for each pass and exclude all query blocks.
+    """
+    x = np.asarray(query, dtype=np.float32)
+    bank = np.asarray(references, dtype=np.float32)
+    if x.ndim != 2 or bank.shape != (6, *x.shape):
+        raise ValueError("Expected a 2D query and six equally shaped reference maps")
+    return x - np.median(bank, axis=0)
 
 
 # ------------------------------------------------------------------------------------------------------- Q1
@@ -38,7 +52,7 @@ def max_matching(p: np.ndarray, q: np.ndarray, radius: float = REFIRE_RADIUS) ->
 
 def refire_rate(first: Sequence[np.ndarray], second: Sequence[np.ndarray],
                 radius: float = REFIRE_RADIUS) -> Tuple[float, int, int]:
-    """Eq. (10): pooled forward re-fire rate. Pairs without first-capture marks enter neither sum.
+    """Eq. (12): pooled forward re-fire rate. Pairs without first-capture marks enter neither sum.
 
     Returns (rate, sum of m_p, sum of |M^(1)_p|).
     """
@@ -72,7 +86,7 @@ def wrong_object_partners(pair_keys: Sequence[Hashable], strata: Sequence[Hashab
 
 def delta_r(first: Sequence[np.ndarray], second: Sequence[np.ndarray], partners: Sequence[Optional[int]],
             radius: float = REFIRE_RADIUS) -> Dict[str, float]:
-    """Eq. (11) on the pairs that have a wrong-object partner."""
+    """Eq. (13) on the pairs that have a wrong-object partner."""
     keep = [k for k, p in enumerate(partners) if p is not None]
     same, _, _ = refire_rate([first[k] for k in keep], [second[k] for k in keep], radius)
     wrong, _, _ = refire_rate([first[k] for k in keep], [second[partners[k]] for k in keep], radius)
@@ -102,7 +116,7 @@ def edge_gradient_energy(block: np.ndarray, top_fraction: float = 0.1) -> float:
 
 def rho_sharp(group_energy: Mapping[Hashable, float], group_marks: Mapping[Hashable, int],
               group_area_mp: Mapping[Hashable, float], quantile: float = 0.2) -> Dict[str, float]:
-    """Eq. (12): mark density of the sharpest relative to the softest column-group quintile.
+    """Eq. (14): mark density of the sharpest relative to the softest column-group quintile.
 
     Groups are ranked by their (median) edge-gradient energy. The ratio measures how review workload
     concentrates across sensor tracks; it is neither a false-alarm rate nor evidence of optical causation.
@@ -120,7 +134,7 @@ def rho_sharp(group_energy: Mapping[Hashable, float], group_marks: Mapping[Hasha
 
 # ------------------------------------------------------------------------------------------------------- P1
 def transplant(x: np.ndarray, signal: np.ndarray, kappa: float) -> np.ndarray:
-    """Eq. (13): X^(kappa) = X + kappa s on the 8-bit crop, stored as rounded and clipped fixed point."""
+    """Eq. (15): X^(kappa) = X + kappa s on the 8-bit crop, stored as rounded and clipped fixed point."""
     return np.clip(np.rint(np.asarray(x, np.float64) + kappa * np.asarray(signal, np.float64)), 0, 255).astype(np.float32)
 
 

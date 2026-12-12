@@ -1,0 +1,58 @@
+"""Recompute the paired comparisons in Table IV using only public strip totals.
+
+The resampling unit is the strip. In each draw add the counts of the sampled
+strips, then divide by that arm's own first-pass count. Computing a mean of
+strip percentages would change the estimand. The lists stay fixed.
+"""
+from pathlib import Path
+import csv
+import numpy as np
+
+DATA = Path(__file__).resolve().parents[1] / "figures" / "table_iv_counts.csv"
+ARMS = ("A0", "A2", "A4")
+
+
+def read_counts(path=DATA):
+    result = {}
+    with path.open(encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f):
+            arm = row["arm"]
+            group = int(row["cluster"]) - 1
+            matrix = result.setdefault(row["model"], {}).setdefault(arm, np.full((21, 3), -1))
+            if not 0 <= group < 21 or matrix[group, 0] != -1:
+                raise ValueError("Invalid or duplicate cluster")
+            matrix[group] = [int(row[k]) for k in ("marks", "same", "other")]
+    for arms in result.values():
+        for arm in ARMS:
+            c = arms[arm]
+            if (c < 0).any() or (c[:, 1:] > c[:, :1]).any() or c[:, 0].sum() != 747:
+                raise ValueError("Incomplete or inconsistent first-pass counts")
+    return result
+
+
+def rates(counts):
+    n, same, other = counts.T
+    return np.column_stack([same, other, same - other]) * (100.0 / n[:, None])
+
+
+def compare(counts):
+    rng = np.random.default_rng(20261212)
+    # The original analysis sampled column groups first, then strips on the
+    # same random stream. Advance that stream to reproduce the strip draws.
+    rng.multinomial(192, np.full(192, 1 / 192), size=10000)
+    draws = rng.multinomial(21, np.full(21, 1 / 21), size=10000)
+    for name, arms in counts.items():
+        point = {arm: rates(arms[arm].sum(0, keepdims=True))[0] for arm in ARMS}
+        samples = {arm: rates(draws @ arms[arm]) for arm in ("A2", "A4")}
+        change = samples["A4"] - samples["A2"]
+        yield name, point, point["A4"] - point["A2"], np.percentile(change, [2.5, 97.5], axis=0)
+
+
+if __name__ == "__main__":
+    print("Same (%), other (%), net (pp). Paired changes in pp [95% strip interval].")
+    for name, point, change, interval in compare(read_counts()):
+        print(name)
+        for arm in ARMS:
+            print(f"  {arm}      " + "  ".join(f"{x:5.1f}" for x in point[arm]))
+        print("  A4 - A2 " + "  ".join(
+            f"{x:+.1f} [{lo:.1f}, {hi:.1f}]" for x, lo, hi in zip(change, *interval)))
