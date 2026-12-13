@@ -103,6 +103,22 @@ def path_contrasts():
             yield name, metric, 100*z[:,1:].sum(0)/451, compare(z[:,[0,3]],z[:,[0,2]],w)[0]
 
 
+
+def scale_comparison():
+    counts = strip_rows("scale_strips.csv",("model","scale","arm"),("n","same","other"))
+    w = bootstrap(21)
+    def gap(a):
+        assert a[:,0].sum()==747
+        return np.c_[a[:,0],a[:,1]-a[:,2]]
+    for model in MODELS:
+        for s in ("global","mixed"):
+            matched,cross=(gap(counts[model,s,arm]) for arm in ("A4","A2"))
+            native=gap(counts[model,"native","A4"])
+            global_ref=gap(counts[model,"global","A1"])
+            yield (model, s, compare(matched,cross,w)[0], compare(matched,native,w)[0],
+                   compare(matched,global_ref,w)[0] if s=="global" else None)
+
+
 def estimate(row):
     x, y, d, lo, hi = row
     return f"{x:.1f}% / {y:.1f}% | {d:+.1f} pp [{lo:.1f}, {hi:.1f}]"
@@ -130,6 +146,12 @@ def main():
     for name, shared, pooled in donor_contrasts():
         print(name,"original, shared / disjoint |",estimate(shared))
         print(name,"net, six / pooled (pp) |",estimate(pooled).replace("%",""))
+    print("\nS2h: net repeatability (pp) | scaled matched / scaled cross | change [95% strip CI]")
+    for name,scale,cross,base,global_ref in scale_comparison():
+        print(name, scale, estimate(cross).replace("%",""), "| vs unscaled matched",
+              estimate(base).replace("%",""))
+        if global_ref is not None:
+            print(name, "global template with pooled scaling", f"{global_ref[1]:.1f} pp")
     print("\nTable VI and S3f | raw / cross / matched | matched minus cross [95% trajectory CI]")
     for name, metric, rates, diff in path_contrasts():
         label="line wins" if metric=="pair" else f"net hits at {metric} marks/MP"

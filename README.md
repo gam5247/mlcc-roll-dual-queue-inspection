@@ -74,6 +74,8 @@ For your own registered test maps, call `dual_queue.block_rank.block_rank(plan.t
 
 For Table VI the 451 selected paths derive from the visible line ends outside the engraving. `path_histogram.csv` lists the frequencies of joint trajectory totals in half units. For each method and metric the script expands 321 trajectories in file order, resamples complete trajectories together across the three arms, and divides the summed totals by twice the number of sampled segments. The first comparator is a win over a parallel line. At fixed budgets each segment contributes its central hit indicator minus the average of the two parallel indicators. `path_counts.csv` gives the underlying win or line-hit counts. `path_background.csv` gives the reference-only position check. None of the predicted interior lines carries a human defect grade.
 
+The same command reports the additional scale check (S2h). In `scale_strips.csv`, native is the signed difference. The pooled scale (global) is the median absolute deviation at each position across 760 calibration blocks. Mixed uses the root mean square of that scale and the local median absolute deviation of the six references. `scale_readers.csv` provides first-fit results on the fixed panels and unrestricted lists. These comparisons test whether changing scale improves the review order.
+
 ## Reproduce Table V(b) and Figure 4
 
 Run `python examples/reproduce_reader_results.py` with NumPy installed. The script reconstructs the Table V(b) point estimates by averaging three fits. Each fit provides counts at 366 list lengths in `figures/table_v_curves.csv`. For example, all 13 boundary sites on the original PatchCore list at length 243 in fit 1 also appeared on its column-matched list.
@@ -88,7 +90,7 @@ Run `python examples/reproduce_candidate_panel.py` to display the panel counts, 
 
 All 345 previously nominated boundary candidates on the sampled blocks received grades. To score each detector, we required a nomination by a method using neither that detector nor the same-column pixel or local feature controls. Co-nominations were allowed. The resulting sets vary by detector. Each comparison keeps the locations fixed and uses the maximum within a disk of radius 8 pixels. Weighted AP uses the inverse block sampling fractions in S4g. R-precision uses the unweighted number of clear sites as the list length. For example, among 215 PatchCore candidates, 25 had clear boundary contact. The first 25 under the matched reference included 14, 13 and 15 such sites in the three fits. The corresponding counts before subtraction were 8, 10 and 10.
 
-`figures/boundary_metrics.csv` gives per-fit aggregates. The filtered panel is called `other`, the unrestricted panel `full`; the remaining names denote sensitivity checks. Rows with fit 0 rank by nomination count. `figures/boundary_intervals.csv` reports paired changes, resampling blocks or strips. To score other graded panels, use `average_precision` and `r_precision` in [candidates.py](src/dual_queue/candidates.py). Both functions return fractions. The aggregate files report percentages. They omit grades, locations, and individual scores, so the intervals cannot be rerun from those files alone.
+`figures/boundary_metrics.csv` gives per-fit aggregates. The filtered panel is called `other`, the unrestricted panel `full`; the remaining names denote sensitivity checks. Rows with fit 0 rank by nomination count. `figures/boundary_intervals.csv` reports paired changes, resampling blocks or strips. To score other graded panels, use `average_precision` and `r_precision` in [candidates.py](src/dual_queue/candidates.py). Both functions return fractions. The aggregate files report percentages. They omit individual grades, locations and scores, so the intervals cannot be rerun from those files alone. The file `slot_changes.csv` summarizes which rating categories entered or left the first R positions under matched subtraction.
 
 ## Figures
 
@@ -256,7 +258,8 @@ figures/
   table_iv_counts.csv, table_v_curves.csv, table_v_block_histogram.csv
   figure_4_counts.csv, make_figure_4.py
   block_rank.csv, rank_by_strip.csv, reference_totals.csv, make_figure_5.py
-  workload_rows.csv, boundary_metrics.csv, boundary_intervals.csv
+  workload_rows.csv, boundary_metrics.csv, boundary_intervals.csv, slot_changes.csv
+  scale_strips.csv, scale_readers.csv
   path_histogram.csv, path_counts.csv, path_background.csv
   archive/                 historical plots and tables (online repository only)
 tests/

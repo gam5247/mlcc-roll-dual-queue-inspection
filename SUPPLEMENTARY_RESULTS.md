@@ -1,6 +1,6 @@
 # Supplementary Material (Sections S1–S8)
 
-Companion tables and verification details for the IEEE Access manuscript *Same-Column Referencing and Self-Overlap Qualification for Line-Scan Inspection of MLCC Gravure Rolls* (Gunhyup Kim and Jongpil Jeong). The main repeat-scan test was specified before scoring the held-out groups. Sections S2f–g, S3e–f and S4e–g report follow-up analyses, including previously graded sites on the same roll. Production scans are proprietary and are not part of this repository.
+Companion tables and verification details for the IEEE Access manuscript *Same-Column Referencing and Self-Overlap Qualification for Line-Scan Inspection of MLCC Gravure Rolls* (Gunhyup Kim and Jongpil Jeong). The main repeat-scan test was specified before scoring the held-out groups. Sections S2f–h, S3e–f and S4e–g report follow-up analyses, including previously graded sites on the same roll. Production scans are proprietary and are not part of this repository.
 
 Method keys: D pixel residual, LF local feature reference, INP INP-Former, P PatchCore (threefold input), E EfficientAD-S, Di Dinomaly. In review-budget allocation, U denotes the pixel-scale sum (D+INP or D+Di, Section S5a), S the unweighted sum (U+LF), B the scale-balanced sum (U/2+LF), R the recalibrated sum (T_1(U)+LF), and Q the parallel quota split (U ‖ LF, default 1:1). Unless r = 0 (exact-coordinate merge) is stated, every method uses unified pooled 8-px suppression (r = 8). Fixed cuts are not refilled; equal-workload lists refill from the full ranked stream. Table III in the article summarizes the main samples (see the quick reference in [README.md](README.md)).
 
@@ -390,6 +390,36 @@ Pairwise columns compare the original block with each alternative. The last colu
 
 The released strip totals reproduce these estimates. Block identity can reflect ordinary differences in engraving, position or illumination as well as damage.
 
+### S2h. Does scaling the residual change the result?
+
+We used the same 1,536 pairs and first fits as Table IV, with 747 positions per pass. In the pooled condition, we divided the signed difference in Eq. (2) by the median absolute deviation of the 760 calibration scores at that position. Each scale was positive. In the mixed condition, we used the root mean square of the pooled scale and the median absolute deviation of the six reference scores. This gives both scales equal weight. Neither condition uses the target to estimate the scale.
+
+We report net repeatability in percentage points and resample the same 21 strips jointly in 10,000 draws (seed 20261213) with fixed lists. The last column compares the scaled matched map with the unscaled matched map. The other contrast compares matched and cross-column maps scaled by the same rule.
+
+| Detector | Scale | Cross | Matched | Matched minus cross | Change from unscaled matched |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| INP-Former | Pooled | 43.2 | 65.9 | +22.6 [11.9, 32.3] | +13.7 [10.4, 17.6] |
+| INP-Former | Mixed | 40.0 | 67.2 | +27.2 [16.9, 36.7] | +15.0 [10.6, 20.3] |
+| PatchCore | Pooled | 35.5 | 76.3 | +40.8 [24.7, 48.8] | +3.5 [-0.5, 7.2] |
+| PatchCore | Mixed | 24.8 | 67.1 | +42.3 [28.3, 48.6] | -5.8 [-9.2, -2.2] |
+| EfficientAD-S | Pooled | 53.5 | 76.2 | +22.6 [-0.1, 36.9] | +8.4 [3.6, 12.8] |
+| EfficientAD-S | Mixed | 51.8 | 72.4 | +20.6 [-1.9, 35.4] | +4.7 [-0.7, 9.7] |
+| Dinomaly | Pooled | 68.8 | 85.1 | +16.3 [4.5, 26.4] | +8.3 [4.4, 12.3] |
+| Dinomaly | Mixed | 59.0 | 81.7 | +22.6 [8.7, 33.6] | +4.8 [-0.2, 9.7] |
+
+For comparison, subtracting the global positional median (A1) and dividing by the pooled scale gave net repeatability of 44.8 pp for INP-Former, 37.3 pp for PatchCore, 56.4 pp for EfficientAD-S, 69.6 pp for Dinomaly.
+
+**Reader checks, first fit only.** Each entry gives clear boundary sites / wall spots among 243 marks on the 1,000 blocks, followed by weighted AP (%) on the fixed candidates of S4g. Only the pooled scale was carried into this follow-up after net repeatability increased for all four models with matched references. The same scale applies across all reference arms for a detector.
+
+| Detector | A1 pooled | A2 pooled | A4 unscaled | A4 pooled |
+| --- | ---: | ---: | ---: | ---: |
+| INP-Former | 14 / 12 / 21.2 | 14 / 11 / 22.0 | 13 / 11 / 28.1 | 14 / 16 / 26.6 |
+| PatchCore | 16 / 8 / 27.2 | 15 / 7 / 26.7 | 23 / 11 / 45.6 | 26 / 13 / 47.6 |
+| EfficientAD-S | 14 / 17 / 20.7 | 14 / 17 / 19.8 | 15 / 18 / 23.9 | 14 / 20 / 23.4 |
+| Dinomaly | 17 / 19 / 28.2 | 17 / 19 / 29.9 | 24 / 20 / 32.8 | 18 / 21 / 31.3 |
+
+With matched references, scaling increased the wall count in all four first fits. It increased the boundary count for INP-Former and PatchCore and reduced it for EfficientAD-S and Dinomaly. These are exploratory comparisons on the same roll.
+
 <a id="s3-probes-seams"></a>
 
 ## Section S3. Signal Probes, Contrast Ladder, and Natural Scratch Pairs
@@ -729,7 +759,7 @@ We removed all 1,000 targets, training and validation blocks and known repeat ca
 
 We used the existing global fits in the order given in S5c. Seeds for INP-Former, PatchCore, EfficientAD-S and Dinomaly were (631, 11, 647, 647), (632, 12, 648, 648) and (633, 13, 649, 649). The PatchCore seed controls memory selection. We recomputed scores on the same L40S configuration for all fits and references. A pilot on 32 targets showed small differences from archived RTX 5060 scores. For EfficientAD-S, replay of both additional fits on the CPU agreed with the L40S to within 0.11% of a score standard deviation in mean absolute error. Scores for INP-Former and Dinomaly matched the archived maps on the 32 targets exactly. For PatchCore the correlation exceeded 0.9998 in both additional fits. All reference comparisons here use the L40S rankings.
 
-**Sites found in the first 243 marks.** Each entry gives fit 1 / fit 2 / fit 3. Added and lost count sites found only by the matched or only by the raw list, respectively. Figure 5 uses PatchCore fit 1. In (a) and (b), we chose the lower median rank among sites recovered by Matched but missed by Raw and Cross at 243 marks.
+**Sites found in the first 243 marks.** Each entry gives fit 1 / fit 2 / fit 3. Added and lost count sites found only by the matched or only by the raw list, respectively. Figure 6 uses PatchCore fit 1. In (a) and (b), we chose the lower median rank among sites recovered by Matched but missed by Raw and Cross at 243 marks.
 
 | Detector | Set | Raw | Global | Cross | Matched | Added | Lost |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -887,6 +917,15 @@ We resampled 24, 40 and 60 blocks with replacement within the three strata, reta
 | Dinomaly | 11.5 | 32.8 | 33.5 |
 
 The full vote ranked clear sites ahead of the matched EfficientAD-S scores. This comparison concerns the review order within the graded candidate panels. It gives no grade to newly selected locations outside them.
+
+**Changes within the first R positions.** Entries show fits 1 / 2 / 3. We compared raw and matched lists on the same graded panel at its own R. The number leaving equals the number entering. The normal category excludes faint contact and marks confined to bare metal. No tie crossed the cutoff.
+
+| Detector | Slots replaced | Clear out | Clear in | Normal out | Normal in |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| INP-Former | 7 / 5 / 9 | 0 / 0 / 0 | 3 / 1 / 4 | 5 / 4 / 6 | 1 / 0 / 2 |
+| PatchCore | 10 / 7 / 8 | 0 / 0 / 0 | 6 / 3 / 5 | 9 / 7 / 7 | 1 / 0 / 1 |
+| EfficientAD-S | 2 / 2 / 3 | 0 / 1 / 1 | 1 / 0 / 2 | 2 / 1 / 1 | 1 / 2 / 1 |
+| Dinomaly | 5 / 6 / 5 | 1 / 1 / 1 | 1 / 2 / 1 | 3 / 3 / 3 | 2 / 2 / 2 |
 
 <a id="s5-operating-points"></a>
 
@@ -1218,6 +1257,15 @@ Each learned baseline received 512 unverified normal training blocks and 64 vali
 | Dinomaly | 648, 649 | Holdout A/B/C (6 fits) | 206.3–216.0 | 36.4–38.5 (765–790) | 33.91–34.53 / 3.07–3.08 | 648: 0/82/247; 649: 3/0/0 |
 
 ### S6b. Synchronized RTX 5060 and resident L40S timing with staging controls
+
+**Individual detector timing for Table IV.** Each model scored 20,238 registered inputs in its original inference run on one L40S (PyTorch 2.7.1, CUDA 12.6). The interval starts after model setup and ends after writing the final masked batch to a memory-mapped array, before the explicit disk flush. Times include transfer of the output to host memory. The final column extrapolates at the observed rates to 179,927 target maps plus 7,588 additional reference maps scored once each. It excludes acquisition, localization, registration, reference subtraction and peak selection. The separate pipeline measurements below use batch one.
+
+| Model | Batch | Total (s) | Mean ms/map | Map generation per turn (h, est.) |
+| --- | ---: | ---: | ---: | ---: |
+| INP-Former | 8 | 354.83 | 17.53 | 0.91 |
+| PatchCore | 4 | 146.36 | 7.23 | 0.38 |
+| EfficientAD-S | 2 | 305.66 | 15.10 | 0.79 |
+| Dinomaly | 2 | 972.51 | 48.05 | 2.50 |
 
 **RTX 5060 (8 GB, batch 1, unified r = 8).** Median of three synchronized runs on the same 20 prelocalized strip rows through a globally sorted, pooled r = 8 mark list. Resident rows keep warm models and exclude initial model load; staged rows load, run, and unload each model in turn (including rebuilding the deterministic PatchCore memory bank) over the 20-block batch. Roll hours extrapolate the median to 179,927 blocks (excluding decoding, block-center discovery of ~20.3 ms/block amortized from a 55-s / 2,709-block strip log, and offline calibration; adding decode and discovery adds ~1.0 h). In archived timing boundaries, GPU-accelerated D on 64 registered blocks took 0.898 ms/block for all three empirical-tail transforms, whereas the 26.83 ms/block map stage below uses CPU residual, filtering, and tail operations.
 

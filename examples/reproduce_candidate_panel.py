@@ -49,6 +49,21 @@ def main():
                 and x["arm"] in ("votes","all_votes")]
         print(f"Weighted vote AP (%): eligible {values[0]:.1f}, all methods {values[1]:.1f}")
 
+    print("\nS4g | changes within the first R positions, raw to matched")
+    for r in read("slot_changes.csv"):
+        out, ins = [sum(int(r[p+k]) for k in ("normal","clear","faint","metal")) for p in ("out_","in_")]
+        assert out == ins == int(r["changed"])
+        if r["vs"]=="raw":
+            print(f"{r['model']} fit {r['fit']} | {r['changed']} replaced | "
+                  f"normal out {r['out_normal']}, clear out {r['out_clear']}, clear in {r['in_clear']}")
+    print("\nS2h | first fit, matched columns, pooled scale vs original scale")
+    for m in dict.fromkeys(x["model"] for x in rows):
+        vals = {r["scale"]:r for r in read("scale_readers.csv") if r["model"]==m and r["arm"]=="A4"}
+        print(m, "boundary / wall in 243, weighted AP (%)")
+        for s in ("native","global"):
+            v=vals[s]
+            print(f"  {s}: {v['boundary']} / {v['wall']}, {float(v['ap']):.1f}")
+
 
 if __name__=="__main__":
     main()
