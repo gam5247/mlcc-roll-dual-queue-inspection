@@ -114,7 +114,7 @@ Figures 4 and 5 use the strip totals and list counts in Sections S2f–g. Figure
 - **Review-budget allocation (U, S, B, R, Q).** Pixel-scale scores (U = D+INP or D+Di) and feature-scale scores (F from LF) are compared under pixel summation (U), unweighted summation (S = U+LF), scale-balanced summation (B = U/2+LF), recalibrated summation (R = T_1(U)+LF), and parallel quota splitting (Q = U ‖ LF), merged with pooled 8-px suppression (r = 8) in fixed-cut (deployment) and exact-budget (equal workload) modes.
 - **Repeat scans and independent signal checks.** Q1 compares same-block and different-block matches on repeat scans. Q2 compares the number of marks per unit area across the field of view. P1 tests weak transplanted signals against sham placements. P2 follows natural scratches across the pattern.
 
-- **External periodic-texture boundary check (Section VI-F, Supplement S7).** Column-restricted (dx = 0) vs multidirectional repeats on AITEX, plus archived pixel-scale tail-summation checks (D_pub+INP) on AITEX, LangFabric, and MVTec AD grid.
+- **External periodic-texture boundary check (Section VII-B, Supplement S7).** Column-restricted (dx = 0) vs multidirectional repeats on AITEX, plus archived pixel-scale tail-summation checks (D_pub+INP) on AITEX, LangFabric, and MVTec AD grid.
 
 D and LF need no roll-specific network training: D is built from the scan's own same-column repeats with
 per-site MAD scaling and empirical tail calibration, and LF compares frozen ImageNet features with the same
@@ -153,7 +153,7 @@ five blocks hold 46% of the LF marks); the paper reports realized workloads for 
 calibrates on one shared set of blocks; the strict Q1 mode of the paper additionally uses pass-specific MAD
 anchors and a guarded calibration set.
 
-## Public-dataset check (Section VI-F, Supplement S7)
+## Public-dataset check (Section VII-B, Supplement S7)
 
 This check covers pixel-scale tail summation (Supplement S5a, D_pub+INP) only. AITEX, LangFabric and MVTec AD grid have
 no sensor-column bank, LF or two-regime site lists, so they do not test the dual-queue split.

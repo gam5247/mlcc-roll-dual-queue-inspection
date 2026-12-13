@@ -1,4 +1,4 @@
-"""Public check of tail-score summation (Section VI-F, Supplement S7b) on an MVTec-AD-style folder.
+"""Public check of tail-score summation (Section VII-B, Supplement S7b) on an MVTec-AD-style folder.
 
 Expected layout (MVTec AD grid as distributed; convert AITEX or LangFabric tiles to the same layout):
 
@@ -119,7 +119,7 @@ class ExternalMaps:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="Public tail-summation check (Section VI-F, Supplement S7b)")
+    ap = argparse.ArgumentParser(description="Public tail-summation check (Section VII-B, Supplement S7b)")
     ap.add_argument("--root", required=True)
     ap.add_argument("--category", default="grid")
     ap.add_argument("--n-cal", type=int, default=5, help="normal training images drawn for calibration")
