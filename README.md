@@ -78,6 +78,8 @@ The same command reports the additional scale check (S2h). In `scale_strips.csv`
 
 The right panel of Fig. 5 also limits each block to one first-pass location before selecting 747. In `distinct_blocks.csv`, `n` and `top` count the restricted positions and their first-place credits. The last column counts distinct blocks in the unrestricted list. These are anonymous strip totals. S2i also reports a separate all-block check with 1,536 locations.
 
+Section S2j asks how many first-pass positions match their original block without matching any of the seven substitutes. The same script reads `exclusive_by_strip.csv`, verifies the unrestricted counts against Table IV and compares using the same rule on both passes with keeping the second list unmodified. The implementation in `qualification.exclusive_matches` removes ambiguous marks before one-to-one matching and does not refill the list.
+
 ## Reproduce Table V(b) and Figure 4
 
 Run `python examples/reproduce_reader_results.py` with NumPy installed. The script reconstructs the Table V(b) point estimates by averaging three fits. Each fit provides counts at 366 list lengths in `figures/table_v_curves.csv`. For example, all 13 boundary sites on the original PatchCore list at length 243 in fit 1 also appeared on its column-matched list.

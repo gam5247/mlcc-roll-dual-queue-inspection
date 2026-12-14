@@ -75,6 +75,25 @@ def figure_data():
     return out
 
 
+def seven_substitutes():
+    """Count only first-pass locations without a match on any substitute."""
+    data = strip_rows("exclusive_by_strip.csv", ("model","arm"),
+                      ("n","same","exclusive","exclusive_raw_second"))
+    base = strip_rows("table_iv_counts.csv", ("model","arm"), ("marks","same","other"))
+    w = bootstrap(21)
+    for name in MODELS:
+        for key in ("A0","A1","A2","A4"):
+            x = data[name,key]
+            assert np.array_equal(x[:,:2], base[name,key][:,:2])
+            assert np.all((x[:,2] >= 0) & (x[:,2] <= x[:,1]))
+        assert np.array_equal(data[name,"A0"][:,2], data[name,"A0"][:,3])
+        for k in (2,3):
+            for ref in ("A0","A2"):
+                a,b = [data[name,arm][:,[0,k]] for arm in ("A4",ref)]
+                change = compare(a,b,w)[0]
+                yield name,k,ref,int(b[:,1].sum()),int(a[:,1].sum()),change
+
+
 def donor_contrasts():
     weights = bootstrap(21)
     original = np.random.default_rng(20261212)
@@ -152,6 +171,11 @@ def main():
         print("  original first with one mark per block (matched / cross) |", estimate(entry["distinct"]))
         for k, row in zip((186,373,747,1495),entry["budgets"]):
             print(f"  first at {k} marks | {estimate(row)}")
+    print("\nS2j | original matches after excluding marks with a counterpart on any substitute")
+    for name, k, ref, before, after, effect in seven_substitutes():
+        policy = "same rule" if k == 2 else "raw second pass"
+        print(f"{name}, {policy}, {ref} vs A4 | {before} to {after} of 747, "
+              f"change {effect[2]:+.1f} pp [{effect[3]:.1f}, {effect[4]:.1f}]")
     print("\nReference overlap (S2g) and pooled template (Table IV)")
     for name, shared, pooled in donor_contrasts():
         print(name,"original, shared / disjoint |",estimate(shared))

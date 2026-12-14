@@ -35,3 +35,14 @@ def test_paired_replay_preserves_block_and_fit_links():
     np.testing.assert_allclose(actual, expect, atol=1e-12)
     reverse = paired_ap_draws(y, estimates[:, ::-1], ids, w, seed=42, draws=41)
     np.testing.assert_allclose(actual, -reverse, atol=1e-12)
+
+
+def test_excluding_substitute_peaks_precedes_matching():
+    from dual_queue.qualification import exclusive_matches
+    # Both of the first two marks could match the original. The second also
+    # has a substitute exactly at the inclusive 6-px boundary.
+    first = [[0,0], [0,10], [40,2]]
+    original = [[0,5], [40,2]]
+    assert exclusive_matches(first, original, [[], [[0,16]]]) == 2
+    assert exclusive_matches(first, original, [[[0,5]]]) == 1
+    assert exclusive_matches(first, [], [[]]) == 0

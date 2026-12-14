@@ -424,12 +424,12 @@ With matched references, scaling increased the wall count in all four first fits
 
 We kept the highest peak per block, then the 747 highest of these peaks per method. The first column of counts gives the number of distinct blocks in each unrestricted list. First-place rates (%) use the restricted lists, the same two observers, search radius, fractional tie credit and 10,000 paired strip draws as in S2g. Changes use unrounded rates.
 
-| Selector | Original blocks covered, cross / matched | Cross | Matched | Change (pp) [95% CI] |
-| --- | ---: | ---: | ---: | ---: |
-| INP-Former | 478 / 574 | 39.0 | 48.7 | +9.8 [6.9, 12.2] |
-| PatchCore | 355 / 537 | 53.9 | 63.5 | +9.5 [5.8, 13.1] |
-| EfficientAD-S | 440 / 548 | 62.7 | 69.8 | +7.2 [3.9, 10.2] |
-| Dinomaly | 504 / 558 | 63.7 | 73.4 | +9.7 [6.2, 13.4] |
+| Selector | Blocks, cross / matched | Raw (%) | Cross (%) | Matched (%) | Matched minus cross (pp) [95% CI] |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| INP-Former | 478 / 574 | 29.7 | 39.0 | 48.7 | +9.8 [6.9, 12.2] |
+| PatchCore | 355 / 537 | 48.2 | 53.9 | 63.5 | +9.5 [5.8, 13.1] |
+| EfficientAD-S | 440 / 548 | 35.7 | 62.7 | 69.8 | +7.2 [3.9, 10.2] |
+| Dinomaly | 504 / 558 | 51.3 | 63.7 | 73.4 | +9.7 [6.2, 13.4] |
 
 **Holding block identity fixed.** The two 747-block lists need not contain the same blocks. We therefore took one maximum on each of the 1,536 paired blocks under each method, with no score cutoff. This comparison holds block identity fixed at a higher workload.
 
@@ -441,6 +441,30 @@ We kept the highest peak per block, then the 747 highest of these peaks per meth
 | Dinomaly | 49.3 | 54.9 | +5.6 [3.8, 7.3] |
 
 **Counting blocks versus positions.** In Fig. 4, at 1,495 marks per pass, INP-Former matched 858 positions on 461 blocks with cross-column references and 738 positions on 550 blocks with matched references. For EfficientAD-S the corresponding figures were 959 on 509 blocks and 929 on 656. Here a block counts once if it contains at least one original-block match. This calculation uses the unrestricted two-pass lists and does not involve the other detectors.
+
+### S2j. Original matches with no counterpart on any of seven substitutes
+
+This post hoc check uses the same 747 marks per pass as Table IV. A first-pass mark is ineligible if any mark on the second-pass list lies within 6 pixels on any of the seven other blocks in its track. A substitute mark can exclude more than one first-pass mark. We then count maximum one-to-one matches on the original block. We do not replace excluded marks. This counts positions with an unambiguous match among the eight sampled blocks, without assuming that those positions are defects.
+
+The first four numerical columns use the indicated rule on both passes. In the last two columns only the first-pass rule changes. The second-pass list stays fixed at the 747 raw detections, including for the exclusion step.
+
+| Detector | Raw | Global | Cross | Matched | Cross then raw | Matched then raw |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| INP-Former | 157 | 217 | 209 | 370 | 167 | 186 |
+| PatchCore | 278 | 275 | 259 | 516 | 231 | 293 |
+| EfficientAD-S | 224 | 366 | 344 | 491 | 238 | 246 |
+| Dinomaly | 335 | 449 | 431 | 558 | 335 | 352 |
+
+Changes in percentage points use the original denominator of 747. We resampled the same 21 strips as in S2g. Each entry gives the difference and the pointwise 95% interval.
+
+| Detector | Matched minus raw | Matched minus cross | Matched minus raw, pass 2 fixed | Matched minus cross, pass 2 fixed |
+| --- | ---: | ---: | ---: | ---: |
+| INP-Former | +28.5 [24.2, 32.1] | +21.6 [16.3, 25.5] | +3.9 [0.3, 7.0] | +2.5 [-1.7, 5.6] |
+| PatchCore | +31.9 [20.6, 38.7] | +34.4 [20.9, 41.6] | +2.0 [-9.0, 9.0] | +8.3 [-4.8, 15.3] |
+| EfficientAD-S | +35.7 [30.9, 40.8] | +19.7 [8.4, 29.1] | +2.9 [-0.3, 5.8] | +1.1 [-7.7, 7.7] |
+| Dinomaly | +29.9 [23.9, 35.5] | +17.0 [9.8, 22.9] | +2.3 [-3.0, 7.0] | +2.3 [-3.8, 7.6] |
+
+The larger gains require changing both lists. With the second list fixed, a distinctive location that falls below its cutoff cannot match. The ranking test in Fig. 5 reads the unmodified score at that location whether or not the second detector listed it.
 
 <a id="s3-probes-seams"></a>
 
@@ -1169,7 +1193,7 @@ Each cell below gives realized marks / clear touching / clear-or-faint touching 
 | Di R | 24.0 / 24.0 | 78.7 / 79.1 | 20.0 / 20.0 | 61.3 / 63.3 |
 | Di Q | 25.0 / 26.0 | 81.5 / 81.4 | 20.0 / 22.3 | 59.0 / 66.0 |
 
-The quota split recovered more boundary marks than the unweighted sum under either merge rule in both families. On Wall-113 it recovered fewer spots. Exact merging permits several nearby peaks to occupy review slots, particularly when separate lists contribute peaks at slightly different positions.
+For both families and both merge rules, splitting the quota recovered more boundary marks but fewer Wall-113 spots than the unweighted sum. Exact merging can leave nearby peaks in separate slots.
 
 ### S5c. Three-seed replication and paired split-minus-sum / hybrid-minus-ensemble intervals
 

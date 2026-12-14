@@ -50,6 +50,25 @@ def max_matching(p: np.ndarray, q: np.ndarray, radius: float = REFIRE_RADIUS) ->
     return int((match >= 0).sum())
 
 
+def exclusive_matches(first, original, alternatives, radius=REFIRE_RADIUS):
+    """Count original-block matches without a nearby peak in any substitute.
+
+    Remove a first-pass mark even if the competing peak could also match a
+    different mark. Then maximize the one-to-one match count on the original
+    block. Do not refill after filtering. Keep the original denominator.
+    """
+    if not np.isfinite(radius) or radius < 0:
+        raise ValueError("Use a nonnegative finite radius")
+    a = np.asarray(first, dtype=float).reshape(-1, 2)
+    keep = np.ones(len(a), dtype=bool)
+    for item in alternatives:
+        b = np.asarray(item, dtype=float).reshape(-1, 2)
+        if len(b):
+            d2 = np.square(a[:, None, :] - b[None, :, :]).sum(axis=-1)
+            keep &= ~np.any(d2 <= radius**2, axis=1)
+    return max_matching(a[keep], original, radius)
+
+
 def refire_rate(first: Sequence[np.ndarray], second: Sequence[np.ndarray],
                 radius: float = REFIRE_RADIUS) -> Tuple[float, int, int]:
     """Eq. (4): pooled forward re-fire rate. Pairs without first-capture marks enter neither sum.
