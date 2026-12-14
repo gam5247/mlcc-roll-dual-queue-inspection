@@ -41,3 +41,38 @@ def r_precision(y, score):
     cut = np.sort(score)[-n]
     above = score > cut
     return (y[above].sum()+(n-above.sum())*y[score==cut].mean())/n
+
+
+def paired_ap_draws(y, scores, block, block_weights, *, seed=20261213,
+                    draws=10_000, batch_size=128):
+    """Paired, stratified bootstrap of the AP difference in percentage points.
+
+    scores: (fits, 2, sites), first cross-column then column-matched.
+    block: per-site indices into the full sampled frame, which includes
+    blocks with no eligible site. Each distinct inverse inclusion weight in
+    this study represents one stratum. Positive-free draws return NaN.
+    """
+    y, scores, block = np.asarray(y), np.asarray(scores), np.asarray(block)
+    weight = np.asarray(block_weights, dtype=float)
+    if (y.ndim != 1 or y.size == 0 or scores.ndim != 3 or not len(scores)
+            or scores.shape[1:] != (2, len(y)) or block.shape != y.shape):
+        raise ValueError("Expected paired fits and one block index per site")
+    if (weight.ndim != 1 or not np.isfinite(weight).all() or (weight <= 0).any()
+            or block.dtype.kind not in "iu" or (block < 0).any() or (block >= len(weight)).any()):
+        raise ValueError("Check the sampled block frame and inclusion weights")
+    if draws < 1 or batch_size < 1:
+        raise ValueError("draws and batch_size must be positive")
+    rng = np.random.default_rng(seed)
+    freq = np.zeros((draws, len(weight)), dtype=np.int32)
+    for value in np.unique(weight):
+        ids = np.flatnonzero(weight == value)
+        prob = np.full(len(ids), 1 / len(ids))
+        freq[:, ids] = rng.multinomial(len(ids), prob, draws)
+    change = np.empty(draws)
+    for first in range(0, draws, batch_size):
+        sl = slice(first, first + batch_size)
+        sampled = freq[sl, :][:, block] * weight[block]
+        pairs = [average_precision(y, matched, sampled) - average_precision(y, cross, sampled)
+                 for cross, matched in scores]
+        change[sl] = 100 * np.mean(pairs, axis=0)
+    return change

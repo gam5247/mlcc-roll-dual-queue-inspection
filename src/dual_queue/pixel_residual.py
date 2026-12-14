@@ -48,7 +48,7 @@ def site_scale(z_stack: np.ndarray, floor: float) -> np.ndarray:
 
 
 class TailCalibration:
-    """Empirical upper tail of a calibration multiset C (Eqs. (5)-(6)); repeated values are counted."""
+    """Empirical upper tail of a calibration multiset C (Eq. (9)); repeated values are counted."""
 
     def __init__(self, values: np.ndarray):
         v = np.sort(np.asarray(values, np.float64).ravel())

@@ -50,15 +50,23 @@ def figure_data():
     ranks = strip_rows("block_rank.csv", ("model", "arm", "pass"),
                        ("n", "top", "top_ctrl", "pair", "phase"))
     by_k = strip_rows("rank_by_strip.csv", ("model", "arm", "K"), ("n", "top", "pair"))
+    distinct = strip_rows("distinct_blocks.csv", ("model", "arm"),
+                          ("n", "top", "unrestricted_blocks"))
     out = {}
     for name in MODELS:
         for a in ("A0", "A2", "A4"):
             arr = ranks[name, a, "1"]
             np.testing.assert_allclose(arr[:, [0, 1, 3]], by_k[name, a, "747"], atol=1e-9)
             assert arr[:, 0].sum() == 747
+            counts = distinct[name, a]
+            assert counts[:, 0].sum() == 747
+            assert np.all((counts[:, 1] >= 0) & (counts[:, 1] <= counts[:, 0]))
+            assert np.all(counts[:, 2] <= arr[:, 0])
         m, c = (ranks[name, arm, "1"] for arm in ("A4", "A2"))
         result = compare(m, c, weights)
         out[name] = {"rank": result[0], "control": result[1],
+                     "distinct": compare(distinct[name,"A4"], distinct[name,"A2"], weights)[0],
+                     "coverage": [int(distinct[name,a][:,2].sum()) for a in ("A2","A4")],
                      "pair": result[2], "phase": result[3],
                      "reverse": compare(ranks[name,"A4","2"], ranks[name,"A2","2"], weights)[0],
                      "raw": compare(m, ranks[name,"A0","1"], weights)[0],
@@ -140,6 +148,8 @@ def main():
         for key, label in labels.items():
             print(f"  {label} | {estimate(entry[key])}")
         print(f"  first, matched / raw | {estimate(entry['raw'])}")
+        print("  different blocks represented among 747 marks (cross / matched):", *entry["coverage"])
+        print("  original first with one mark per block (matched / cross) |", estimate(entry["distinct"]))
         for k, row in zip((186,373,747,1495),entry["budgets"]):
             print(f"  first at {k} marks | {estimate(row)}")
     print("\nReference overlap (S2g) and pooled template (Table IV)")

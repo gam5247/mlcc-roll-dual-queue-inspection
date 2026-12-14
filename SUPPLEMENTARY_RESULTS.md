@@ -379,7 +379,7 @@ Pairwise columns compare the original block with each alternative. The last colu
 | EfficientAD-S | 85.5 / 90.9 | 71.7 / 83.5 | 55.8 / 74.4 | 45.1 / 61.0 |
 | Dinomaly | 85.8 / 89.2 | 76.4 / 85.3 | 62.6 / 77.6 | 49.0 / 66.5 |
 
-**Holding the four lists fixed.** Each pass produced one list with odd reference ordinals and one with even ordinals. Pairing odd with odd and even with even reused the same physical references across passes. Odd with even and even with odd kept them disjoint. We summed matches over the two pairings per condition and divided by 1,494. For the final column we kept the ordinary disjoint split, comparing six references per target against one fixed median per track and pass computed from all 7–12 eligible blocks. All targets were excluded from both reference sets.
+**Holding the four lists fixed.** Each pass produced one list with odd reference ordinals and one with even ordinals. Pairing odd with odd and even with even reused the same physical references. Odd with even and even with odd kept the references disjoint. The first three columns combine both pairings per condition, giving 1,494 marks. For PatchCore the disjoint count is 552 matches from the assignment in Table IV plus 558 from the reverse assignment. The final column uses only the Table IV assignment and compares six references with one median of all 7–12 eligible blocks per track and pass.
 
 | Detector | Shared same (%) | Disjoint same (%) | Same change (pp) | Six minus pooled, ΔR (pp) |
 | --- | ---: | ---: | ---: | ---: |
@@ -420,13 +420,44 @@ For comparison, subtracting the global positional median (A1) and dividing by th
 
 With matched references, scaling increased the wall count in all four first fits. It increased the boundary count for INP-Former and PatchCore and reduced it for EfficientAD-S and Dinomaly. These are exploratory comparisons on the same roll.
 
+### S2i. How the first-pass list distributes marks across blocks (Fig. 5b)
+
+We kept the highest peak per block, then the 747 highest of these peaks per method. The first column of counts gives the number of distinct blocks in each unrestricted list. First-place rates (%) use the restricted lists, the same two observers, search radius, fractional tie credit and 10,000 paired strip draws as in S2g. Changes use unrounded rates.
+
+| Selector | Original blocks covered, cross / matched | Cross | Matched | Change (pp) [95% CI] |
+| --- | ---: | ---: | ---: | ---: |
+| INP-Former | 478 / 574 | 39.0 | 48.7 | +9.8 [6.9, 12.2] |
+| PatchCore | 355 / 537 | 53.9 | 63.5 | +9.5 [5.8, 13.1] |
+| EfficientAD-S | 440 / 548 | 62.7 | 69.8 | +7.2 [3.9, 10.2] |
+| Dinomaly | 504 / 558 | 63.7 | 73.4 | +9.7 [6.2, 13.4] |
+
+**Holding block identity fixed.** The two 747-block lists need not contain the same blocks. We therefore took one maximum on each of the 1,536 paired blocks under each method, with no score cutoff. This comparison holds block identity fixed at a higher workload.
+
+| Selector | All blocks, cross (%) | All blocks, matched (%) | Change (pp) [95% CI] |
+| --- | ---: | ---: | ---: |
+| INP-Former | 33.9 | 40.7 | +6.7 [5.1, 8.5] |
+| PatchCore | 43.6 | 49.3 | +5.6 [3.7, 7.6] |
+| EfficientAD-S | 48.7 | 50.3 | +1.6 [-0.2, 3.6] |
+| Dinomaly | 49.3 | 54.9 | +5.6 [3.8, 7.3] |
+
+**Counting blocks versus positions.** In Fig. 4, at 1,495 marks per pass, INP-Former matched 858 positions on 461 blocks with cross-column references and 738 positions on 550 blocks with matched references. For EfficientAD-S the corresponding figures were 959 on 509 blocks and 929 on 656. Here a block counts once if it contains at least one original-block match. This calculation uses the unrestricted two-pass lists and does not involve the other detectors.
+
 <a id="s3-probes-seams"></a>
 
 ## Section S3. Signal Probes, Contrast Ladder, and Natural Scratch Pairs
 
-### S3a. Paired optical disagreement across all 17 strip seams
+### S3a. Optical disagreement in paired windows and at strip seams
 
-Each seam with an edge reference supplies paired views of the same surface through two neighboring sensors (three of 20 seams lack an edge reference). Dispersion is the root mean square after subtracting the median and clamping at ±3 × max(1, 1.4826 × MAD), in gray levels. Own same-column referencing lowered edge disagreement on 17/17 seams (paired median −3.25, range −5.36 to −1.51; beating the optimistic post hoc blur-and-gain match on 15/17 seams) while slightly raising flat-metal disagreement on 17/17 seams (paired median +0.10, range +0.02 to +0.15). On wrap-around rows at the same 17 seams, cross-sensor disagreement after own-column referencing (median 2.71) closely matched same-sensor re-scan noise (median 2.65). Because adjacent seams can share a strip, counts are descriptive.
+**Before subtraction, 438 windows on 16 seams.** We compared the same surface across neighboring strips and across successive turns. Each 192 × 48 window had to register in both comparisons and contain at least 80 block-border pixels, 120 internal edge pixels and 120 flat-metal pixels. We centered each difference by its median, clipped it at three times the larger of one gray level and 1.4826 times the median absolute deviation, and computed the root mean square. Entries are medians over windows, in gray levels.
+
+| Region | Same columns, next turn | Different columns, adjacent strip |
+| --- | ---: | ---: |
+| Block border | 2.24 | 6.13 |
+| Flat metal | 1.33 | 1.73 |
+
+Taking the median border discrepancy separately at each of the 16 seams also gave higher values across strips than across turns at every seam. The differences between these seam-specific medians ranged from 1.70 to 6.06 gray levels.
+
+**Reference comparison, 17 seams.** This analysis used all seams with an engraved edge and six usable reference blocks. It did not require the windows above to contain both internal edges and flat metal. With the same clipping rule, subtraction reduced edge disagreement on all 17 seams and gave lower disagreement than the fitted blur and gain on 15. Disagreement on flat metal rose slightly on every seam. The final column gives the discrepancies after subtraction on the wrap-around rows, with medians of 2.71 and 2.65 gray levels. Adjacent seams can share a strip.
 
 | Seam | Edge px | Edge: direct / blur / own-6 | Edge Δ | Metal: direct / blur / own-6 | Metal Δ | Wrap: other / same |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -926,6 +957,30 @@ The full vote ranked clear sites ahead of the matched EfficientAD-S scores. This
 | PatchCore | 10 / 7 / 8 | 0 / 0 / 0 | 6 / 3 / 5 | 9 / 7 / 7 | 1 / 0 / 1 |
 | EfficientAD-S | 2 / 2 / 3 | 0 / 1 / 1 | 1 / 0 / 2 | 2 / 1 / 1 | 1 / 2 / 1 |
 | Dinomaly | 5 / 6 / 5 | 1 / 1 / 1 | 1 / 2 / 1 | 3 / 3 / 3 | 2 / 2 / 2 |
+
+### S4h. Holding the candidates fixed across detectors
+
+**Common panel.** We intersected the four eligibility sets from S4g before ranking. This left 93 boundary nominations from 57 blocks, including 23 sites with clear contact. The comparison fixes the locations and grades across all detectors. It favors sites nominated by several methods. We used the 8-pixel scoring radius, three fits, inverse block weights and 10,000 paired within-stratum block draws from S4g. We kept all 124 sampled blocks in the resampling frame, including blocks with no eligible sites.
+
+| Detector | Cross AP (%) | Matched AP (%) | Matched minus cross (pp) [95% CI] |
+| --- | ---: | ---: | ---: |
+| INP-Former | 40.2 | 42.6 | +2.4 [-2.9, 8.2] |
+| PatchCore | 34.8 | 50.1 | +15.3 [4.5, 28.8] |
+| EfficientAD-S | 25.3 | 29.5 | +4.2 [0.5, 9.6] |
+| Dinomaly | 33.5 | 38.1 | +4.6 [-2.3, 11.6] |
+
+**Substitution of existing grades.** Of the 345 nominations on the 1,000-block sample, the readers both graded 24. Substituting the second reader's calls at just those locations changed three binary calls and increased the number of clear sites from 31 to 34. We kept the original detector-specific panels of Table V(a) for this check. Each row compares the change in weighted AP from cross-column to matched references before and after substitution. These are not independent panels or a second reading of every location.
+
+| Detector | Panel size | Sites read by both | Original gain (pp) | Gain after substitution (pp) |
+| --- | ---: | ---: | ---: | ---: |
+| INP-Former | 185 | 15 | +3.9 | +4.3 |
+| PatchCore | 215 | 13 | +20.3 | +23.9 |
+| EfficientAD-S | 194 | 13 | +4.7 | +4.9 |
+| Dinomaly | 208 | 13 | +5.6 | +7.5 |
+
+**Extent of the reading.** In the first PatchCore fit, we compared the first 243 marks before and after same-column subtraction. For each list we excluded a mark if any mark in the other list lay within 8 pixels on that block. Of the 119 marks found only after subtraction, 27 had a previously graded boundary center within this distance. Of the 119 found only before subtraction, 23 did. A mark outside the previously graded area has unknown status. The counts in Table V(b) describe the recovery of known sites.
+
+**Reproducing the intervals.** For Table V(a) and the common panel above, we provide frequencies of the 10,000 paired changes in weighted AP for each detector. Rounding the changes to 0.001 percentage points preserves the reported 2.5th and 97.5th percentiles to one decimal place. The released code implements the stratified resampling for users with their own candidate data.
 
 <a id="s5-operating-points"></a>
 

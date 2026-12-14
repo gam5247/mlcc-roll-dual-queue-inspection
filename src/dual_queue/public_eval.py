@@ -4,7 +4,7 @@ In-image lattice translations replace the sensor-column bank on public images. T
 is a repeat-residual analogue of D: a 5 x 5 mean residual with polarity chosen by Otsu's method and a 5 x 5
 root-mean-square residual, each divided by the tile or image standard deviation floored at 1, calibrated
 (T*), combined by their maximum and calibrated again (T_1). DoG is the parameter-free point filter
-|G_1 * x - G_3 * x|. Peaks are the 9 x 9 local maxima of Section IV-E; a component counts as found when a
+|G_1 * x - G_3 * x|. Peaks are the 9 x 9 local maxima of Section IV-D; a component counts as found when a
 retained peak lies inside its 8-connected annotation. One peak cutoff per dataset and method is fitted on the
 pooled normal calibration images at 32 marks/MP; common realized-rate caps (at most 32 or 16 marks/MP on the
 normal test images) re-place each method's cut so that compared methods carry at most the same workload.

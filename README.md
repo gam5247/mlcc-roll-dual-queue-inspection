@@ -76,6 +76,8 @@ For Table VI the 451 selected paths derive from the visible line ends outside th
 
 The same command reports the additional scale check (S2h). In `scale_strips.csv`, native is the signed difference. The pooled scale (global) is the median absolute deviation at each position across 760 calibration blocks. Mixed uses the root mean square of that scale and the local median absolute deviation of the six references. `scale_readers.csv` provides first-fit results on the fixed panels and unrestricted lists. These comparisons test whether changing scale improves the review order.
 
+The right panel of Fig. 5 also limits each block to one first-pass location before selecting 747. In `distinct_blocks.csv`, `n` and `top` count the restricted positions and their first-place credits. The last column counts distinct blocks in the unrestricted list. These are anonymous strip totals. S2i also reports a separate all-block check with 1,536 locations.
+
 ## Reproduce Table V(b) and Figure 4
 
 Run `python examples/reproduce_reader_results.py` with NumPy installed. The script reconstructs the Table V(b) point estimates by averaging three fits. Each fit provides counts at 366 list lengths in `figures/table_v_curves.csv`. For example, all 13 boundary sites on the original PatchCore list at length 243 in fit 1 also appeared on its column-matched list.
@@ -84,13 +86,19 @@ The script independently recovers the paired 95% intervals from `figures/table_v
 
 For Figure 4, the script adds the change in same-block matches to the reduction in different-block matches at each density. The source file `figures/figure_4_counts.csv` also includes the 3- and 9-pixel checks reported in Supplement S2f. No roll images, coordinates or per-site grades are included.
 
-## Reproduce Table V(a) from the fixed reader panel (Supplement S4g)
+## Reproduce Table V(a) and the common-panel comparison (S4g and S4h)
 
-Run `python examples/reproduce_candidate_panel.py` to display the panel counts, recompute the changes in mean AP and read the archived confidence intervals.
+Run `python examples/reproduce_candidate_panel.py` with NumPy to display the panel counts, recompute the changes in mean AP and recover the confidence intervals for the weighted matched-minus-cross comparison from bootstrap frequencies.
+
+The same script averages the three pairs of AP estimates on the intersection of all four panels (`common_candidates.csv`, 23 clear sites among 93). The last two fields refer to the original detector-specific panels, where the second reader's judgments replace the first reader's on the cross-read subset. No individual grade, location or production identifier is included.
 
 All 345 previously nominated boundary candidates on the sampled blocks received grades. To score each detector, we required a nomination by a method using neither that detector nor the same-column pixel or local feature controls. Co-nominations were allowed. The resulting sets vary by detector. Each comparison keeps the locations fixed and uses the maximum within a disk of radius 8 pixels. Weighted AP uses the inverse block sampling fractions in S4g. R-precision uses the unweighted number of clear sites as the list length. For example, among 215 PatchCore candidates, 25 had clear boundary contact. The first 25 under the matched reference included 14, 13 and 15 such sites in the three fits. The corresponding counts before subtraction were 8, 10 and 10.
 
-`figures/boundary_metrics.csv` gives per-fit aggregates. The filtered panel is called `other`, the unrestricted panel `full`; the remaining names denote sensitivity checks. Rows with fit 0 rank by nomination count. `figures/boundary_intervals.csv` reports paired changes, resampling blocks or strips. To score other graded panels, use `average_precision` and `r_precision` in [candidates.py](src/dual_queue/candidates.py). Both functions return fractions. The aggregate files report percentages. They omit individual grades, locations and scores, so the intervals cannot be rerun from those files alone. The file `slot_changes.csv` summarizes which rating categories entered or left the first R positions under matched subtraction.
+`figures/boundary_metrics.csv` gives per-fit aggregates. The filtered panel is called `other`, the unrestricted panel `full` and the remaining names denote sensitivity checks. Fit 0 ranks by nomination count. The file `slot_changes.csv` summarizes which rating categories entered or left the first R positions under matched subtraction.
+
+`ap_change_histogram.csv` gives the frequencies of the 10,000 paired AP changes per detector for Table V(a) and S4h. The changes are rounded to 0.001 percentage points. The script reconstructs both percentiles, checks the reported precision against the full-precision limits and identifies comparisons for which it reads intervals directly from `boundary_intervals.csv`. This replays the percentile calculation. A new draw from the original sites would require the confidential scores, grades and block assignments.
+
+For another graded panel use `average_precision`, `r_precision` and `paired_ap_draws` in [candidates.py](src/dual_queue/candidates.py). The first two return fractions. The third returns changes in percentage points and accepts the full frame of sampled blocks, including blocks with no eligible candidates.
 
 ## Figures
 
@@ -258,6 +266,7 @@ figures/
   table_iv_counts.csv, table_v_curves.csv, table_v_block_histogram.csv
   figure_4_counts.csv, make_figure_4.py
   block_rank.csv, rank_by_strip.csv, reference_totals.csv, make_figure_5.py
+  distinct_blocks.csv, common_candidates.csv, ap_change_histogram.csv
   workload_rows.csv, boundary_metrics.csv, boundary_intervals.csv, slot_changes.csv
   scale_strips.csv, scale_readers.csv
   path_histogram.csv, path_counts.csv, path_background.csv
