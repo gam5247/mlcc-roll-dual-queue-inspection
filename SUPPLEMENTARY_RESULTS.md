@@ -169,6 +169,41 @@ Summing squared differences in FP32 counted 50,932 improved primary crops. FP64 
 | EfficientAD-S | +17.80 [6.93, 27.22] | +19.68 [6.39, 29.50] | +22.36 [7.42, 33.06] | 1.61 / 4.84 / 1.61 |
 | Dinomaly | +13.25 [6.36, 19.38] | +15.53 [7.76, 22.98] | +15.80 [8.45, 22.37] | 9.68 / 16.94 / 15.32 |
 
+**Secondary results before and after correction.** The columns compare the earlier run on locked crops with the corrected refit. They are estimates with separate 95% intervals, not intervals for the change between runs. Units are percentage points except for AUROC. Fig. 5 reports the A4 minus A2 gain in first-place identification on 1,536 fixed blocks, with simultaneous intervals across 12 contrasts (S2i). All other intervals are pointwise. Table V(a) reports three-fit mean weighted AP on each fixed panel, matched minus C-reader (S4e). P1 compares matched with C-trans in each direction at 82 marks, using half-contrast hits minus sham hits (S3e). Median spot/sham areas changed from 52/27 to 35/7 pixels, so the probes also changed (S3b).
+
+For Fig. 7(c), D and raw darkness scored 0.633 and 0.717 before correction and 0.871 and 0.717 afterward on 37 segments (S3d). D is a pixel control without refitting. Fig. 4 gives the A4 minus A2 net gain at 6 px (S2f). Table VIII gives the extended minus baseline change in that gain at 32 marks/MP for the three models with extended training (S5a). Differences use unrounded estimates.
+
+| Comparison | Detector or contrast | Earlier [95% CI] | Corrected refit [95% CI] |
+| --- | --- | ---: | ---: |
+| Fig. 5 fixed blocks | INP-Former | +6.74 [4.37, 9.11] | +4.36 [1.88, 6.85] |
+| Fig. 5 fixed blocks | PatchCore | +5.63 [2.87, 8.39] | +5.37 [3.02, 7.72] |
+| Fig. 5 fixed blocks | EfficientAD-S | +1.60 [-1.19, 4.38] | +3.19 [0.51, 5.87] |
+| Fig. 5 fixed blocks | Dinomaly | +5.60 [3.08, 8.12] | +5.76 [3.73, 7.79] |
+| Table V(a) AP | INP-Former | +3.89 [-0.56, 9.12] | +7.31 [3.10, 11.78] |
+| Table V(a) AP | PatchCore | +20.26 [6.87, 33.90] | +21.21 [8.68, 34.28] |
+| Table V(a) AP | EfficientAD-S | +4.74 [0.90, 10.25] | +3.82 [1.42, 7.64] |
+| Table V(a) AP | Dinomaly | +5.62 [-0.80, 12.69] | +9.08 [2.67, 17.36] |
+| P1 C-trans | INP-Former | +0.59 [-2.98, 4.71] | +5.29 [1.20, 9.41] |
+| P1 C-trans | PatchCore | 0.00 [-4.50, 4.76] | +2.94 [-0.57, 6.40] |
+| P1 C-trans | EfficientAD-S | +3.53 [0.00, 7.83] | +4.12 [0.56, 8.43] |
+| P1 C-trans | Dinomaly | +1.18 [-1.85, 4.60] | +1.18 [-2.84, 5.29] |
+| P1 reversed C-trans | INP-Former | 0.00 [-4.49, 4.12] | +4.12 [0.00, 8.24] |
+| P1 reversed C-trans | PatchCore | +3.53 [-1.20, 8.82] | +2.94 [-1.19, 7.06] |
+| P1 reversed C-trans | EfficientAD-S | +5.29 [1.69, 9.64] | +5.29 [1.18, 9.77] |
+| P1 reversed C-trans | Dinomaly | +1.18 [-1.85, 4.60] | +2.35 [-1.79, 6.71] |
+| Fig. 7(c) AUROC | D - raw darkness | -0.085 [-0.170, 0.018] | +0.154 [0.064, 0.234] |
+| Table VIII change | INP-Former | +4.28 [-1.49, 10.21] | +3.75 [-3.17, 11.54] |
+| Table VIII change | EfficientAD-S | -8.03 [-14.80, 0.58] | -11.91 [-18.53, -1.10] |
+| Table VIII change | Dinomaly | +1.20 [-1.43, 4.02] | 0.00 [-2.85, 2.44] |
+| Fig. 4 at 16 marks/MP | INP-Former | +16.35 [10.00, 22.36] | +24.13 [13.03, 33.78] |
+| Fig. 4 at 16 marks/MP | PatchCore | +31.10 [15.39, 41.77] | +30.29 [15.77, 40.21] |
+| Fig. 4 at 16 marks/MP | EfficientAD-S | +7.24 [-0.81, 12.98] | +11.53 [2.38, 18.72] |
+| Fig. 4 at 16 marks/MP | Dinomaly | +9.65 [2.91, 17.72] | +6.97 [1.26, 13.80] |
+| Fig. 4 at 64 marks/MP | INP-Former | +18.39 [13.97, 22.35] | +21.07 [16.98, 25.10] |
+| Fig. 4 at 64 marks/MP | PatchCore | +36.05 [24.77, 42.99] | +38.06 [25.16, 45.93] |
+| Fig. 4 at 64 marks/MP | EfficientAD-S | +16.72 [2.63, 26.82] | +17.26 [-0.45, 29.58] |
+| Fig. 4 at 64 marks/MP | Dinomaly | +21.74 [14.59, 27.88] | +24.08 [18.27, 28.90] |
+
 **Pass-1 shift strata.** We divided the refitted 747-mark lists by absolute vertical update, retaining each selected position and using the number of first-pass marks in that stratum as denominator for each arm. INP-Former gained slightly more in the high than in the low stratum.
 
 | Absolute dy (px) | Blocks | INP-Former | PatchCore | EfficientAD-S | Dinomaly |
