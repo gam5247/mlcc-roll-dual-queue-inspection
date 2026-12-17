@@ -1,9 +1,10 @@
-"""Recover Table V, its paired intervals and Fig. 4 from aggregate counts.
+"""Recover Fig. 4, Table V(b) and the follow-up in Table VI from aggregates.
 
 The bootstrap needs NumPy. No site identifiers or image coordinates are used.
 """
 import csv
 from collections import defaultdict
+from math import comb
 from pathlib import Path
 import numpy as np
 
@@ -58,7 +59,7 @@ def paired_intervals(path=DATA / "table_v_block_histogram.csv"):
     Each bin contains the site count and the sum of matched-minus-comparator
     hits over 3 fits, 366 budgets and all sites on one block. The histogram
     gives the multiplicity of this pair in the empirical block distribution.
-    There is no cross-method mapping of blocks. See Supplement S4e.
+    There is no cross-method mapping of blocks. See Supplement S4c.
     """
     groups = defaultdict(dict)
     dimensions = {"clear":(25,31),"wall28":(26,28),"broad":(63,92)}
@@ -101,8 +102,66 @@ def figure_four(radius=6, path=DATA / "figure_4_counts.csv"):
         yield name,rate,100*(s1-s0)/n,100*(d0-d1)/n,100*((s1-d1)-(s0-d0))/n
 
 
+def count_limits(N, n, x):
+    """Equal-tail 97.5% confidence set for a fixed number of positive marks.
+
+    Sample n marks uniformly without replacement from a list of size N.
+    Retain population counts for which each inclusive tail at x has
+    probability at least 1/80. Two such intervals give joint coverage
+    of at least 95% by the union bound.
+    """
+    if not 0 <= x <= n <= N or n == 0:
+        raise ValueError("Inconsistent finite population or count")
+    total = comb(N, n)
+    plausible = []
+    for k in range(x, N - n + x + 1):
+        weights = [comb(k, j)*comb(N-k, n-j) for j in range(n+1)]
+        if 80*min(sum(weights[:x+1]), sum(weights[x:])) >= total:
+            plausible.append(k)
+    return min(plausible), max(plausible)
+
+
+def followup(path=DATA / "changed_marks.csv"):
+    """Summarize the shuffled reading, separately from the earlier annotations."""
+    cells = {}
+    with path.open(encoding="utf8", newline="") as f:
+        for line in csv.DictReader(f):
+            key = line.pop("set"), int(line.pop("prior_link"))
+            if key in cells:
+                raise ValueError("Duplicate group")
+            cells[key] = {k:int(v) for k,v in line.items()}
+    sides = ("entering","leaving")
+    if set(cells) != {(s,l) for s in sides for l in (0,1)}:
+        raise ValueError("Expected two lists split by prior grade availability")
+    outcomes = ("clear","ambiguous","metal_only","absent")
+    for row in cells.values():
+        if (min(row.values())<0 or sum(row[k] for k in outcomes)!=row["sampled"]
+                or sum(row[f"clear_in_blocks_of_{k}"] for k in range(1,5))!=row["clear"]
+                or not 0 < row["blocks"] <= row["sampled"] <= row["population"]):
+            raise ValueError("Inconsistent follow-up counts")
+    for scope,links in (("No prior grade",(0,)), ("All sampled marks",(0,1))):
+        rates, bounds = [], []
+        for side in sides:
+            data = {k:sum(cells[side,l][k] for l in links) for k in cells[side,0]}
+            N,n,x = data["population"], data["sampled"], data["clear"]
+            lo,hi = count_limits(N,n,x)
+            bounds.append((lo/N,hi/N))
+            rates.append(x/n)
+            print(scope,side,"sample/population",n,N,
+                  ", ".join(f"{k} {data[k]} ({100*data[k]/n:.1f}%)" for k in outcomes))
+            if links == (0,):
+                # Each selected block contributes its own fraction of clear contacts.
+                mean = sum(data[f"clear_in_blocks_of_{k}"]/k for k in range(1,5))/data["blocks"]
+                print(f'  Equal weight for each of {data["blocks"]} sampled blocks: {100*mean:.1f}%')
+        diff = rates[0]-rates[1]
+        low,high = bounds[0][0]-bounds[1][1], bounds[0][1]-bounds[1][0]
+        print(f"  Entering minus leaving (pp) {100*diff:+.1f} [{100*low:.1f}, {100*high:.1f}]")
+
+
 if __name__ == "__main__":
-    print("Table V  |  Raw, global, cross-column, column-matched")
+    print("Table VI and S4g | Pre-correction PatchCore marks, one team reader, list membership hidden")
+    followup()
+    print("Table V(b) and S4c |  Raw, global, cross-column, column-matched")
     intervals = {(m,s,r):(d,a,b) for m,s,r,d,a,b in paired_intervals()}
     for name,kind,hits,means,delta,added,lost in three_fit_means():
         for i,ref in enumerate(ARMS[:-1]):

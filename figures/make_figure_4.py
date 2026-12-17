@@ -31,7 +31,7 @@ def main():
             fewer.append(100*(d0-d1)/k)
             net.append(100*((s1-d1)-(s0-d0))/k)
         ax.set_axisbelow(True)
-        ax.set_ylim(-12,40)
+        ax.set_ylim(-12,48)
         ax.set_yticks([-10,0,10,20,30,40])
         ax.grid(axis="y", color="#d8dfe5", lw=.45)
         ax.axhline(0, lw=.7, color="#485662")
@@ -39,10 +39,10 @@ def main():
         ax.set_xlim(-.23, 3.23)
         ax.set_title(name, pad=4, fontweight="bold")
         shared = dict(lw=1.15, ms=4, mew=.8, clip_on=False)
-        ax.plot(same, "o--", color="#ad4b19", mfc="white", label="Same-block change", **shared)
-        ax.plot(fewer, "s-.", color="#147767", mfc="white", label="Different-block reduction", **shared)
+        ax.plot(same, "o--", color="#ad4b19", mfc="white", label="Original-rate change", **shared)
+        ax.plot(fewer, "s-.", color="#147767", mfc="white", label="Substitute-rate reduction", **shared)
         ax.plot(net, "D-", color="#173d71", label="Net gain", **shared)
-        if name=="INP-Former":
+        if name in ("INP-Former","EfficientAD-S"):
             ax.text(2.69, same[-1]+.3, f"{same[-1]:.1f}".replace("-", "\u2212"),
                     ha="right", va="center", color="#903300")
     axes[0].set_ylabel("Change (percentage points)")

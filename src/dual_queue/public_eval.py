@@ -1,4 +1,4 @@
-"""Public pixel analogue and realized-rate evaluation (Section VII-B).
+"""Public pixel analogue and realized-rate evaluation (D_pub in Supplement S6a; tail sums in the archived allocation module; see README).
 
 In-image lattice translations replace the sensor-column bank on public images. The public pixel score D_pub
 is a repeat-residual analogue of D: a 5 x 5 mean residual with polarity chosen by Otsu's method and a 5 x 5

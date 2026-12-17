@@ -45,6 +45,42 @@ def compare(a, b, weights):
     return np.column_stack([x, y, x-y, np.nanpercentile(draws, [2.5, 97.5], axis=0).T])
 
 
+def fixed_block_data():
+    """Recreate S2i. All four first-pass selectors use exactly the same blocks."""
+    full = strip_rows("all_blocks_by_strip.csv", ("model", "arm"), ("n", "top"))
+    if set(full) != {(model, arm) for model in MODELS for arm in ("A0", "A1", "A2", "A4")}:
+        raise ValueError("Unexpected models or arms in the full-block comparison")
+    cohort = full[MODELS[0], "A2"][:, 0]
+    if cohort.sum() != 1536 or np.any(cohort <= 0) or np.any(cohort % 8 != 0):
+        raise ValueError("Expected 1,536 blocks in complete groups of eight")
+    for n, top in (row.T for row in full.values()):
+        if not np.array_equal(n, cohort) or np.any((top < 0) | (top > n)):
+            raise ValueError("Inconsistent strip sizes or first-place credits")
+    return full
+
+
+def fixed_block_contrasts():
+    """Pointwise percentile intervals and a 12-contrast max-standardized band."""
+    full = fixed_block_data()
+    w = bootstrap(21)
+    keys = [(name, ref) for name in MODELS for ref in ("A0", "A1", "A2")]
+    n = full[keys[0]][:, 0]
+    changes = np.stack([full[name, "A4"][:, 1] - full[name, ref][:, 1]
+                        for name, ref in keys], axis=1)
+    effect = 100 * changes.sum(0) / n.sum()
+    boot = 100 * (w @ changes) / (w @ n)[:, None]
+    sd = boot.std(axis=0, ddof=1)
+    if not np.all(sd > 0):
+        raise ValueError("Each fixed-block contrast must have positive bootstrap spread")
+    crit = np.quantile(np.abs((boot - effect) / sd).max(axis=1), .95)
+    table = {}
+    for j, (name, ref) in enumerate(keys):
+        row = compare(full[name, "A4"], full[name, ref], w)[0]
+        np.testing.assert_allclose(row[2:], [effect[j], *np.percentile(boot[:, j], [2.5, 97.5])])
+        table[name, ref] = np.r_[row, effect[j] + crit * sd[j] * np.array([-1., 1.])]
+    return crit, table
+
+
 def figure_data():
     weights = bootstrap(21)
     ranks = strip_rows("block_rank.csv", ("model", "arm", "pass"),
@@ -52,6 +88,7 @@ def figure_data():
     by_k = strip_rows("rank_by_strip.csv", ("model", "arm", "K"), ("n", "top", "pair"))
     distinct = strip_rows("distinct_blocks.csv", ("model", "arm"),
                           ("n", "top", "unrestricted_blocks"))
+    full = fixed_block_data()
     out = {}
     for name in MODELS:
         for a in ("A0", "A2", "A4"):
@@ -65,6 +102,7 @@ def figure_data():
         m, c = (ranks[name, arm, "1"] for arm in ("A4", "A2"))
         result = compare(m, c, weights)
         out[name] = {"rank": result[0], "control": result[1],
+                     "all_blocks": compare(full[name,"A4"], full[name,"A2"], weights)[0],
                      "distinct": compare(distinct[name,"A4"], distinct[name,"A2"], weights)[0],
                      "coverage": [int(distinct[name,a][:,2].sum()) for a in ("A2","A4")],
                      "pair": result[2], "phase": result[3],
@@ -146,6 +184,52 @@ def scale_comparison():
                    compare(matched,global_ref,w)[0] if s=="global" else None)
 
 
+def same_density_check():
+    """Cross-check the first fits in S2h wherever a second aggregate exists."""
+    budgets = {16: (373, 243), 32: (747, 486)}
+    native = {"A0": "raw", "A1": "global", "A4": "matched"}
+    rules = (*native, "A1_scaled", "A4_scaled")
+    rows = read("same_density.csv")
+    values = {(r["model"], int(r["marks_per_mp"]), r["rule"]):
+              tuple(int(r[f]) for f in ("k_rescan", "same", "other", "k_read", "contacts"))
+              for r in rows}
+    expected = {(m, d, a) for m in MODELS for d in budgets for a in rules}
+    if len(rows) != len(expected) or set(values) != expected:
+        raise ValueError("Expected 40 unique model, density and rule combinations in same_density.csv")
+    fields = ("n", "same", "other")
+    primary = strip_rows("table_iv_counts.csv", ("model", "arm"), ("marks", "same", "other"))
+    workload = strip_rows("workload_rows.csv", ("model", "arm", "K"), fields)
+    scales = strip_rows("scale_strips.csv", ("model", "scale", "arm"), fields)
+    curves = {(r["detector"], int(r["K"])): r for r in read("table_v_curves.csv")
+              if r["sites"] == "clear" and r["fit"] == "1"}
+    readers = {(r["model"], r["scale"], r["arm"]): int(r["boundary"])
+               for r in read("scale_readers.csv")}
+    for (m, d, rule), (k, same, other, kr, hits) in values.items():
+        if (k, kr) != budgets[d] or not (0 <= same <= k and 0 <= other <= k and 0 <= hits <= 31):
+            raise ValueError(f"Invalid list length or count for {m}, {d}, {rule}")
+        arm = rule.removesuffix("_scaled")
+        scale = "native" if rule in native else "global"
+        if rule in native:
+            assert int(curves[m, kr][native[rule]]) == hits
+            if d == 32:
+                np.testing.assert_array_equal(primary[m, arm].sum(0), [k, same, other])
+            if arm in ("A0", "A4"):
+                np.testing.assert_array_equal(workload[m, arm, str(k)].sum(0), [k, same, other])
+        if d == 32 and (rule == "A4" or scale == "global"):
+            np.testing.assert_array_equal(scales[m, scale, arm].sum(0), [k, same, other])
+        if d == 16 and arm in ("A1", "A4"):
+            assert readers[m, scale, arm] == hits
+
+    print("\nS2h | same_density.csv: 40 rows | A4 -> A4_scaled, first fit")
+    print("Overlapping counts checked against table_iv_counts, workload_rows, table_v_curves, "
+          "scale_strips and scale_readers.")
+    for d, (k, kr) in budgets.items():
+        for m in MODELS:
+            a, b = (values[m, d, rule] for rule in ("A4", "A4_scaled"))
+            print(f"{m} {d} marks/MP | K={k}/{kr} | net {100*(a[1]-a[2])/k:.1f} -> "
+                  f"{100*(b[1]-b[2])/k:.1f} pp | contacts {a[4]} -> {b[4]} of 31")
+
+
 def estimate(row):
     x, y, d, lo, hi = row
     return f"{x:.1f}% / {y:.1f}% | {d:+.1f} pp [{lo:.1f}, {hi:.1f}]"
@@ -158,7 +242,7 @@ def main():
     for name in MODELS:
         for ref in ("A0","A2"):
             print(f"{name} vs {ref} |",estimate(compare(high[name,"A4","1495"], high[name,ref,"1495"], w)[0]))
-    print("\nFig. 5 and S2g | matched / cross-column | difference [95% strip CI]")
+    print("\nFig. 5 and S2g, S2i | matched / cross-column | difference [95% strip CI]")
     labels = {"rank":"original first", "control":"first at spatial controls",
               "pair":"pairwise wins", "phase":"closest phase wins",
               "reverse":"original first with passes reversed"}
@@ -169,8 +253,13 @@ def main():
         print(f"  first, matched / raw | {estimate(entry['raw'])}")
         print("  different blocks represented among 747 marks (cross / matched):", *entry["coverage"])
         print("  original first with one mark per block (matched / cross) |", estimate(entry["distinct"]))
+        print("  S2i | All 1,536 blocks, one mark each (matched / cross) |", estimate(entry["all_blocks"]))
         for k, row in zip((186,373,747,1495),entry["budgets"]):
             print(f"  first at {k} marks | {estimate(row)}")
+    crit, fixed = fixed_block_contrasts()
+    print(f"\nS2i | 1,536 fixed blocks | A4 and comparator | pointwise and simultaneous 95% intervals (factor {crit:.3f})")
+    for (name, ref), row in fixed.items():
+        print(f"{name} A4 vs {ref} | {estimate(row[:5])} | simultaneous [{row[5]:.2f}, {row[6]:.2f}]")
     print("\nS2j | original matches after excluding marks with a counterpart on any substitute")
     for name, k, ref, before, after, effect in seven_substitutes():
         policy = "same rule" if k == 2 else "raw second pass"
@@ -186,7 +275,9 @@ def main():
               estimate(base).replace("%",""))
         if global_ref is not None:
             print(name, "global template with pooled scaling", f"{global_ref[1]:.1f} pp")
-    print("\nTable VI and S3f | raw / cross / matched | matched minus cross [95% trajectory CI]")
+    same_density_check()
+    print("\nTable VII and S3f | raw / cross / matched | matched minus cross [95% CI, public histogram order]")
+    print("Point estimates match Table VII. S3f shows both trajectory orderings and their Monte Carlo variation.")
     for name, metric, rates, diff in path_contrasts():
         label="line wins" if metric=="pair" else f"net hits at {metric} marks/MP"
         units="%" if metric=="pair" else " pp"

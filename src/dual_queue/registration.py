@@ -1,5 +1,8 @@
 """Registration and the same-column repeat bank (Section IV-A, Eq. (1)).
 
+This synthetic example uses phase correlation and ECC. The production updater
+subtracts the two linearized gradient coefficients from the initial center (S1b).
+
 Within each strip, blocks whose centers share a sensor-column position form a group c. Each block is
 registered to the median template of its group by a subpixel translation and recropped with Lanczos-4
 interpolation; its gray levels are multiplied by L_c divided by its own metal level, where L_c is the
@@ -141,9 +144,9 @@ class RepeatBankIndex:
              allowed: Optional[Callable[[BlockRecord], bool]] = None) -> Optional[List[int]]:
         """Record indices of the bank N_i, or None when fewer than n_repeats repeats are eligible.
 
-        A candidate at signed ordinal offset k is eligible when it is valid, passes 'allowed' (used for the
-        disjoint-donor mode of Q1) and its center lies within a quarter period of the expected displacement
-        k * period.
+        A valid candidate at signed offset k must pass the optional 'allowed' filter
+        and lie within a quarter period of the expected displacement k * period.
+        The repeat-scan test uses this filter to keep donors disjoint across passes.
         """
         key, p = self._pos[i]
         members = self._groups[key]

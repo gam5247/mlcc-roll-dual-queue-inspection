@@ -30,8 +30,8 @@ def rows(*items):
     return np.array(items, np.float64).reshape(-1, 4)
 
 
-# ------------------------------------------------------------------------------------- tail transforms (4)-(6)
-def test_tail_formulas_match_eqs_4_and_5():
+# ------------------------------------------------------------------------------------- tail transforms (Supplement S1b)
+def test_tail_formulas_match_s1b():
     C = TailCalibration(np.array([1.0, 2.0, 3.0, 3.0, 4.0]))
     assert C.n == 5 and C.m == 4.0 and C.gap == pytest.approx(1.0)
     assert C.t1(4.0) == pytest.approx(np.log(6 / 2))            # one value >= 4, gamma = 1
@@ -76,10 +76,10 @@ def test_d_score_sum_and_mask():
     assert np.allclose(Dm[:, mask], D[:, mask], atol=1e-6) and np.all(Dm[:, ~mask] == 0)
     C_I = TailCalibration(rng.exponential(size=1000))
     S = tail_sum(D[0], R[0], C_I)
-    assert np.allclose(S, D[0] + C_I.t1(R[0]), atol=1e-5)    # Supplement S5a
+    assert np.allclose(S, D[0] + C_I.t1(R[0]), atol=1e-5)    # archived tail sum (README)
 
 
-# ------------------------------------------------------------------------------------- residual branches (1)-(3)
+# ------------------------------------------------------------------------------------- residual branches (Eq. (1) and Supplement S1)
 def test_residual_area_branch_and_site_scale():
     bank = np.full((6, 41, 41), 100.0, np.float32)
     bank[0, 3, 3] = 255                                          # one defective repeat does not move the median
@@ -120,7 +120,7 @@ def test_bank_signed_order_quarter_period_and_skip():
     assert 12 not in (idx2.bank(5) or [])                        # other column groups never enter the bank
 
 
-# ------------------------------------------------------------------------------------- peaks and merge (9)
+# ------------------------------------------------------------------------------------- peaks and suppression (Section IV-D; archived merge in README)
 def test_local_maxima_plateau_tie_break_and_order():
     m = np.full((30, 30), -1.0, np.float32)
     m += np.linspace(0, 0.5, 30, dtype=np.float32)[None, :] * 0   # flat background; excluded by the floor below
@@ -190,8 +190,8 @@ def test_greedy_site_matching_in_rank_order():
     assert hit.tolist() == [True, True, False, False]            # 8 px radius, one site per mark
 
 
-# ------------------------------------------------------------------------------------- Q1, Q2, P1 (10)-(13)
-def test_q1_one_to_one_maximum_matching():
+# ------------------------------------------------------------------------------------- repeat-scan and P1 checks (Eqs. (4)-(6), Supplements S2 and S3b)
+def test_one_to_one_original_and_substitute_matching():
     p = np.array([[0, 0], [0, 5]])
     assert max_matching(p, np.array([[0, 3]])) == 1              # one-to-one, not "any neighbor"
     p = np.array([[0, 0], [0, 6]])
@@ -206,7 +206,7 @@ def test_q1_one_to_one_maximum_matching():
     assert v["pairs"] == 3 and v["R_same"] == pytest.approx(2 / 6) and v["R_wrong"] == pytest.approx(2 / 6)
 
 
-def test_q2_rho_sharp():
+def test_sharp_to_soft_mark_density_ratio():
     energy = {g: float(g) for g in range(10)}
     marks = {g: (6 if g >= 8 else 2 if g <= 1 else 1) for g in range(10)}
     area = {g: 1.0 for g in range(10)}
@@ -214,17 +214,29 @@ def test_q2_rho_sharp():
     assert r["groups_per_quintile"] == 2 and r["rho_sharp"] == pytest.approx(3.0)
 
 
-def test_p1_transplant_and_isotonic_kappa50():
+def test_transplant_fixed_point_counts():
+    x = np.array([2304, 2305, 65534, 1, 4096, 4096], dtype=np.uint16)
+    change = np.array([1/128, 1/128, 1, -1, 0.125, -0.125])
+    np.testing.assert_array_equal(transplant(x, change, 0), x)
+    result = transplant(x, change, 0.5)
+    assert result.dtype == np.uint16
+    np.testing.assert_array_equal(result, [2304, 2306, 65535, 0, 4104, 4088])
+    with pytest.raises(ValueError):
+        transplant(x, change, 1, scale=0)
+
+
+def test_p1_transplant_and_isotonic_half_recovery_contrast():
     x = np.full((5, 5), 250.0)
     s = np.zeros((5, 5)); s[2, 2] = 20.0; s[0, 0] = -0.6
-    assert transplant(x, s, 1.0)[2, 2] == 255 and transplant(x, s, 0.5)[0, 0] == 250
+    assert transplant(x, s, 1.0, scale=1, max_val=255)[2, 2] == 255
+    assert transplant(x, s, 0.5, scale=1, max_val=255)[0, 0] == 250
     assert kappa50(LADDER, [0, 0.25, 1, 1]) == pytest.approx(0.25 + 0.25 / 3)
     assert isotonic_increasing([0, 0.6, 0.4, 1]).tolist() == pytest.approx([0, 0.5, 0.5, 1])
     assert kappa50(LADDER, [0, 0.6, 0.4, 1]) == pytest.approx(0.25)
     assert kappa50(LADDER, [0, 0.1, 0.2, 0.3]) is None
 
 
-# ------------------------------------------------------------------------------------- LF (7)
+# ------------------------------------------------------------------------------------- LF (Supplement S1)
 def test_local_feature_score_shape_zero_and_defect_location():
     torch.manual_seed(0)
     rng = np.random.default_rng(4)

@@ -1,17 +1,12 @@
-"""Synthetic periodic line-scan roll for end-to-end checks.
+"""Generate a synthetic periodic line-scan roll for the demo and tests.
 
-The generator renders one strip of a periodic roll as a line-scan camera would image it:
+The strip contains repeating blocks of dark cells and bright walls surrounded
+by metal. Each sensor-column group has its own blur, gain and gain ripple.
+The scan extends beyond one revolution, so each group's first n_wrap surfaces
+appear twice with independent noise and subpixel drift. Dark wall spots and
+lines crossing the block boundary stay fixed on the physical surface.
 
-* blocks of square cells (dark cells, bright walls) surrounded by bright outer metal, repeated along the
-  circumference with a non-integer period and a small per-capture subpixel drift;
-* sensor-column groups with their own lateral blur, gain and per-pixel column gain ripple, so that a reference
-  taken from other columns does not cancel column-specific optics;
-* a wrap-around zone: the scan covers more than one revolution, so the first 'n_wrap' surfaces of every column
-  group are imaged twice with independent noise and drift (the re-scan pairs of Q1);
-* wall micro-spots (small dark spots on cell walls) and block-touching marks (dark lines that cross from the
-  outer metal into the block), both fixed to the physical surface so that both captures show them.
-
-No production data is used or approximated; parameters are illustrative.
+The illustrative parameters are independent of the production data.
 """
 from __future__ import annotations
 

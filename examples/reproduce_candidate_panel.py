@@ -1,4 +1,4 @@
-"""Reconstruct Table V(a) and S4h from fits and anonymous bootstrap histograms.
+"""Reconstruct Table V(a) and S4e-S4f from fits and anonymous bootstrap histograms.
 
 The original site-level resampling requires the private grades. Secondary
 intervals other than the weighted matched-minus-cross block comparison are
@@ -74,7 +74,7 @@ def main():
                 and x["arm"] in ("votes","all_votes")]
         print(f"Weighted vote AP (%): eligible {values[0]:.1f}, all methods {values[1]:.1f}")
 
-    print("\nS4h | same 93 candidates, 23 clear, across all four selectors")
+    print("\nS4f | same 93 candidates, 23 clear, across all four selectors")
     for row in read("common_candidates.csv"):
         assert (int(row["n"]),int(row["clear"])) == (93,23)
         cross, matched = (sum(float(row[key+str(i)]) for i in (1,2,3)) / 3
@@ -84,7 +84,7 @@ def main():
         print(f"{row['model']} | weighted AP (%) cross {cross:.1f} matched {matched:.1f} "
               f"change {matched-cross:+.1f} pp, block CI "
               f"[{bounds[0]:.1f}, {bounds[1]:.1f}] from the bootstrap histogram")
-    print("S4g | changes in the first R places on each original panel")
+    print("S4e | changes in the first R places on each original panel")
     for r in read("slot_changes.csv"):
         out, ins = [sum(int(r[p+k]) for k in ("normal","clear","faint","metal")) for p in ("out_","in_")]
         assert out == ins == int(r["changed"])

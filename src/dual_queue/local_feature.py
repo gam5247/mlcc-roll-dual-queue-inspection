@@ -1,11 +1,11 @@
-"""Local feature reference queue LF (Appendix B, Eq. (11)).
+"""Local feature control LF (Supplement S1b).
 
 The grayscale block is replicated to three channels and, at threefold input scale with ImageNet
 normalization, layers 2 and 3 of a frozen ImageNet Wide-ResNet-50-2 are average-pooled over 3 x 3 windows
 with stride 1; layer 3 is resized to layer 2, and the concatenation is projected to 256 dimensions by a fixed
 Gaussian random matrix, giving phi(X)(t). The score is
 
-    Lambda_i(t) = min_{j in N_i} min_{delta in {-1,0,1}^2} || phi(X_i)(t) - phi(X_j)(clip(t + delta)) ||_2      (7)
+    Lambda_i(t) = min_{j in N_i} min_{delta in {-1,0,1}^2} || phi(X_i)(t) - phi(X_j)(clip(t + delta)) ||_2
 
 and Lambda_i is resized bilinearly (align_corners=False) to native pixels. The bank N_i is the same six
 repeats used by D, so the reference shares the sensor columns and the acquisition pass with the block.
@@ -39,7 +39,7 @@ def _pool_concat_project(l2: torch.Tensor, l3: torch.Tensor, R: torch.Tensor) ->
 
 
 class WideResNetEncoder(torch.nn.Module):
-    """phi(X) of Eq. (11): frozen Wide-ResNet-50-2 layers 2-3 at threefold input scale, 256-D projection."""
+    """phi(X) of Supplement S1b: frozen Wide-ResNet-50-2 layers 2-3 at threefold input scale, 256-D projection."""
 
     def __init__(self, input_scale: float = 3.0, proj_dim: int = 256, seed: int = 0, device: str = "cpu",
                  pretrained: bool = True):
@@ -96,11 +96,11 @@ class LightweightEncoder(torch.nn.Module):
 @torch.no_grad()
 def local_feature_scores(encoder: torch.nn.Module, blocks: np.ndarray, banks: np.ndarray, shift: int = 1,
                          batch_size: int = 16, out_shape: Optional[Tuple[int, int]] = None) -> np.ndarray:
-    """Eq. (11) for a batch of blocks.
+    """Compute the LF score of Supplement S1b for a batch of blocks.
 
     blocks: (B, H, W) registered blocks X_i; banks: (B, 6, H, W) their repeats X_j, j in N_i.
     Returns Lambda_i resized bilinearly (align_corners=False) to native pixels, shape (B, H, W).
-    The +-1-token search uses replicate padding, which is the clip() of Eq. (11).
+    The +-1-token search uses replicate padding, which is the clip() of Supplement S1b.
     """
     blocks = np.asarray(blocks, np.float32)
     banks = np.asarray(banks, np.float32)

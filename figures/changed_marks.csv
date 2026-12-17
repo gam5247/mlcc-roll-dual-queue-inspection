@@ -1,0 +1,5 @@
+set,prior_link,population,sampled,clear,ambiguous,metal_only,absent,blocks,clear_in_blocks_of_1,clear_in_blocks_of_2,clear_in_blocks_of_3,clear_in_blocks_of_4
+entering,0,92,44,32,1,7,4,40,27,3,2,0
+entering,1,27,6,6,0,0,0,6,6,0,0,0
+leaving,0,96,43,15,3,1,24,29,5,7,1,2
+leaving,1,23,7,1,0,0,6,6,1,0,0,0

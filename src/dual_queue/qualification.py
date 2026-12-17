@@ -1,11 +1,14 @@
-"""Self-overlap qualification and known-position probes (Section V, Eqs. (4)-(6) and Supplement S5d).
+"""Detector-map subtraction, self-overlap qualification and signal probes.
 
-Q1  Eq. (4)  R_{1->2} = sum_p m_p / sum_p |M^(1)_p|, m_p = maximum one-to-one matching within 6 px.
-    Eq. (5)  Delta R = R_same - R_diff, the comparator being another sampled block of the same strip and
-              column group (cyclic one-step rotation). In the strict mode the two captures draw disjoint
-              repeat donors by the parity of their physical row ordinal and every sampled surface is excluded.
-Q2  Supplement S5d  rho_sharp = (N_s / S_s) / (N_b / S_b) over the sharpest and softest column-group quintiles.
-P1  Eq. (6)  X^(kappa) = X + kappa s, kappa in {0, 1/4, 1/2, 1}; kappa_50 from an isotonic fit.
+Eq. (4) divides the pooled one-to-one matches within 6 px by the total number
+of first-pass marks. Eq. (5) subtracts the substitute-block rate from the
+original-block rate. A one-step rotation within each strip and column group
+selects the substitute. Disjoint banks use opposite physical row parities
+across passes and exclude all sampled surfaces.
+
+The P1 probe adds a scaled spot profile at contrasts 0, 1/4, 1/2 and 1
+(Eq. (6), Supplement S3b). The API calls the contrast kappa. The archived
+column-balance check compares mark density across sharpness quintiles.
 """
 from __future__ import annotations
 
@@ -27,7 +30,7 @@ def difference_maps(query: np.ndarray, references: np.ndarray) -> np.ndarray:
 
     Supply one 2D score map and a stack of six maps of exactly the same size.
     The caller selects physical reference blocks before calling this function.
-    For Q1 use separate donors for each pass and exclude all query blocks.
+    For self-overlap qualification, use disjoint donors across passes and exclude all query blocks.
     """
     x = np.asarray(query, dtype=np.float32)
     bank = np.asarray(references, dtype=np.float32)
@@ -36,7 +39,7 @@ def difference_maps(query: np.ndarray, references: np.ndarray) -> np.ndarray:
     return x - np.median(bank, axis=0)
 
 
-# ------------------------------------------------------------------------------------------------------- Q1
+# Self-overlap qualification
 def max_matching(p: np.ndarray, q: np.ndarray, radius: float = REFIRE_RADIUS) -> int:
     """Size of a maximum one-to-one (bipartite) matching between point sets within 'radius' (Euclidean)."""
     p = np.asarray(p, np.float64).reshape(-1, 2)
@@ -71,9 +74,9 @@ def exclusive_matches(first, original, alternatives, radius=REFIRE_RADIUS):
 
 def refire_rate(first: Sequence[np.ndarray], second: Sequence[np.ndarray],
                 radius: float = REFIRE_RADIUS) -> Tuple[float, int, int]:
-    """Eq. (4): pooled forward re-fire rate. Pairs without first-capture marks enter neither sum.
+    """Eq. (4): pooled forward match rate. Pairs without first-capture marks enter neither sum.
 
-    Returns (rate, sum of m_p, sum of |M^(1)_p|).
+    Returns (rate, sum of m_p, sum of |L^(1)_p|).
     """
     num = den = 0
     for a, b in zip(first, second):
@@ -105,7 +108,7 @@ def wrong_object_partners(pair_keys: Sequence[Hashable], strata: Sequence[Hashab
 
 def delta_r(first: Sequence[np.ndarray], second: Sequence[np.ndarray], partners: Sequence[Optional[int]],
             radius: float = REFIRE_RADIUS) -> Dict[str, float]:
-    """Eq. (5) on the pairs that have a wrong-object partner."""
+    """Eq. (5) on pairs with a same-column substitute. R_wrong denotes R_diff."""
     keep = [k for k, p in enumerate(partners) if p is not None]
     same, _, _ = refire_rate([first[k] for k in keep], [second[k] for k in keep], radius)
     wrong, _, _ = refire_rate([first[k] for k in keep], [second[partners[k]] for k in keep], radius)
@@ -124,7 +127,7 @@ def disjoint_donor_rule(sampled_surfaces: set, n_physical: int, capture: int) ->
     return allowed
 
 
-# ------------------------------------------------------------------------------------------------------- Q2
+# Archived column-balance check
 def edge_gradient_energy(block: np.ndarray, top_fraction: float = 0.1) -> float:
     """Sharpness proxy: mean squared gradient magnitude over the strongest 'top_fraction' of edge pixels."""
     gy, gx = np.gradient(np.asarray(block, np.float64))
@@ -135,7 +138,7 @@ def edge_gradient_energy(block: np.ndarray, top_fraction: float = 0.1) -> float:
 
 def rho_sharp(group_energy: Mapping[Hashable, float], group_marks: Mapping[Hashable, int],
               group_area_mp: Mapping[Hashable, float], quantile: float = 0.2) -> Dict[str, float]:
-    """Supplement S5d: mark density of the sharpest relative to the softest column-group quintile.
+    """Compare mark densities in the sharpest and softest column-group quintiles.
 
     Groups are ranked by their (median) edge-gradient energy. The ratio measures how review workload
     concentrates across sensor tracks; it is neither a false-alarm rate nor evidence of optical causation.
@@ -152,9 +155,20 @@ def rho_sharp(group_energy: Mapping[Hashable, float], group_marks: Mapping[Hasha
 
 
 # ------------------------------------------------------------------------------------------------------- P1
-def transplant(x: np.ndarray, signal: np.ndarray, kappa: float) -> np.ndarray:
-    """Eq. (6): X^(kappa) = X + kappa s on the 8-bit crop, stored as rounded and clipped fixed point."""
-    return np.clip(np.rint(np.asarray(x, np.float64) + kappa * np.asarray(signal, np.float64)), 0, 255).astype(np.float32)
+def transplant(x: np.ndarray, signal: np.ndarray, kappa: float, *,
+               scale: float = 128, max_val: int = 65535) -> np.ndarray:
+    """Apply Eq. (6) to a stored crop. kappa is alpha and signal is psi in gray levels.
+
+    Production inputs already include the storage offset and use 128 counts per
+    gray level. Add the scaled change in float32 before rounding to nearest
+    (ties to even), saturating and returning uint16 counts. Never rescale x.
+    For a crop in whole gray levels use scale=1, max_val=255.
+    """
+    if not np.isfinite(scale) or scale <= 0 or not 0 < max_val <= 65535:
+        raise ValueError("Expected a positive finite scale and a uint16 upper bound")
+    change = np.float32(kappa) * np.asarray(signal, dtype=np.float32)
+    counts = np.asarray(x, dtype=np.float32) + np.float32(scale) * change
+    return np.rint(counts).clip(0, max_val).astype(np.uint16)
 
 
 def isotonic_increasing(y: Sequence[float], w: Optional[Sequence[float]] = None) -> np.ndarray:
@@ -174,8 +188,9 @@ def isotonic_increasing(y: Sequence[float], w: Optional[Sequence[float]] = None)
 
 def kappa50(kappas: Sequence[float], hit_fraction: Sequence[float], level: float = 0.5,
             n_targets: Optional[Sequence[float]] = None) -> Optional[float]:
-    """kappa_50: contrast at which the isotonic fit of the hit fraction reaches 'level' (linear interpolation).
+    """Contrast at which the isotonic fit reaches 'level' (linear interpolation).
 
+    For the default level this is alpha_50 in Supplement S3b.
     Returns None when the fit never reaches the level within the ladder.
     """
     k = np.asarray(kappas, np.float64)

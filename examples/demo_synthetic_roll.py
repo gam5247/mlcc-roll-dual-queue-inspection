@@ -1,19 +1,18 @@
-"""End-to-end demo of dual-queue same-scan inspection on a synthetic periodic line-scan roll.
+"""Same-column referencing and self-overlap qualification on a synthetic periodic line-scan roll.
 
-Example of the pixel and feature branches (Sections IV and V).
-For the learned-map comparison in Algorithm 1 see dual_queue.same_column.
-  1. render a synthetic strip with column-group optics, wrap-around and seeded wall spots and touching marks;
-  2. register blocks per column group, scale them to L_c and build the six-repeat same-column bank (Eq. (1));
-  3. compute D (Eqs. (7)-(10)) and LF (Eq. (11)) with calibration on random unlabeled blocks;
-  4. build review lists at a fixed budget: D, LF, the tail sum D+LF (Supplement S5a) and D || LF with exact
-     (r = 0) and pooled 8-px (r = 8) merging (Supplement S5a), in fixed-cut and exact-budget modes;
-  5. compare recurrence on original and substitute blocks with disjoint repeat donors
-     (Eqs. (4)-(5)), Q2 column balance (Supplement S5d) and a P1 transplanted contrast ladder (Eq. (6));
-  6. repeat D with a bank taken from other sensor-column groups.
+The demo registers each column group, scales the blocks to the group metal
+level and builds a bank of six repeats per target. It calibrates the pixel
+residual D and local feature score LF on unlabeled blocks (Supplement S1b).
+The two passes use disjoint donors. The repeat-scan output (stored under the
+legacy JSON key Q1 for compatibility) compares matches on the
+original and substitute blocks. The P1 probe varies the contrast of a
+transplanted spot. A control repeats D with references from other columns.
 
-Default runs use a lightweight seeded random encoder for LF so the demo finishes in seconds on a CPU;
-pass --use-wrn for the frozen ImageNet Wide-ResNet-50-2 encoder of the manuscript (torchvision fetches
-the weights on first use). All numbers come from synthetic data and say nothing about production rolls.
+For compatibility the demo also reports tail sums, merged review lists and
+column balance. See dual_queue.same_column for Algorithm 1 on detector maps.
+The default LF encoder uses seeded random weights. With --use-wrn, torchvision
+downloads the frozen ImageNet Wide-ResNet-50-2 weights on first use.
+All results describe synthetic data.
 """
 from __future__ import annotations
 
@@ -144,7 +143,7 @@ def run(seed: int = 0, budget: float = 64.0, use_wrn: bool = False, verbose: boo
     ev = [i for i in res_ids if i not in cal_set]
     s_cal, s_ev = len(cal) * n_inner / 1e6, len(ev) * n_inner / 1e6
 
-    # ---------------------------------------- D (Eqs. (1) and (7)-(10)) and LF (Eq. (11))
+    # ---------------------------------------- D and LF (Eq. (1) and Supplement S1)
     pq = PixelQueue(X, L, recs, inner)
     Dmap = pq.fit(res_ids, [banks[i] for i in res_ids], cal)
     enc = WideResNetEncoder() if use_wrn else LightweightEncoder()
@@ -173,7 +172,7 @@ def run(seed: int = 0, budget: float = 64.0, use_wrn: bool = False, verbose: boo
             "exact_budget_marks": len(exact), "exact_wall_hit": int(match_sites(exact, wall).sum()),
             "exact_touch_hit": int(match_sites(exact, touch).sum())}
 
-    # ---------------------------------------- Q1: wrap-around re-scan pairs with disjoint repeat donors
+    # ---------------------------------------- Self-overlap with disjoint repeat donors
     pairs = []
     for key in groups:
         for k in range(roll.n_wrap):
@@ -201,7 +200,7 @@ def run(seed: int = 0, budget: float = 64.0, use_wrn: bool = False, verbose: boo
                     "delta_R": round(v["delta_R"], 3), "first_capture_marks": int(sum(len(f) for f in first))}
     out["Q1"] = {"pairs": nk, "shared_donors": int(shared), "methods": q1}
 
-    # ---------------------------------------- Q2: sharp / soft column-group mark density
+    # ---------------------------------------- Archived column-balance check
     energy = {key: float(np.median([edge_gradient_energy(X[i]) for i in index.group_members(*key)]))
               for key in groups}
     area = {key: sum(n_inner for i in ev if (recs[i].strip, recs[i].group) == key) / 1e6 for key in groups}
@@ -228,7 +227,9 @@ def run(seed: int = 0, budget: float = 64.0, use_wrn: bool = False, verbose: boo
     def ladder(queue, bank_of, th):
         hits = {}
         for kap in LADDER:
-            imgs = np.stack([transplant(X[i], s, kap) for i, _, _, s in targets])
+            # Synthetic X is in gray levels. Encode the registered crop before Eq. (6).
+            imgs = np.stack([transplant(np.rint((X[i] + 16) * 128).clip(0, 65535), s, kap)
+                             for i, _, _, s in targets]).astype(np.float32) / 128 - 16
             dm = queue.score([t[0] for t in targets], [bank_of(t[0]) for t in targets], imgs)
             h = 0
             for (i, ty, tx, _), m in zip(targets, dm):
@@ -297,23 +298,23 @@ def _report(out, s_ev):
               f"{v['touch_hit']:6d} |               {v['exact_budget_marks']:5d} {v['exact_wall_hit']:5d} "
               f"{v['exact_touch_hit']:6d}")
     q = out["Q1"]
-    print(f"Q1 on {q['pairs']} re-scan pairs with disjoint donors (shared donors: {q['shared_donors']}):")
+    print(f"Repeat-scan check on {q['pairs']} re-scan pairs with disjoint donors (shared donors: {q['shared_donors']}):")
     for name, v in q["methods"].items():
-        print(f"  {name:18s} R_same {v['R_same']:.3f}  R_wrong {v['R_wrong']:.3f}  dR {v['delta_R']:.3f} "
+        print(f"  {name:18s} R_same {v['R_same']:.3f}  R_diff {v['R_wrong']:.3f}  dR {v['delta_R']:.3f} "
               f"({v['first_capture_marks']} first-capture marks)")
-    print("Q2 rho_sharp:", ", ".join(f"{k} {v}" for k, v in out["Q2_rho_sharp"].items()))
+    print("Archived sharpness ratio (rho_sharp):", ", ".join(f"{k} {v}" for k, v in out["Q2_rho_sharp"].items()))
     p = out["P1"]
     print(f"P1 ladder on {p['targets']} clean blocks: hits {p['hits']}, kappa50 {p['kappa50']}")
     b = out["bank_check"]
     for k in ("same_column", "other_column"):
         v = b[k]
         print(f"Bank {k:12s}: D wall hits {v['wall_hit']} with {v['fixed_cut_marks']} marks, P1 half-contrast "
-              f"hits {v['P1_hits_half_contrast']}, Q1 R_same {v['Q1_R_same']} R_wrong {v['Q1_R_wrong']}")
+              f"hits {v['P1_hits_half_contrast']}, R_same {v['Q1_R_same']} R_diff {v['Q1_R_wrong']}")
     print(f"Done in {out['seconds']} s")
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="Dual-queue same-scan inspection on a synthetic roll")
+    ap = argparse.ArgumentParser(description="Same-column referencing and self-overlap qualification on a synthetic periodic line-scan roll.")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--budget", type=float, default=64.0, help="nominal review density B in marks/MP")
     ap.add_argument("--use-wrn", action="store_true", help="use the frozen Wide-ResNet-50-2 encoder for LF")

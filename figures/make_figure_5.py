@@ -1,4 +1,4 @@
-"""Draw Fig. 5 from the released strip totals, including the one-mark-per-block check."""
+"""Draw Fig. 5 from the released strip totals, for two 747-mark policies and the full cohort."""
 from pathlib import Path
 import sys
 import matplotlib
@@ -19,9 +19,9 @@ def draw():
     data = figure_data()
     models = list(data)
     blue, rust, green, grey = "#123f73", "#a44116", "#007961", "#465662"
-    fig, (left,right) = plt.subplots(1, 2, figsize=(7.30,2.68),
-                                     gridspec_kw={"width_ratios":[1.02,1.25]})
-    fig.subplots_adjust(left=.143, right=.994, bottom=.18, top=.795, wspace=.13)
+    fig, (left,right) = plt.subplots(1, 2, figsize=(7.30,3.18),
+                                     gridspec_kw={"width_ratios":[1.00,1.36]})
+    fig.subplots_adjust(left=.132, right=.994, bottom=.154, top=.788, wspace=.10)
     for ax in (left,right):
         ax.set_ylim(3.49,-.51)
         ax.set_yticks(range(len(models)))
@@ -32,17 +32,20 @@ def draw():
     left.set_xticks([0,12.5,30,45,60,75,90],labels=["0","12.5","30","45","60","75","90"])
     left.axvline(12.5,color="#53677c",ls="--",lw=.72)
     left.set_xlim(0,90)
-    left.set_title("(a)  Original block ranks first",pad=20,weight="bold")
+    left.set_title("(a)  Original block ranks first",pad=30,weight="bold")
     left.set_xlabel("First-place rate at 747 marks (%)",labelpad=2)
     right.set_yticklabels([])
-    right.set_xlim(-1,68)
+    right.set_xlim(-3,60)
     right.set_xticks([0,10,20,30])
-    right.spines["bottom"].set_bounds(0,35)
-    right.set_title("(b)  Matched minus cross-column",pad=20,weight="bold")
+    right.spines["bottom"].set_bounds(-3,35)
+    right.set_title("(b)  Matched minus cross-column",pad=30,weight="bold")
     right.set_xlabel("Difference (pp)",labelpad=2)
-    right.xaxis.set_label_coords(.26,-.164)
-    right.axvline(0,color=grey,lw=.6)
-    right.text(37,3.97,"Estimate [95% CI]",fontsize=6.6,ha="left",color="#222222")
+    right.xaxis.set_label_coords(.30,-.105)
+    right.axvline(0,color=grey,lw=.55,ls="--",zorder=1)
+    right.text(48,4.04,"Estimate [95% CI]",fontsize=7.05,ha="center",color="#222222")
+    for y in (.5,1.5,2.5):
+        for ax in (left,right):
+            ax.axhline(y,color="#dce2e9",lw=.45,zorder=0)
     for i, name in enumerate(models):
         item=data[name]
         m,c,d,lo,hi=item["rank"]
@@ -55,23 +58,39 @@ def draw():
                       mfc="white" if j==1 else color,color=color,label=name if i==0 else None)
             left.text(x+(-2.5 if j==1 else 2.45),y,f"{x:.1f}",fontsize=6.6,color=color,
                       ha="right" if j==1 else "left",va="center")
-        for j,(key,name,marker,color) in enumerate([("rank","All marks","o",blue),
-                                                    ("distinct","One per block","s",green)]):
+        series = [("rank","747 marks","o",blue),
+                  ("distinct","747 distinct blocks","s",green),
+                  ("all_blocks","All 1,536 blocks, one mark each","D","#772b88")]
+        for j,(key,label,marker,color) in enumerate(series):
             _,_,d,lo,hi=item[key]
-            y=i-.153+.306*j
-            right.errorbar(d,y,xerr=np.array([[d-lo],[hi-d]]),fmt=marker,color=color,
-                           elinewidth=1.05,ms=4.3,mew=.65,mec="white",capsize=0,
-                           label=name if i==0 else None)
-            right.text(37,y,f"+{d:.1f} [{lo:.1f}, {hi:.1f}]",fontsize=6.65,color=color,
-                       va="center",ha="left")
-    for ax,n in ((left,3),(right,2)):
-        ax.legend(loc="lower center",bbox_to_anchor=(.505,1.001),fontsize=6.55,ncol=n,
-                  frameon=False,handlelength=1,handletextpad=.35,columnspacing=.82,borderpad=0)
+            y=i+.27*(j-1)
+            # End caps are independent of the point marker's white border.
+            right.hlines(y,lo,hi,color=color,lw=1.05,zorder=2)
+            right.vlines([lo,hi],y-.064,y+.064,color=color,lw=.8,zorder=2)
+            right.plot(d,y,marker,color=color,ms=4.75,mew=.55,mec="white",
+                       label=label if i==0 else None,zorder=3)
+            crosses = lo <= 0 <= hi
+            if crosses:
+                right.text(hi+2.1,y,"CI includes zero",color=color,fontsize=6.8,va="center")
+            # Tabular positions keep signed numbers and both limits aligned.
+            for x,text in [(42.7,f"{d:+.1f}"),(50.5,f"[{lo:.1f},"),(57.0,f"{hi:.1f}]")]:
+                right.text(x,y,text.replace("-","−"),fontsize=7.05,color=color,
+                           weight="normal",va="center",ha="right")
+    opts = dict(frameon=False,handlelength=1,handletextpad=.4,columnspacing=1.1,
+                borderpad=0,fontsize=6.95,loc="lower center")
+    left.legend(bbox_to_anchor=(.50,1.032),ncol=3,**opts)
+    handles, labels = right.get_legend_handles_labels()
+    top = right.legend(handles[:2],labels[:2],bbox_to_anchor=(.5,1.065),ncol=2,**opts)
+    right.add_artist(top)
+    right.legend(handles[2:],labels[2:],bbox_to_anchor=(.5,.994),**opts)
     return fig
 
 
 if __name__=="__main__":
     fig=draw()
-    dst=Path(sys.argv[1]) if len(sys.argv)>1 else Path("fig5_block_rank.pdf")
+    dst=Path(sys.argv[1]) if len(sys.argv)>1 else Path(__file__).parent/"out/fig5_block_rank.pdf"
+    dst.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(dst,pad_inches=.03,bbox_inches="tight")
+    if dst.suffix.lower()==".pdf":
+        fig.savefig(dst.with_suffix(".png"),dpi=350,pad_inches=.03,bbox_inches="tight")
     plt.close(fig)
